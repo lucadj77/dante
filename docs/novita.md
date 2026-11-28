@@ -8,6 +8,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Cambiato
 
+- **Pagine nel repository**: la guida non rimanda più alla pagina per i tester, alla procedura di rilascio e alla skill per agenti IA, che non sono più pubblicate. Sul sito, «Come si installa» porta al capitolo sull'installazione della guida.
+
 ### Corretto
 
 ## 1.2.1 · 12 novembre 2026

@@ -55,7 +55,7 @@ Per questo lo stesso progetto si apre anche in Obsidian o in qualsiasi editor di
 
 ### Come si fa
 
-1. Installa Dante (vedi l'approfondimento per il tuo sistema), oppure aprilo nel browser senza installare nulla (capitolo 21). Chi prova Dante per la prima volta trova i passi uno per uno nella pagina [Provare Dante](beta.md).
+1. Installa Dante (vedi l'approfondimento per il tuo sistema), oppure aprilo nel browser senza installare nulla (capitolo 21).
 2. All'apertura scegli una di queste strade:
    - **Nuovo progetto**: scrivi il titolo, scegli dove salvarlo e premi Crea. Dante crea una cartella con il titolo del romanzo.
    - **Apri cartella…**: apre un progetto già esistente, anche creato su un altro computer.
@@ -165,7 +165,7 @@ Si legge anche senza connessione, perché è dentro Dante. Dalla schermata inizi
 
 - Le pagine viaggiano dentro l'app: la guida dentro Dante è quella della versione installata.
 - Con l'interfaccia in italiano le schede mostrano le pagine in italiano; con qualsiasi altra lingua, quelle in inglese.
-- I link ad altre pagine del repository (per esempio [Provare Dante](beta.md)) si aprono su GitHub nel browser.
+- I link ad altre pagine del repository (per esempio [Primi passi](primi-passi.md)) si aprono su GitHub nel browser.
 - **Messaggi di errore**: quando qualcosa non riesce (un file che non si può scrivere, un disco pieno, una cartella sparita, la connessione assente) Dante lo dice con una frase semplice. Il messaggio tecnico resta nascosto dietro **Dettagli**, da copiare se segnali il problema.
 
 ## 6. Scrivere
@@ -897,7 +897,7 @@ La copia portatile per Windows non si aggiorna da sola: scarica il nuovo zip e s
 
 ### Approfondimento
 
-- Le versioni seguono il versionamento semantico: 1.0.1 corregge solo difetti, 1.1.0 porta funzioni nuove (prima come beta 1.1.0-beta.1, -beta.2…), 2.0.0 cambierebbe qualcosa di non compatibile. Come escono è spiegato in [Rilasci di Dante](rilascio.md).
+- Le versioni seguono il versionamento semantico: 1.0.1 corregge solo difetti, 1.1.0 porta funzioni nuove (prima come beta 1.1.0-beta.1, -beta.2…), 2.0.0 cambierebbe qualcosa di non compatibile.
 - Ogni versione è una release di GitHub con un file `latest.json` che elenca i file firmati per ogni sistema. Il canale Stabile legge quello dell'ultima release ufficiale; il canale Beta legge l'elenco delle release e prende la versione più alta, beta o stabile. La copia installata confronta il numero con il proprio.
 - Le copie 0.1.x cercano gli aggiornamenti nella vecchia pagina di anteprima *preview*, che riceve il `latest.json` di ogni nuova stabile: così passano alla 1.0 e da lì scelgono il canale.
 - I file dell'aggiornamento sono firmati, e Dante controlla la firma prima di installare: rifiuta un file non firmato o modificato.
@@ -971,5 +971,3 @@ Due accortezze:
 | Istantanee, presenze, registro | gestiti da Dante | file in `.dante/`, da lasciare stare |
 
 Obsidian crea la sua cartella `.obsidian/`, che Dante ignora. Un file rinominato in Obsidian senza prefisso numerico finisce in fondo al suo capitolo.
-
-Anche un assistente di intelligenza artificiale che lavora sui file (Claude Code, Codex, Cursor e simili) può leggere e modificare un progetto di Dante. Perché rispetti le stesse regole (numeri nei nomi, note cartella, collegamenti, commenti e revisioni, file in `.dante/` da non toccare), dagli la skill in [`skills/dante`](../skills/dante/SKILL.md): un file di istruzioni in inglese, valido per romanzi e libri game in qualsiasi lingua, con tre file di approfondimento (impostazioni, formattazione, libri game) e uno script che mostra il manoscritto in ordine, con parole e caratteri spazi inclusi, e segnala i problemi di struttura. In Claude Code basta copiare la cartella `skills/dante` in `.claude/skills/` del progetto o della tua cartella utente; nelle app di Claude si carica la cartella compressa in zip tra le skill; con altri assistenti si incolla o si allega `SKILL.md`.
