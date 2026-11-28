@@ -55,7 +55,7 @@ For this reason the same project also opens in Obsidian or in any text editor, s
 
 ### How to
 
-1. Install Dante (see In depth for your system), or open it in the browser without installing anything (chapter 21). Those who try Dante for the first time find the steps one by one in the page [Trying Dante](beta.md) (in Italian).
+1. Install Dante (see In depth for your system), or open it in the browser without installing anything (chapter 21).
 2. When it opens, choose one of these ways:
    - **New project**: write the title, choose where to save it and press Create. Dante creates a folder named after the novel.
    - **Open folder…**: opens an existing project, also one created on another computer.
@@ -165,7 +165,7 @@ It can be read without a connection too, because it is inside Dante. From the st
 
 - The pages travel inside the app: the guide inside Dante is that of the installed version.
 - With the interface in Italian the tabs show the Italian pages; with any other language, the English ones.
-- The links to other pages of the repository (for example [Trying Dante](beta.md)) open on GitHub in the browser.
+- The links to other pages of the repository (for example [First steps](first-steps.md)) open on GitHub in the browser.
 - **Error messages**: when something fails (a file that cannot be written, a full disk, a folder that vanished, no connection) Dante says so with a simple sentence. The technical message stays hidden behind **Details**, to copy if you report the problem.
 
 ## 6. Writing
@@ -897,7 +897,7 @@ The portable copy for Windows does not update by itself: download the new zip an
 
 ### In depth
 
-- The versions follow semantic versioning: 1.0.1 only fixes defects, 1.1.0 brings new features (first as beta 1.1.0-beta.1, -beta.2…), 2.0.0 would change something incompatible. How they come out is explained in [Rilasci di Dante](rilascio.md) (in Italian).
+- The versions follow semantic versioning: 1.0.1 only fixes defects, 1.1.0 brings new features (first as beta 1.1.0-beta.1, -beta.2…), 2.0.0 would change something incompatible.
 - Each version is a GitHub release with a file `latest.json` that lists the signed files for each system. The Stable channel reads that of the latest official release; the Beta channel reads the list of releases and takes the highest version, beta or stable. The installed copy compares the number with its own.
 - The 0.1.x copies look for updates in the old *preview* page, which receives the `latest.json` of every new stable: so they move to 1.0 and from there choose the channel.
 - The update files are signed, and Dante checks the signature before installing: it refuses a file that is not signed or was changed.
@@ -971,5 +971,3 @@ Two precautions:
 | Snapshots, presence, log | handled by Dante | files in `.dante/`, to leave alone |
 
 Obsidian creates its own folder `.obsidian/`, which Dante ignores. A file renamed in Obsidian without a numeric prefix ends up at the end of its chapter.
-
-An artificial intelligence assistant that works on files (Claude Code, Codex, Cursor and the like) can read and change a Dante project too. So that it respects the same rules (numbers in the names, folder notes, links, comments and revisions, files in `.dante/` not to touch), give it the skill in [`skills/dante`](../skills/dante/SKILL.md): a file of instructions in English, valid for novels and gamebooks in any language, with three in-depth files (settings, formatting, gamebooks) and a script that shows the manuscript in order, with words and characters with spaces, and flags problems of structure. In Claude Code it is enough to copy the folder `skills/dante` into `.claude/skills/` of the project or of your user folder; in the Claude apps you upload the folder compressed as a zip among the skills; with other assistants you paste or attach `SKILL.md`.

@@ -5,7 +5,7 @@ name: Builds
 # Every run keeps the files as artifacts of the run. A run on a tag v<version>, which the
 # Release workflow starts, also publishes the release of that tag: a prerelease for a beta
 # (1.1.0-beta.1), the latest release for a stable version (1.1.0), with the notes of the
-# version from docs/novita.md and docs/whats-new.md. See docs/rilascio.md.
+# version from docs/novita.md and docs/whats-new.md.
 
 # With the TAURI_SIGNING_PRIVATE_KEY secret set, the builds also make the signed files the
 # automatic update downloads, and the release gets a latest.json listing them, which the

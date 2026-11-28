@@ -111,7 +111,7 @@ for (const lang of ['en', 'it']) {
     releases: 'https://github.com/lucadj77/dante/releases',
     installHref:
       lang === 'it'
-        ? 'https://github.com/lucadj77/dante/blob/main/docs/beta.md#installare-dante'
+        ? 'https://github.com/lucadj77/dante/blob/main/docs/guida.md#2-installazione-e-primo-avvio'
         : 'https://github.com/lucadj77/dante/blob/main/docs/first-steps.md',
     ornament: ORNAMENT,
     'features.items': t.features.items

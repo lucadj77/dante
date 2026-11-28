@@ -1,7 +1,7 @@
 name: Release
 
 # Publishes a version of Dante, without a terminal (Actions > Release > Run workflow, choosing
-# the branch). See docs/rilascio.md.
+# the branch).
 #
 # - From main, "beta" publishes the next beta of the coming minor version (1.1.0-beta.1, then
 #   -beta.2...) and "stable" the minor version itself (1.1.0). After a stable one the branch
