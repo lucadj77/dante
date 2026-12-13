@@ -3,6 +3,7 @@ name = "dante"
 version = "0.1.0"
 description = "A writing app for novelists, built on Markdown files"
 authors = ["lucadj77"]
+license = "AGPL-3.0-or-later"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
