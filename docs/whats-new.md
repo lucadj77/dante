@@ -8,6 +8,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Changed
 
+- **License**: from this version Dante is released under the GNU AGPL 3.0 or later, instead of MIT. Nothing changes for writers: Dante stays free and its code stays public. Anyone who distributes a modified version, or offers it over a network, must publish its code under the same license.
+
 ### Fixed
 
 - **Sync with Google Drive**: if you were writing in a scene just as Dante was syncing it, and that scene had also changed on another device, the text you had just written could be replaced by the version on Drive. Dante now checks the file again before touching it: if it changed, it is left as it is and compared at the next sync.
