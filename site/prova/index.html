@@ -42,7 +42,7 @@
 <div class="box" contenteditable="true" id="plain">Scrivi qui.</div>
 <ul id="kb"></ul>
 
-<h2>4. Editor (CodeMirror, lo stesso di Dante)</h2>
+<h2>4. Editor (CodeMirror, la stessa versione di Dante)</h2>
 <p class="hint">Scrivi <i>l'altro disse "vieni"</i>, poi seleziona una parola, incolla, detta con il microfono della tastiera. Sotto compaiono i caratteri che arrivano davvero all'editor.</p>
 <div id="cm"></div>
 <ul id="cmres"></ul>
@@ -113,12 +113,14 @@ function keyboard() {
   if (!vv) return put("kb", "vv", false, "visualViewport non disponibile");
   put("kb", "vv", true, "visualViewport disponibile");
   let max = 0;
+  const startHeight = innerHeight;
   const update = () => {
-    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
+    // The keyboard either covers the page (the visible part shrinks) or shrinks the window itself.
+    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop, startHeight - vv.height);
     document.documentElement.style.setProperty("--kb", `${kb}px`);
     if (kb > max) {
       max = kb;
-      results.kbHeight = `· tastiera alta ${Math.round(kb)} punti (finestra ${innerHeight}, visibile ${Math.round(vv.height)})`;
+      results.kbHeight = `· tastiera alta ${Math.round(kb)} punti (finestra all'inizio ${startHeight}, ora ${innerHeight}, visibile ${Math.round(vv.height)}, spostata ${Math.round(vv.offsetTop)})`;
       let li = document.getElementById("kbh");
       if (!li) { li = document.createElement("li"); li.id = "kbh"; li.className = "ok"; document.getElementById("kb").append(li); }
       li.textContent = `✓ Tastiera misurata: ${Math.round(kb)} punti`;
@@ -126,6 +128,7 @@ function keyboard() {
   };
   vv.addEventListener("resize", update);
   vv.addEventListener("scroll", update);
+  addEventListener("resize", update);
 }
 
 async function editor() {
@@ -142,7 +145,7 @@ async function editor() {
   };
   document.getElementById("plain").addEventListener("beforeinput", (e) => note("riquadro", e));
   try {
-    const { EditorView, basicSetup } = await import("https://cdn.jsdelivr.net/npm/codemirror@6.0.1/+esm");
+    const { EditorView, basicSetup } = await import("./codemirror.js");
     const view = new EditorView({
       doc: "L’altro disse — vieni —.\n\nSeleziona questa riga, poi prova a incollare qui sotto.\n",
       extensions: [basicSetup, EditorView.lineWrapping, EditorView.contentAttributes.of({ spellcheck: "true", autocorrect: "on", autocapitalize: "sentences" })],
