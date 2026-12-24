@@ -496,30 +496,15 @@ html[data-width="narrow"] .panel-right:not(.edge-panel *) {
 }
 
 /*
- * The notch or Dynamic Island, the rounded corners and the home indicator
- * (viewport-fit=cover in app.html): the page keeps clear of them, and the bars take their
- * background up to the edge.
+ * The notch or Dynamic Island and the status bar: iOS keeps the page below them (no
+ * viewport-fit=cover in app.html), because a page under the status bar is blurred by iOS 26
+ * there. The bar along the bottom of a phone keeps clear of the home indicator: from the
+ * Home Screen the page reaches the bottom of the screen.
  */
-body {
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-}
-html[data-width="narrow"] body:has(.workspace) {
-  padding-bottom: 0;
-}
-.workspace {
-  height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
-}
-html[data-width="narrow"] .workspace {
-  height: calc(100dvh - env(safe-area-inset-top, 0px)) !important;
-}
-html[data-keyboard="open"] .workspace {
-  top: calc(var(--vv-top, 0px) + env(safe-area-inset-top, 0px));
-  left: env(safe-area-inset-left, 0px);
-  right: env(safe-area-inset-right, 0px);
-  height: calc(var(--vv-height, 100vh) - env(safe-area-inset-top, 0px)) !important;
-}
-.search-drawer {
-  top: env(safe-area-inset-top, 0px) !important;
+@media (display-mode: standalone) {
+  html[data-pointer="touch"][data-width="narrow"] .workspace > nav {
+    padding-bottom: 20px;
+  }
 }
 
 /* With touch the targets are 44 points wide too, and the bars on a phone keep one row that scrolls sideways. */
