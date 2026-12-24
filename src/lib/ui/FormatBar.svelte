@@ -116,9 +116,20 @@
     ><Icon name="chapter" /><span>{t("split.chapter")}</span></button
   >
   {/if}
+  <!-- On a phone, with the keyboard open, this bar sits on the keyboard and can close it. -->
+  <button class="hide-keyboard" title={t("format.hideKeyboard")} aria-label={t("format.hideKeyboard")} onmousedown={(e) => e.preventDefault()} onclick={() => (document.activeElement as HTMLElement | null)?.blur()}
+    >⌄</button
+  >
 </div>
 
 <style>
+  .hide-keyboard {
+    display: none;
+    margin-left: auto;
+  }
+  :global(html[data-keyboard="open"]) .hide-keyboard {
+    display: inline-flex;
+  }
   .format-row {
     display: flex;
     flex-wrap: wrap;

@@ -231,6 +231,7 @@ export const en = {
   "image.downloadFailed": "Could not download the image",
   "image.notImage": "the address does not lead to an image",
   "format.bar": "Formatting",
+  "format.hideKeyboard": "Close the keyboard",
   "editor.raw": "Markdown",
   "editor.rawHint": "The text as it is in the file, properties included",
   "editor.addScene": "Add a scene here",

@@ -54,7 +54,7 @@
   });
 </script>
 
-<aside class="side">
+<aside class="side panel-right">
   <div class="tabs" role="tablist">
     {#each tabs as tab (tab)}
       <button role="tab" aria-selected={remembered.tab === tab} title={t(`tip.side.${tab}`)} onclick={() => (remembered.tab = tab)}
