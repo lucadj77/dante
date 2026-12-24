@@ -877,6 +877,18 @@ A backup copy is a zip file with the whole project, kept on the computer outside
 - The copy is first written with a temporary name and takes its name only when it is complete, so a zip with the right name is never half done.
 - The chosen folder holds for all the projects of this computer, like the other settings of the application. A synced folder (Drive, Dropbox, iCloud) is fine as a second protection, but it keeps the copy on the same service that may have caused the problem.
 
+### Syncing with Google Drive (in testing)
+
+Dante can keep a copy of the project in your Google Drive, to find it on your other devices.
+
+- Press **Google Drive** (the cloud) in the bar of the sections, then **Connect Google Drive** and sign in with your Google account. Dante asks only to see the files it makes, not the rest of your Drive.
+- The first time, choose the folder: a new one with the novel's name, or the one you already synced from another device. The project goes to **DanteSync** › *name* on your Drive.
+- **Sync now** sends to Drive what changed here and brings here what changed on your other devices. At the end Dante says how many files it sent, received, renamed or merged.
+- If the same scene changed on two devices in different places, Dante merges the two versions. If it changed in the same place, it keeps yours and saves Drive's in a copy beside it, which you find among the conflict copies at the top.
+- Files deleted on one side go to the trash on the other: Dante's trash here, Drive's trash there.
+- The writing log adds up: the words written on the phone count for today's goals on the computer too.
+- Do not open the DanteSync folder with Dante through Drive for desktop: files saved from there escape the sync. Sync from the **Google Drive** window.
+
 ## 20. Updates
 
 ### How to

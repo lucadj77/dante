@@ -6,6 +6,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Google Drive (in prova)**: il pulsante con la nuvola sincronizza il progetto con la cartella DanteSync del tuo Google Drive. Le modifiche fatte su due dispositivi si fondono; se toccano lo stesso punto, quella di Drive resta in una copia accanto. Dante vede solo i file che crea lui.
 - **Telefono, lettura e scrittura**: con la tastiera chiusa il Manoscritto mostra solo il testo; le barre degli strumenti escono dal pulsante ⋯ in alto. I pulsanti dei pannelli sono più grandi e colorati.
 - **Tablet e finestre strette**: sotto i 1080 punti di larghezza il testo prende tutta la finestra e i pannelli laterali si aprono sopra il testo, uno alla volta. Con il tocco pulsanti e righe dell'albero sono alti almeno 44 punti. Sul computer non cambia niente.
 - **Telefono**: sotto i 700 punti le sezioni passano in una barra in basso. Con la tastiera aperta il testo resta sopra la tastiera con il cursore in vista, e la barra di formattazione si appoggia sulla tastiera con un pulsante per chiuderla. Il pannello delle proprietà sale dal basso. Niente resta sotto la tacca o la Dynamic Island, e al tocco i pulsanti sono di almeno 44 × 44 punti.
