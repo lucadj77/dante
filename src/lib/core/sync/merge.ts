@@ -61,3 +61,37 @@ export function merge3(base: string, mine: string, theirs: string): string | nul
   }
   return out.join("\n");
 }
+
+const COUNTS = ["added", "removed", "charactersAdded", "charactersRemoved", "minutes"] as const;
+
+/**
+ * Two versions of a person's writing log (.dante/sessions), from two devices: for each day
+ * the counts are what this device added plus what the other added since the base.
+ */
+export function mergeLogs(base: string, mine: string, theirs: string): string | null {
+  const parse = (text: string) => {
+    try {
+      const value = JSON.parse(text);
+      return value && typeof value === "object" && value.days && typeof value.days === "object" ? value : null;
+    } catch {
+      return null;
+    }
+  };
+  const b = parse(base) ?? { days: {} };
+  const x = parse(mine);
+  const y = parse(theirs);
+  if (!x || !y) return null;
+  const days: Record<string, Record<string, number>> = {};
+  for (const day of new Set([...Object.keys(x.days), ...Object.keys(y.days)])) {
+    const merged: Record<string, number> = {};
+    for (const key of COUNTS) {
+      const before = Number(b.days[day]?.[key]) || 0;
+      const a = x.days[day]?.[key];
+      const c = y.days[day]?.[key];
+      if (a === undefined && c === undefined) continue;
+      merged[key] = Math.max(0, (Number(a ?? before) || 0) + (Number(c ?? before) || 0) - before);
+    }
+    days[day] = merged;
+  }
+  return JSON.stringify({ ...x, days }, null, 2) + "\n";
+}

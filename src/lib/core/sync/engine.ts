@@ -8,12 +8,15 @@
 //   .dante/sync.json   { "version": 1, "files": { "Manuscript/010 Arrival.md": { "id": "1AbC…", "md5": "9e10…" } } }
 //
 // Files deleted on one side go on the other side to the trash: Dante's here, Drive's there.
+// Of Dante's own data only the writing logs are synced: the same person writing on the
+// phone and on the computer has one log, and the two are added up.
 
 import type { ProjectFs } from "../fs";
 import { basename, dirname, extname, join, stripExt } from "../path";
 import { TRASH, noteTrashed } from "../trash";
 import { md5 } from "./md5";
-import { merge3 } from "./merge";
+import { SESSIONS_DIR } from "../sessions";
+import { merge3, mergeLogs } from "./merge";
 import type { Remote, RemoteFile } from "./remote";
 
 export const SYNC_STATE = ".dante/sync.json";
@@ -21,6 +24,16 @@ export const SYNC_BASE = ".dante/sync/base";
 
 /** Folders that are not synced: Dante's own data, the trash, exports and other programs'. */
 const SKIPPED = [".dante", ".git", ".obsidian", TRASH, "node_modules", "export"];
+/** The one folder of Dante's data that is synced: the writing logs, which count goals. */
+const SYNCED_DATA = SESSIONS_DIR + "/";
+
+function isSynced(path: string): boolean {
+  return path.startsWith(SYNCED_DATA) ? !path.slice(SYNCED_DATA.length).includes("/") : !SKIPPED.includes(path.split("/")[0]);
+}
+
+function isLog(path: string): boolean {
+  return path.startsWith(SYNCED_DATA) && path.endsWith(".json");
+}
 /** Files whose base copy is kept, so that both sides' changes can be merged. */
 const MERGEABLE = [".md", ".yaml", ".yml", ".txt"];
 const TEXT = [...MERGEABLE, ".json", ".csv", ".css"];
@@ -67,7 +80,7 @@ function isText(path: string): boolean {
 }
 
 function isMergeable(path: string): boolean {
-  return MERGEABLE.includes(extname(path).toLowerCase());
+  return isLog(path) || MERGEABLE.includes(extname(path).toLowerCase());
 }
 
 function decode(bytes: Uint8Array): string | null {
@@ -129,7 +142,7 @@ async function trash(fs: ProjectFs, path: string): Promise<void> {
 export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOptions): Promise<SyncReport> {
   const report: SyncReport = { uploaded: [], downloaded: [], trashedHere: [], removedThere: [], renamed: [], merged: [], conflicts: [] };
   const state = await readState(fs);
-  const remoteFiles = (await remote.list()).filter((f) => !SKIPPED.includes(f.path.split("/")[0]));
+  const remoteFiles = (await remote.list()).filter((f) => isSynced(f.path));
   // Drive answering with nothing for a project synced before is more likely an error than
   // a project emptied on purpose: deleting every file here would be the wrong guess.
   if (remoteFiles.length === 0 && Object.keys(state.files).length > 0) {
@@ -138,7 +151,8 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
 
   const local = new Map<string, string>();
   const bytesOf = new Map<string, Uint8Array>();
-  for (const path of await listLocal(fs)) {
+  const logs = (await fs.exists(SESSIONS_DIR)) ? (await fs.list(SESSIONS_DIR)).filter((e) => !e.isDir).map((e) => e.path) : [];
+  for (const path of [...(await listLocal(fs)), ...logs]) {
     const bytes = await fs.readBytes(path);
     bytesOf.set(path, bytes);
     local.set(path, md5(bytes));
@@ -261,7 +275,9 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     const before = isMergeable(path) && base !== undefined ? await baseText(path) : null;
     const myText = decode(bytes);
     const theirText = decode(fetched);
-    const merged = before !== null && myText !== null && theirText !== null ? merge3(before, myText, theirText) : null;
+    // A writing log of the same person on two devices: the words of both are added up.
+    const mergeText = isLog(path) ? mergeLogs : merge3;
+    const merged = myText !== null && theirText !== null && (before !== null || isLog(path)) ? mergeText(before ?? "", myText, theirText) : null;
     if (merged !== null) {
       const mergedBytes = encoder.encode(merged);
       await fs.writeText(path, merged);

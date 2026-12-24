@@ -119,6 +119,18 @@ describe("sync", () => {
     expect(await fs.readText("Note/Idee/idea.md")).toBe("idea");
   });
 
+  it("adds up the writing of the same person on two devices", async () => {
+    const log = (added: number, minutes: number) => JSON.stringify({ user: "Luca", days: { "2026-12-24": { added, removed: 0, minutes } } });
+    const { fs, remote } = await synced({ ".dante/sessions/luca.json": log(100, 10), ".dante/presence/luca.json": "{}" });
+    expect(remote.text(".dante/presence/luca.json")).toBeUndefined();
+    remote.put(".dante/sessions/luca.json", log(130, 15)); // 30 words on the phone
+    await fs.writeText(".dante/sessions/luca.json", log(150, 20)); // 50 here
+    const report = await syncProject(fs, remote, options);
+    expect(report.merged).toEqual([".dante/sessions/luca.json"]);
+    const day = JSON.parse(await fs.readText(".dante/sessions/luca.json")).days["2026-12-24"];
+    expect(day).toEqual({ added: 180, removed: 0, minutes: 25 });
+  });
+
   it("refuses to empty a synced project when Drive answers with nothing", async () => {
     const { fs } = await synced({ [scene]: "uno" });
     await expect(syncProject(fs, new MemoryRemote(), options)).rejects.toBeInstanceOf(SyncRefusedError);
