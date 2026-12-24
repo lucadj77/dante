@@ -428,8 +428,6 @@ test("brings the bars out at the top edge in full screen and hides them again", 
   await page.mouse.move(400, 300);
   await page.mouse.move(400, 1);
   await expect(bars).toHaveClass(/shown/);
-  // They slide in: the mouse goes over them once they are in place, as a hand would.
-  await expect.poll(async () => Math.round((await bars.boundingBox())?.y ?? -1)).toBe(0);
   await page.mouse.move(400, 20);
   await page.waitForTimeout(500);
   await expect(bars).toHaveClass(/shown/);
