@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Dante · prova del dispositivo</title>
+<style>
+  :root { color-scheme: light dark; --kb: 0px; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; font: 16px/1.5 -apple-system, system-ui, sans-serif; padding: max(16px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom) + var(--kb)); max-width: 720px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  h2 { font-size: 17px; margin: 24px 0 8px; }
+  p.hint { color: GrayText; margin: 0 0 12px; font-size: 14px; }
+  button { font: inherit; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #9994; background: Canvas; color: CanvasText; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  ul { padding: 0; list-style: none; margin: 0; }
+  li { padding: 6px 0; border-bottom: 1px solid #9993; font-size: 15px; display: flex; gap: 8px; }
+  li b { flex: none; width: 1.4em; }
+  .ok b { color: #2e8b57; } .no b { color: #c0392b; } .info b { color: GrayText; }
+  .box { border: 1px solid #9996; border-radius: 10px; padding: 12px; min-height: 120px; font: 18px/1.6 Georgia, serif; }
+  #cm .cm-editor { border: 1px solid #9996; border-radius: 10px; min-height: 160px; font: 18px/1.6 Georgia, serif; }
+  #keys { font: 13px/1.4 ui-monospace, monospace; white-space: pre-wrap; max-height: 160px; overflow: auto; background: #9991; padding: 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Prova del dispositivo</h1>
+<p class="hint">Pagina di prova per portare Dante su telefono e tablet. Non manda niente fuori da questo dispositivo. Alla fine tocca «Copia i risultati».</p>
+<div class="row"><button id="copy">Copia i risultati</button><button id="again">Rifai le prove</button></div>
+
+<h2>1. Dispositivo e browser</h2>
+<ul id="env"></ul>
+
+<h2>2. Archivio dei progetti nel browser</h2>
+<p class="hint">Scrive un file di prova nell'archivio privato del sito, lo rilegge e lo cancella.</p>
+<ul id="opfs"></ul>
+
+<h2>3. Tastiera</h2>
+<p class="hint">Tocca il riquadro qui sotto: la pagina misura quanto spazio prende la tastiera.</p>
+<div class="box" contenteditable="true" id="plain">Scrivi qui.</div>
+<ul id="kb"></ul>
+
+<h2>4. Editor (CodeMirror, lo stesso di Dante)</h2>
+<p class="hint">Scrivi <i>l'altro disse "vieni"</i>, poi seleziona una parola, incolla, detta con il microfono della tastiera. Sotto compaiono i caratteri che arrivano davvero all'editor.</p>
+<div id="cm"></div>
+<ul id="cmres"></ul>
+<div id="keys"></div>
+
+<script type="module">
+const results = {};
+const put = (list, key, ok, text) => {
+  results[key] = `${ok === true ? "sì" : ok === false ? "NO" : "·"} ${text}`;
+  const li = document.createElement("li");
+  li.className = ok === true ? "ok" : ok === false ? "no" : "info";
+  const b = document.createElement("b");
+  b.textContent = ok === true ? "✓" : ok === false ? "✗" : "•";
+  const span = document.createElement("span");
+  span.textContent = text;
+  li.append(b, span);
+  document.getElementById(list).append(li);
+};
+
+function environment() {
+  document.getElementById("env").textContent = "";
+  put("env", "ua", null, navigator.userAgent);
+  const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  put("env", "home", standalone, standalone ? "Aperta dalla schermata Home" : "Aperta nel browser, non dalla schermata Home");
+  put("env", "size", null, `Finestra ${innerWidth} × ${innerHeight} punti, densità ${devicePixelRatio}`);
+  put("env", "pointer", null, matchMedia("(pointer: coarse)").matches ? "Puntatore: dito" : "Puntatore: mouse o trackpad");
+  put("env", "secure", isSecureContext, isSecureContext ? "Connessione sicura" : "Connessione non sicura");
+}
+
+async function opfs() {
+  const list = "opfs";
+  document.getElementById(list).textContent = "";
+  if (!navigator.storage?.getDirectory) return put(list, "opfs", false, "Archivio privato del sito non disponibile");
+  try {
+    const root = await navigator.storage.getDirectory();
+    put(list, "opfs", true, "Archivio privato del sito disponibile");
+    const dir = await root.getDirectoryHandle("prova-dante", { create: true });
+    const file = await dir.getFileHandle("Scena di prova.md", { create: true });
+    const text = "---\ntitolo: Prova\n---\nL’altro disse — vieni —.\n";
+    if (typeof file.createWritable !== "function") {
+      put(list, "writable", false, "Scrittura dalla pagina (createWritable) non disponibile");
+    } else {
+      const w = await file.createWritable();
+      await w.write(text);
+      await w.close();
+      const back = await (await file.getFile()).text();
+      put(list, "writable", back === text, back === text ? "Scrittura e rilettura di un file Markdown riuscite" : "Il file riletto è diverso da quello scritto");
+      await dir.removeEntry("Scena di prova.md");
+      put(list, "remove", true, "Cancellazione riuscita");
+    }
+    await root.removeEntry("prova-dante", { recursive: true });
+  } catch (e) {
+    put(list, "opfsError", false, `Errore: ${e?.name ?? ""} ${e?.message ?? e}`);
+  }
+  try {
+    const persisted = await navigator.storage.persisted?.();
+    const granted = persisted || (await navigator.storage.persist?.());
+    put(list, "persist", granted === true, granted ? "Archivio protetto dalla pulizia automatica" : "Archivio non protetto: il browser può cancellarlo dopo giorni senza visite");
+    const est = await navigator.storage.estimate?.();
+    if (est) put(list, "quota", null, `Spazio disponibile per il sito: circa ${Math.round((est.quota ?? 0) / 1048576)} MB`);
+  } catch (e) {
+    put(list, "persistError", false, `Errore sull'archivio protetto: ${e?.message ?? e}`);
+  }
+}
+
+function keyboard() {
+  const vv = window.visualViewport;
+  if (!vv) return put("kb", "vv", false, "visualViewport non disponibile");
+  put("kb", "vv", true, "visualViewport disponibile");
+  let max = 0;
+  const update = () => {
+    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
+    document.documentElement.style.setProperty("--kb", `${kb}px`);
+    if (kb > max) {
+      max = kb;
+      results.kbHeight = `· tastiera alta ${Math.round(kb)} punti (finestra ${innerHeight}, visibile ${Math.round(vv.height)})`;
+      let li = document.getElementById("kbh");
+      if (!li) { li = document.createElement("li"); li.id = "kbh"; li.className = "ok"; document.getElementById("kb").append(li); }
+      li.textContent = `✓ Tastiera misurata: ${Math.round(kb)} punti`;
+    }
+  };
+  vv.addEventListener("resize", update);
+  vv.addEventListener("scroll", update);
+}
+
+async function editor() {
+  const log = document.getElementById("keys");
+  const seen = new Set();
+  const note = (where, e) => {
+    const d = e.data ?? "";
+    const codes = [...d].map((c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")).join(" ");
+    log.textContent = `${where} ${e.inputType} ${JSON.stringify(d)} ${codes}\n` + log.textContent;
+    for (const c of d) if ("'\"‘’“”«»—–".includes(c)) seen.add(c);
+    results.quotes = `· punteggiatura arrivata: ${[...seen].join(" ") || "nessuna"}`;
+    if (e.inputType === "insertFromDictation") results.dictation = "sì dettatura riconosciuta come tale";
+    if (e.inputType === "insertFromPaste") results.paste = "sì incolla riconosciuto";
+  };
+  document.getElementById("plain").addEventListener("beforeinput", (e) => note("riquadro", e));
+  try {
+    const { EditorView, basicSetup } = await import("https://cdn.jsdelivr.net/npm/codemirror@6.0.1/+esm");
+    const view = new EditorView({
+      doc: "L’altro disse — vieni —.\n\nSeleziona questa riga, poi prova a incollare qui sotto.\n",
+      extensions: [basicSetup, EditorView.lineWrapping, EditorView.contentAttributes.of({ spellcheck: "true", autocorrect: "on", autocapitalize: "sentences" })],
+      parent: document.getElementById("cm"),
+    });
+    view.contentDOM.addEventListener("beforeinput", (e) => note("editor", e));
+    put("cmres", "cm", true, "Editor caricato: scrivi e guarda i caratteri qui sotto");
+  } catch (e) {
+    put("cmres", "cm", false, `Editor non caricato: ${e?.message ?? e}`);
+  }
+}
+
+function runAll() {
+  environment();
+  opfs();
+}
+document.getElementById("again").addEventListener("click", runAll);
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = Object.entries(results).map(([k, v]) => `${k}: ${v}`).join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    document.getElementById("copy").textContent = "Copiati";
+  } catch {
+    const pre = document.createElement("pre");
+    pre.textContent = text;
+    pre.style.whiteSpace = "pre-wrap";
+    document.getElementById("copy").after(pre);
+  }
+});
+runAll();
+keyboard();
+editor();
+</script>
+</body>
+</html>
