@@ -231,6 +231,7 @@ export const it: Partial<Record<MessageKey, string>> = {
   "image.downloadFailed": "Non è stato possibile scaricare l'immagine",
   "image.notImage": "l'indirizzo non porta a un'immagine",
   "format.bar": "Formattazione",
+  "format.hideKeyboard": "Chiudi la tastiera",
   "editor.raw": "Markdown",
   "editor.rawHint": "Il testo com'è nel file, proprietà comprese",
   "editor.addScene": "Aggiungi una scena qui",

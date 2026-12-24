@@ -407,3 +407,132 @@ html[data-pointer="touch"] input:not([type="checkbox"], [type="radio"], [type="r
 html[data-pointer="touch"] [role="treeitem"] > .row {
   min-height: var(--target);
 }
+
+/*
+ * A phone (data-width "narrow"): the sections move to a bar along the bottom, as in the apps
+ * of the phone, and the search opens over the whole width.
+ */
+html[data-width="narrow"] .workspace {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+}
+html[data-width="narrow"] .workspace > nav {
+  order: 2;
+  flex-direction: row;
+  width: auto;
+  overflow-x: auto;
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+  border-right: none;
+  border-top: 1px solid var(--border);
+}
+html[data-width="narrow"] .workspace > nav hr,
+html[data-width="narrow"] .workspace > nav .spacer,
+html[data-width="narrow"] .workspace > nav [data-section="names"] {
+  display: none;
+}
+html[data-width="narrow"] .workspace > nav .section {
+  flex: none;
+  justify-content: center;
+  width: var(--target, 40px);
+  min-width: 40px;
+}
+html[data-width="narrow"] .workspace > nav .section .label {
+  display: none;
+}
+html[data-width="narrow"] .search-drawer {
+  left: 0;
+  width: 100vw;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+
+/*
+ * The on-screen keyboard (data-keyboard, set by viewport.svelte.ts): the page keeps to the
+ * part of the window above it. On a phone the bottom bar and the status bar make room, and
+ * the formatting bar sits on the keyboard, on one row that scrolls sideways.
+ */
+html[data-keyboard="open"] .workspace {
+  position: fixed;
+  top: var(--vv-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--vv-height, 100vh);
+}
+html[data-keyboard="open"][data-width="narrow"] .workspace > nav,
+html[data-keyboard="open"][data-width="narrow"] .status-bar,
+html[data-keyboard="open"][data-width="narrow"] .bars > .toolbar {
+  display: none;
+}
+html[data-keyboard="open"][data-width="narrow"] .workspace {
+  grid-template-rows: minmax(0, 1fr);
+}
+html[data-keyboard="open"][data-width="narrow"] .bars {
+  order: 3;
+}
+html[data-keyboard="open"][data-width="narrow"] .format-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  background: var(--bg-panel);
+}
+
+/*
+ * On a phone the tree takes almost the whole width, and the panel of properties rises from
+ * the bottom as a sheet, leaving the top of the text in view.
+ */
+html[data-width="narrow"] .panel-left {
+  width: calc(100vw - 40px);
+}
+html[data-width="narrow"] .panel-right:not(.edge-panel *) {
+  top: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: min(72%, 640px);
+  border-radius: 14px 14px 0 0;
+  overflow: auto;
+}
+
+/*
+ * The notch or Dynamic Island, the rounded corners and the home indicator
+ * (viewport-fit=cover in app.html): the page keeps clear of them, and the bars take their
+ * background up to the edge.
+ */
+body {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+html[data-width="narrow"] body:has(.workspace) {
+  padding-bottom: 0;
+}
+.workspace {
+  height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+}
+html[data-width="narrow"] .workspace {
+  height: calc(100dvh - env(safe-area-inset-top, 0px)) !important;
+}
+html[data-keyboard="open"] .workspace {
+  top: calc(var(--vv-top, 0px) + env(safe-area-inset-top, 0px));
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  height: calc(var(--vv-height, 100vh) - env(safe-area-inset-top, 0px)) !important;
+}
+.search-drawer {
+  top: env(safe-area-inset-top, 0px) !important;
+}
+
+/* With touch the targets are 44 points wide too, and the bars on a phone keep one row that scrolls sideways. */
+html[data-pointer="touch"] button:not(.cm-editor *) {
+  min-width: var(--target);
+}
+html[data-pointer="touch"][data-width="narrow"] .format-row,
+html[data-pointer="touch"][data-width="narrow"] .bars > .toolbar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* On a phone the bar at the top keeps the section and the warnings; the novel's title would not fit. */
+html[data-width="narrow"] .back-bar .project-name {
+  display: none;
+}

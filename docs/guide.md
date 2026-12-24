@@ -144,6 +144,8 @@ The two side panels hide and reopen from the buttons at the top; they widen by d
 
 In a narrow window, such as on a tablet held upright, the text takes the whole width and the side panels open over the text, one at a time, from the same buttons at the top; they close when you touch the text, press Esc or pick a scene in the tree. With touch, buttons and the rows of the tree get bigger.
 
+On a phone the sections move to a bar along the bottom, which scrolls sideways if they do not all fit. While you write the keyboard opens: the bottom bar and the status bar make room, the text stays above the keyboard with the cursor in view, and the formatting bar sits on the keyboard, with a ⌄ button that closes it. The tree opens at almost the whole width; the panel on the right (Properties, Links, Comments) rises from the bottom and leaves the top of the text in view. Dante keeps clear of the notch, the Dynamic Island and the bar that goes back to the Home Screen, and with touch buttons and rows are at least 44 points wide and high.
+
 ### In depth
 
 Each section matches a folder of the project: Manuscript, Story Bible, Views for **Tables and boards** and, for **Notes**, the two folders Research and Laboratory, which stay separate on disk and in Obsidian; Statistics, Export and Settings read and write `dante.yaml` and the data in `.dante/`. The state of the tree (branches open or closed) is remembered by the computer, not by the project.
