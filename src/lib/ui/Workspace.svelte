@@ -384,6 +384,12 @@
 
   /** The search opened from the section bar, over the section. */
   let searching = $state(false);
+  /** On a phone: the toolbars of the manuscript, hidden while reading, are out. */
+  let tools = $state(false);
+  $effect(() => {
+    if (tools) document.documentElement.dataset.tools = "open";
+    else delete document.documentElement.dataset.tools;
+  });
   /** The search was opened to choose what a new pane shows. */
   let searchingBeside = $state(false);
   /** The drawer shows the search, or find and replace across the project. */
@@ -791,10 +797,19 @@
           >
         {/if}
         {#if novelTitle}<span class="project-name">{novelTitle}</span>{/if}
+        {#if section === "manuscript"}
+          <button
+            class="tools-toggle"
+            class:alone={!novelTitle}
+            aria-pressed={tools}
+            aria-label={t(tools ? "nav.hideTools" : "nav.showTools")}
+            onclick={() => (tools = !tools)}><Icon name="more" size={22} /></button
+          >
+        {/if}
         {#if panels}
           <button
             class="panel-toggle"
-            class:alone={!novelTitle}
+            class:alone={!novelTitle && section !== "manuscript"}
             aria-pressed={!layout.right}
             aria-label={t(layout.right ? "nav.hideRight" : "nav.showRight")}
             data-tip={t(layout.right ? "tip.hideRight" : "tip.showRight")}
@@ -1121,8 +1136,12 @@
   .back-bar .panel-toggle[aria-pressed="true"] {
     color: var(--accent);
   }
-  .panel-toggle.alone {
+  .panel-toggle.alone,
+  .tools-toggle.alone {
     margin-left: auto;
+  }
+  .tools-toggle {
+    display: none;
   }
   .ask-name {
     display: grid;
