@@ -212,7 +212,7 @@ It can be read without a connection too, because it is inside Dante. From the st
 - **Writing session**: press **Session** on the right of the status bar, choose how many minutes (from 10 to 90) and, if you like, how many words to reach, then **Start**. The bar shows the time left and the words written since you began; at the end Dante says how many words you wrote. **End** closes it early. The words added count, less those deleted, as in the statistics; in a project that measures in characters, the session asks for and counts characters.
 
   *Example:* a 25-minute session with 500 words to reach. While you write the bar shows "18:42 · 312 words of 500"; when the time is up "Goal reached: 534 words in 25 min." appears, or "Session over" if you did not get there.
-- **Dialogue and typography**: if you turn on the correction while you write, Dante puts in the quotation marks or the dashes of the dialogue, the typographic apostrophe and the ellipsis by itself. Cmd+Z / Ctrl+Z undoes a correction you did not want.
+- **Dialogue and typography**: if you turn on the correction while you write, Dante puts in the quotation marks or the dashes of the dialogue, the typographic apostrophe and the ellipsis by itself. This also applies to the curly quotes that the iPhone and iPad keyboard puts in by itself. Cmd+Z / Ctrl+Z undoes a correction you did not want.
 
 ### In depth
 
