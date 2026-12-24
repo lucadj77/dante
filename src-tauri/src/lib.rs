@@ -1,4 +1,5 @@
 mod backup;
+mod google;
 mod files;
 mod pdf;
 mod spelling;
@@ -269,6 +270,10 @@ pub fn run() {
             backup::list_backups,
             backup::extract_backup,
             web::download_url,
+            google::google_sign_in,
+            google::google_connected,
+            google::google_token,
+            google::google_sign_out,
             updates::check_update,
             webkit::webkit_info,
             opened_project,
