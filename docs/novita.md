@@ -7,7 +7,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 ### Nuovo
 
 - **Tablet e finestre strette**: sotto i 1080 punti di larghezza il testo prende tutta la finestra e i pannelli laterali si aprono sopra il testo, uno alla volta. Con il tocco pulsanti e righe dell'albero sono alti almeno 44 punti. Sul computer non cambia niente.
-- **Telefono**: sotto i 700 punti le sezioni passano in una barra in basso. Con la tastiera aperta il testo resta sopra la tastiera con il cursore in vista, e la barra di formattazione si appoggia sulla tastiera con un pulsante per chiuderla.
+- **Telefono**: sotto i 700 punti le sezioni passano in una barra in basso. Con la tastiera aperta il testo resta sopra la tastiera con il cursore in vista, e la barra di formattazione si appoggia sulla tastiera con un pulsante per chiuderla. Il pannello delle proprietà sale dal basso.
 
 ### Cambiato
 

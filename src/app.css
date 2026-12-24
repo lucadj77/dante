@@ -477,3 +477,20 @@ html[data-keyboard="open"][data-width="narrow"] .format-row {
   border-bottom: none;
   background: var(--bg-panel);
 }
+
+/*
+ * On a phone the tree takes almost the whole width, and the panel of properties rises from
+ * the bottom as a sheet, leaving the top of the text in view.
+ */
+html[data-width="narrow"] .panel-left {
+  width: calc(100vw - 40px);
+}
+html[data-width="narrow"] .panel-right:not(.edge-panel *) {
+  top: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: min(72%, 640px);
+  border-radius: 14px 14px 0 0;
+  overflow: auto;
+}

@@ -144,7 +144,7 @@ I due pannelli laterali si nascondono e si riaprono dai pulsanti in alto; si all
 
 In una finestra stretta, come su un tablet tenuto in verticale, il testo prende tutta la larghezza e i pannelli laterali si aprono sopra il testo, uno alla volta, dagli stessi pulsanti in alto; si chiudono toccando il testo, con Esc o scegliendo una scena nell'albero. Con il tocco pulsanti e righe dell'albero diventano più grandi.
 
-Su un telefono le sezioni passano in una barra in basso, che scorre di lato se non entrano tutte. Quando si scrive si apre la tastiera: la barra in basso e quella di stato si fanno da parte, il testo resta sopra la tastiera con il cursore in vista e la barra di formattazione si appoggia sulla tastiera, con un pulsante ⌄ per chiuderla.
+Su un telefono le sezioni passano in una barra in basso, che scorre di lato se non entrano tutte. Quando si scrive si apre la tastiera: la barra in basso e quella di stato si fanno da parte, il testo resta sopra la tastiera con il cursore in vista e la barra di formattazione si appoggia sulla tastiera, con un pulsante ⌄ per chiuderla. L'albero si apre quasi a tutta larghezza; il pannello a destra (Proprietà, Collegamenti, Commenti) sale dal basso e lascia in vista l'inizio del testo.
 
 ### Approfondimento
 

@@ -7,7 +7,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 ### New
 
 - **Tablets and narrow windows**: below 1080 points of width the text fills the window and the side panels open over the text, one at a time. With touch, buttons and the rows of the tree are at least 44 points high. Nothing changes on a computer.
-- **Phone**: below 700 points the sections move to a bar along the bottom. With the keyboard open the text stays above it with the cursor in view, and the formatting bar sits on the keyboard with a button that closes it.
+- **Phone**: below 700 points the sections move to a bar along the bottom. With the keyboard open the text stays above it with the cursor in view, and the formatting bar sits on the keyboard with a button that closes it. The properties panel rises from the bottom.
 
 ### Changed
 
