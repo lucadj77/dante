@@ -16,6 +16,14 @@ describe("typing", () => {
     expect(smartReplacement("She said ", '"', { ...it_, quotes: "curly" })).toEqual({ back: 0, insert: "“" });
   });
 
+  it("treats the quotes a phone curls by itself as typed straight", () => {
+    expect(smartReplacement("disse ", "“", it_)).toEqual({ back: 0, insert: "«" });
+    expect(smartReplacement("«Vieni", "”", it_)).toEqual({ back: 0, insert: "»" });
+    expect(smartReplacement("disse ", "“", { ...it_, quotes: "dash" })).toEqual({ back: 0, insert: "— " });
+    expect(smartReplacement("Ma E", "’", it_)).toEqual({ back: 1, insert: "È" });
+    expect(smartReplacement("disse ", "“", { ...it_, quotes: "keep" })).toBeNull();
+  });
+
   it("corrects apostrophes, È and ellipses", () => {
     expect(smartReplacement("l", "'", it_)).toEqual({ back: 0, insert: "’" });
     expect(smartReplacement("Ma E", "'", it_)).toEqual({ back: 1, insert: "È" });

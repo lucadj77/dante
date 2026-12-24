@@ -334,7 +334,7 @@
   {#if layout.left}<Resizer section="codex" side="left" usual={220} other={layout.right ? width("codex", "right", 280) : 0} />{/if}
   {#if layout.right}<Resizer section="codex" side="right" usual={280} other={layout.left ? width("codex", "left", 220) : 0} />{/if}
   {#if layout.left}
-  <aside class="types" aria-label={t("section.codex")}>
+  <aside class="types panel-left" aria-label={t("section.codex")}>
     <ul>
       {#each Object.entries(types) as [id, type] (id)}
         <li>

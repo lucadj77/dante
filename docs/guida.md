@@ -142,6 +142,10 @@ In alto, accanto al nome della sezione, compaiono gli avvisi (nell'immagine, **1
 
 I due pannelli laterali si nascondono e si riaprono dai pulsanti in alto; si allargano trascinandone il bordo, e un doppio clic sul bordo li riporta alla larghezza normale. Cmd+ e Cmd− (Ctrl+ e Ctrl− su Windows e Linux) ingrandiscono e riducono il testo, Cmd+0 / Ctrl+0 lo riporta come prima.
 
+In una finestra stretta, come su un tablet tenuto in verticale, il testo prende tutta la larghezza e i pannelli laterali si aprono sopra il testo, uno alla volta, dagli stessi pulsanti in alto; si chiudono toccando il testo, con Esc o scegliendo una scena nell'albero. Con il tocco pulsanti e righe dell'albero diventano più grandi.
+
+Su un telefono le sezioni passano in una barra in basso, che scorre di lato se non entrano tutte. Quando si scrive si apre la tastiera: la barra in basso e quella di stato si fanno da parte, il testo resta sopra la tastiera con il cursore in vista e la barra di formattazione si appoggia sulla tastiera, con un pulsante ⌄ per chiuderla. L'albero si apre quasi a tutta larghezza; il pannello a destra (Proprietà, Collegamenti, Commenti) sale dal basso e lascia in vista l'inizio del testo. Dante lascia libero lo spazio della tacca, della Dynamic Island e della barra per tornare alla schermata Home, e con il tocco pulsanti e righe sono larghi e alti almeno 44 punti. Sul telefono il Manoscritto distingue lettura e scrittura: con la tastiera chiusa si vedono solo il testo, la barra in alto e quella delle sezioni; le barre degli strumenti escono dal pulsante ⋯ in alto, e la formattazione torna da sola sopra la tastiera quando si scrive.
+
 ### Approfondimento
 
 Ogni sezione corrisponde a una cartella del progetto: Manoscritto, Bibbia, Viste per **Tabelle e bacheche** e, per **Note**, le due cartelle Ricerca e Laboratorio, che restano separate su disco e in Obsidian; Statistiche, Esportazione e Impostazioni leggono e scrivono `dante.yaml` e i dati in `.dante/`. Lo stato dell'albero (rami aperti o chiusi) è ricordato dal computer, non dal progetto.
@@ -212,7 +216,7 @@ Si legge anche senza connessione, perché è dentro Dante. Dalla schermata inizi
 - **Sessione di scrittura**: premi **Sessione** a destra nella barra di stato, scegli quanti minuti (da 10 a 90) e, se vuoi, quante parole raggiungere, poi **Inizia**. Nella barra scorrono il tempo che resta e le parole scritte da quando hai cominciato; alla fine Dante dice quante parole hai scritto. **Termina** la chiude prima. Contano le parole aggiunte, tolte quelle cancellate, come nelle statistiche; in un progetto che misura in caratteri, la sessione chiede e conta caratteri.
 
   *Esempio:* una sessione da 25 minuti con 500 parole da raggiungere. Mentre scrivi la barra mostra «18:42 · 312 parole su 500»; allo scadere compare «Obiettivo raggiunto: 534 parole in 25 min.», oppure «Sessione finita» se non ci sei arrivato.
-- **Dialoghi e tipografia**: se attivi la correzione mentre scrivi, Dante mette da solo le virgolette o le lineette del dialogo, l'apostrofo tipografico e i puntini di sospensione. Cmd+Z / Ctrl+Z annulla una correzione che non volevi.
+- **Dialoghi e tipografia**: se attivi la correzione mentre scrivi, Dante mette da solo le virgolette o le lineette del dialogo, l'apostrofo tipografico e i puntini di sospensione. Vale anche per le virgolette curve che la tastiera di iPhone e iPad mette da sola. Cmd+Z / Ctrl+Z annulla una correzione che non volevi.
 
 ### Approfondimento
 

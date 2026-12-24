@@ -4,6 +4,7 @@
   import { applyAppearance } from "$lib/themes";
   import { applyMenuLabels, applyUiZoom } from "$lib/uiZoom.svelte";
   import Tooltip from "$lib/ui/Tooltip.svelte";
+  import { watchViewport } from "$lib/ui/viewport.svelte";
 
   let { children } = $props();
 
@@ -25,6 +26,7 @@
   $effect(() => {
     applyUiZoom(app.settings.uiZoom);
   });
+  $effect(() => watchViewport());
   $effect(() => {
     void app.settings.language;
     const keys = ["about", "checkUpdates", "services", "hide", "hideOthers", "showAll", "quit", "edit", "undo", "redo", "cut", "copy", "paste", "selectAll", "view", "fullscreen", "window", "minimize", "zoom", "close", "help", "openHelp"] as const;

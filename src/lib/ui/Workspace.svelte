@@ -22,7 +22,7 @@
   import { help, openHelp } from "./help.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import { provideNavigator } from "./navigation";
-  import { layout, toggle } from "./layout.svelte";
+  import { besideText, closeOverlays, layout, toggle } from "./layout.svelte";
   import type { NoteIndex } from "$lib/core/notes";
   import { noteType } from "$lib/core/notes";
   import { basename, dirname, isMarkdown, isWithin } from "$lib/core/path";
@@ -109,6 +109,7 @@
     previous = [...previous, here()];
     section = next;
     byLink = false;
+    closeOverlays();
   }
 
   /** What the quick search lists after ">": the sections and what shows or hides around the text. */
@@ -383,6 +384,12 @@
 
   /** The search opened from the section bar, over the section. */
   let searching = $state(false);
+  /** On a phone: the toolbars of the manuscript, hidden while reading, are out. */
+  let tools = $state(false);
+  $effect(() => {
+    if (tools) document.documentElement.dataset.tools = "open";
+    else delete document.documentElement.dataset.tools;
+  });
   /** The search was opened to choose what a new pane shows. */
   let searchingBeside = $state(false);
   /** The drawer shows the search, or find and replace across the project. */
@@ -541,6 +548,33 @@
   }
 
   onMount(() => startPresence(project));
+
+  // A side panel open over the text closes when the writer touches the text or the bars,
+  // presses Esc, or picks an item in the tree to open it.
+  onMount(() => {
+    const down = (event: PointerEvent) => {
+      if (besideText() || !(layout.left || layout.right)) return;
+      const target = event.target as Element | null;
+      if (target?.closest(".panel-left, .panel-right, .panel-toggle, [role='dialog'], [role='menu']")) return;
+      closeOverlays();
+    };
+    const picked = (event: MouseEvent) => {
+      if (besideText() || !layout.left) return;
+      const target = event.target as Element | null;
+      if (target?.closest(".panel-left [role='treeitem'] > .row, .panel-left button.type")) setTimeout(closeOverlays, 0);
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !besideText() && (layout.left || layout.right)) closeOverlays();
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("click", picked);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("click", picked);
+      document.removeEventListener("keydown", key);
+    };
+  });
   // The look this computer keeps for this novel, if it has one of its own.
   onMount(() => {
     openLook(onDisk(project.fs) ? project.id : "sample");
@@ -763,10 +797,19 @@
           >
         {/if}
         {#if novelTitle}<span class="project-name">{novelTitle}</span>{/if}
+        {#if section === "manuscript"}
+          <button
+            class="tools-toggle"
+            class:alone={!novelTitle}
+            aria-pressed={tools}
+            aria-label={t(tools ? "nav.hideTools" : "nav.showTools")}
+            onclick={() => (tools = !tools)}><Icon name="more" size={22} /></button
+          >
+        {/if}
         {#if panels}
           <button
             class="panel-toggle"
-            class:alone={!novelTitle}
+            class:alone={!novelTitle && section !== "manuscript"}
             aria-pressed={!layout.right}
             aria-label={t(layout.right ? "nav.hideRight" : "nav.showRight")}
             data-tip={t(layout.right ? "tip.hideRight" : "tip.showRight")}
@@ -1093,8 +1136,12 @@
   .back-bar .panel-toggle[aria-pressed="true"] {
     color: var(--accent);
   }
-  .panel-toggle.alone {
+  .panel-toggle.alone,
+  .tools-toggle.alone {
     margin-left: auto;
+  }
+  .tools-toggle {
+    display: none;
   }
   .ask-name {
     display: grid;

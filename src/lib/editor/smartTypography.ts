@@ -15,6 +15,10 @@ export interface Replacement {
  * null to type it as it is. Follows the same rules as the export.
  */
 export function smartReplacement(before: string, typed: string, rules: TypographySettings): Replacement | null {
+  // Phones and tablets curl quotes and apostrophes themselves before Dante sees them (Smart
+  // Punctuation on iOS): those follow the project's conventions as the straight ones do.
+  if (typed === "“" || typed === "”") typed = '"';
+  else if (typed === "‘" || typed === "’") typed = "'";
   // Note names in wikilinks must stay as they are, or the links would break.
   if (before.lastIndexOf("[[") > before.lastIndexOf("]]")) return null;
   // Inline code is left alone too.

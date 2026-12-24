@@ -11,6 +11,7 @@
   import { StaleUndoError, type Project, type StructureChange } from "$lib/core/project";
   import { app, appearance, t } from "$lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { viewport } from "./viewport.svelte";
   import FormatBar from "./FormatBar.svelte";
   import ManuscriptToolbar from "./ManuscriptToolbar.svelte";
   import { rebase } from "$lib/core/path";
@@ -838,6 +839,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <aside
       class="tree"
+      class:panel-left={!fullscreen}
       class:edge-panel={fullscreen}
       class:shown={edge === "left"}
       style:width={fullscreen ? `${width("manuscript", "left", 260)}px` : null}
@@ -1038,7 +1040,7 @@
       onToggleRaw={toggleRaw}
     />
     <!-- In full screen the formatting comes out with the toolbar, as the bar at the top. -->
-    {#if app.settings.formatBar || fullscreen}
+    {#if app.settings.formatBar || fullscreen || (viewport.keyboard && viewport.width === "narrow")}
       <FormatBar
         disabled={!active}
         onFormat={(action) => active && editors.get(active)?.format(action)}

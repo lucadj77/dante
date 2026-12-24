@@ -142,6 +142,10 @@ At the top, beside the name of the section, the warnings appear (in the picture,
 
 The two side panels hide and reopen from the buttons at the top; they widen by dragging their edge, and a double click on the edge brings them back to the normal width. Cmd+ and Cmd− (Ctrl+ and Ctrl− on Windows and Linux) enlarge and reduce the text, Cmd+0 / Ctrl+0 brings it back as before.
 
+In a narrow window, such as on a tablet held upright, the text takes the whole width and the side panels open over the text, one at a time, from the same buttons at the top; they close when you touch the text, press Esc or pick a scene in the tree. With touch, buttons and the rows of the tree get bigger.
+
+On a phone the sections move to a bar along the bottom, which scrolls sideways if they do not all fit. While you write the keyboard opens: the bottom bar and the status bar make room, the text stays above the keyboard with the cursor in view, and the formatting bar sits on the keyboard, with a ⌄ button that closes it. The tree opens at almost the whole width; the panel on the right (Properties, Links, Comments) rises from the bottom and leaves the top of the text in view. Dante keeps clear of the notch, the Dynamic Island and the bar that goes back to the Home Screen, and with touch buttons and rows are at least 44 points wide and high. On a phone the Manuscript tells reading from writing: with the keyboard closed only the text, the bar at the top and the sections show; the toolbars come out from the ⋯ button at the top, and the formatting comes back by itself above the keyboard when you write.
+
 ### In depth
 
 Each section matches a folder of the project: Manuscript, Story Bible, Views for **Tables and boards** and, for **Notes**, the two folders Research and Laboratory, which stay separate on disk and in Obsidian; Statistics, Export and Settings read and write `dante.yaml` and the data in `.dante/`. The state of the tree (branches open or closed) is remembered by the computer, not by the project.
@@ -212,7 +216,7 @@ It can be read without a connection too, because it is inside Dante. From the st
 - **Writing session**: press **Session** on the right of the status bar, choose how many minutes (from 10 to 90) and, if you like, how many words to reach, then **Start**. The bar shows the time left and the words written since you began; at the end Dante says how many words you wrote. **End** closes it early. The words added count, less those deleted, as in the statistics; in a project that measures in characters, the session asks for and counts characters.
 
   *Example:* a 25-minute session with 500 words to reach. While you write the bar shows "18:42 · 312 words of 500"; when the time is up "Goal reached: 534 words in 25 min." appears, or "Session over" if you did not get there.
-- **Dialogue and typography**: if you turn on the correction while you write, Dante puts in the quotation marks or the dashes of the dialogue, the typographic apostrophe and the ellipsis by itself. Cmd+Z / Ctrl+Z undoes a correction you did not want.
+- **Dialogue and typography**: if you turn on the correction while you write, Dante puts in the quotation marks or the dashes of the dialogue, the typographic apostrophe and the ellipsis by itself. This also applies to the curly quotes that the iPhone and iPad keyboard puts in by itself. Cmd+Z / Ctrl+Z undoes a correction you did not want.
 
 ### In depth
 
