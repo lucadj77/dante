@@ -8,6 +8,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Changed
 
+- **Quotes from a phone keyboard**: the curly quotes and apostrophes that iPhone and iPad put in by themselves follow the novel's dialogue and typography rules, as straight ones do.
+
 - **Pages in the repository**: the guide no longer points to the testers' page, the release procedure and the skill for AI agents, which are no longer published. On the Italian site, the installation link leads to the guide's chapter on installing.
 
 ### Fixed

@@ -1,7 +1,7 @@
 {
   "name": "Dante",
   "short_name": "Dante",
-  "description": "Writing novels in Markdown folders, compatible with Obsidian.",
+  "description": "Writing novels in folders of Markdown files, which any text editor opens.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -8,6 +8,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Cambiato
 
+- **Virgolette dalla tastiera del telefono**: le virgolette e gli apostrofi curvi che iPhone e iPad mettono da soli seguono le regole di dialogo e tipografia del romanzo, come quelli dritti.
+
 - **Pagine nel repository**: la guida non rimanda più alla pagina per i tester, alla procedura di rilascio e alla skill per agenti IA, che non sono più pubblicate. Sul sito, «Come si installa» porta al capitolo sull'installazione della guida.
 
 ### Corretto
