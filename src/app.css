@@ -536,3 +536,39 @@ html[data-pointer="touch"][data-width="narrow"] .bars > .toolbar {
 html[data-width="narrow"] .back-bar .project-name {
   display: none;
 }
+
+/*
+ * A phone reads or writes. Reading (keyboard closed): only the text, the bar at the top and
+ * the sections; the toolbars come out from ⋯ (data-tools). Writing (keyboard open): the
+ * formatting sits on the keyboard. The buttons of the panels are big and in the accent colour.
+ */
+html[data-pointer="touch"][data-width="narrow"]:not([data-keyboard]):not([data-tools]) .bars {
+  display: none;
+}
+html[data-pointer="touch"][data-width="narrow"] .back-bar .tools-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+html[data-width="narrow"] .back-bar .panel-toggle,
+html[data-width="narrow"] .back-bar .tools-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--accent);
+}
+html[data-width="narrow"] .back-bar .tools-toggle[aria-pressed="true"],
+html[data-width="narrow"] .back-bar .panel-toggle[aria-pressed="false"] {
+  border-radius: 8px;
+  background: var(--bg-hover, rgba(0, 0, 0, 0.06));
+}
+html[data-width="narrow"] .status-bar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html[data-width="narrow"] .manuscript .page {
+  padding-left: 16px;
+  padding-right: 16px;
+}
