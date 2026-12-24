@@ -1,5 +1,9 @@
 // Which panels are shown, and how wide, kept on this computer so the window looks the same
-// after switching section or restarting the app.
+// after switching section or restarting the app. In a window narrower than a computer's (a
+// tablet held upright, a phone) the side panels open over the text instead, one at a time,
+// and start closed: what is kept for the computer does not change there.
+
+import { viewport } from "./viewport.svelte";
 
 const KEY = "dante.layout";
 
@@ -37,18 +41,54 @@ function load(): Layout {
   }
 }
 
-export const layout = $state<Layout>(load());
+const kept = $state<Layout>(load());
+/** The panels open over the text in a narrow window. */
+const over = $state({ left: false, right: false });
+
+/** True when the side panels sit beside the text; otherwise they open over it. */
+export const besideText = () => viewport.width === "wide";
+
+/** The layout as the window shows it now. */
+export const layout = {
+  get wideNav() {
+    return kept.wideNav;
+  },
+  set wideNav(value: boolean) {
+    kept.wideNav = value;
+  },
+  get left() {
+    return besideText() ? kept.left : over.left;
+  },
+  get right() {
+    return besideText() ? kept.right : over.right;
+  },
+  get widths() {
+    return kept.widths;
+  },
+};
+
+/** Closes the panels open over the text, if any. */
+export function closeOverlays() {
+  over.left = false;
+  over.right = false;
+}
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(layout));
+    localStorage.setItem(KEY, JSON.stringify(kept));
   } catch {
     // Not remembered after a restart; the panels still work.
   }
 }
 
 export function toggle(key: "wideNav" | "left" | "right") {
-  layout[key] = !layout[key];
+  if (key !== "wideNav" && !besideText()) {
+    const open = !over[key];
+    closeOverlays();
+    over[key] = open;
+    return;
+  }
+  kept[key] = !kept[key];
   save();
 }
 
@@ -63,7 +103,7 @@ export function setWidth(section: string, side: Side, value: number | null) {
   const widths = { ...(layout.widths[section] ?? {}) };
   if (value === null) delete widths[side];
   else widths[side] = Math.round(value);
-  layout.widths[section] = widths;
+  kept.widths[section] = widths;
   save();
 }
 
@@ -72,6 +112,8 @@ export function setWidth(section: string, side: Side, value: number | null) {
  * `beside`, its right panel; 0 leaves a panel out.
  */
 export function columns(section: string, left: number, right: number, beside = false): string {
+  // Panels over the text take no column.
+  if (!besideText()) return "minmax(0, 1fr)" + (beside ? " auto" : "");
   return [
     layout.left && left ? `${width(section, "left", left)}px` : "",
     "minmax(0, 1fr)",

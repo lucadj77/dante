@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Tablets and narrow windows**: below 1080 points of width the text fills the window and the side panels open over the text, one at a time. With touch, buttons and the rows of the tree are at least 44 points high. Nothing changes on a computer.
+
 ### Changed
 
 - **Pages in the repository**: the guide no longer points to the testers' page, the release procedure and the skill for AI agents, which are no longer published. On the Italian site, the installation link leads to the guide's chapter on installing.

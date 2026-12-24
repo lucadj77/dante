@@ -6,6 +6,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Tablet e finestre strette**: sotto i 1080 punti di larghezza il testo prende tutta la finestra e i pannelli laterali si aprono sopra il testo, uno alla volta. Con il tocco pulsanti e righe dell'albero sono alti almeno 44 punti. Sul computer non cambia niente.
+
 ### Cambiato
 
 - **Pagine nel repository**: la guida non rimanda più alla pagina per i tester, alla procedura di rilascio e alla skill per agenti IA, che non sono più pubblicate. Sul sito, «Come si installa» porta al capitolo sull'installazione della guida.

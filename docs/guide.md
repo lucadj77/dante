@@ -142,6 +142,8 @@ At the top, beside the name of the section, the warnings appear (in the picture,
 
 The two side panels hide and reopen from the buttons at the top; they widen by dragging their edge, and a double click on the edge brings them back to the normal width. Cmd+ and Cmd− (Ctrl+ and Ctrl− on Windows and Linux) enlarge and reduce the text, Cmd+0 / Ctrl+0 brings it back as before.
 
+In a narrow window, such as on a tablet held upright, the text takes the whole width and the side panels open over the text, one at a time, from the same buttons at the top; they close when you touch the text, press Esc or pick a scene in the tree. With touch, buttons and the rows of the tree get bigger.
+
 ### In depth
 
 Each section matches a folder of the project: Manuscript, Story Bible, Views for **Tables and boards** and, for **Notes**, the two folders Research and Laboratory, which stay separate on disk and in Obsidian; Statistics, Export and Settings read and write `dante.yaml` and the data in `.dante/`. The state of the tree (branches open or closed) is remembered by the computer, not by the project.

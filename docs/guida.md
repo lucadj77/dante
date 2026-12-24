@@ -142,6 +142,8 @@ In alto, accanto al nome della sezione, compaiono gli avvisi (nell'immagine, **1
 
 I due pannelli laterali si nascondono e si riaprono dai pulsanti in alto; si allargano trascinandone il bordo, e un doppio clic sul bordo li riporta alla larghezza normale. Cmd+ e Cmd− (Ctrl+ e Ctrl− su Windows e Linux) ingrandiscono e riducono il testo, Cmd+0 / Ctrl+0 lo riporta come prima.
 
+In una finestra stretta, come su un tablet tenuto in verticale, il testo prende tutta la larghezza e i pannelli laterali si aprono sopra il testo, uno alla volta, dagli stessi pulsanti in alto; si chiudono toccando il testo, con Esc o scegliendo una scena nell'albero. Con il tocco pulsanti e righe dell'albero diventano più grandi.
+
 ### Approfondimento
 
 Ogni sezione corrisponde a una cartella del progetto: Manoscritto, Bibbia, Viste per **Tabelle e bacheche** e, per **Note**, le due cartelle Ricerca e Laboratorio, che restano separate su disco e in Obsidian; Statistiche, Esportazione e Impostazioni leggono e scrivono `dante.yaml` e i dati in `.dante/`. Lo stato dell'albero (rami aperti o chiusi) è ricordato dal computer, non dal progetto.

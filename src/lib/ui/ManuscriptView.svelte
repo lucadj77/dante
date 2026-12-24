@@ -838,6 +838,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <aside
       class="tree"
+      class:panel-left={!fullscreen}
       class:edge-panel={fullscreen}
       class:shown={edge === "left"}
       style:width={fullscreen ? `${width("manuscript", "left", 260)}px` : null}

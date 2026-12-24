@@ -359,3 +359,51 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Windows narrower than a computer's (data-width "medium" or "narrow", set by viewport.svelte.ts):
+ * the side panels of a section open over the text, one at a time, and the text keeps the
+ * whole width. Their widths dragged on the computer stay for the computer.
+ */
+html:not([data-width="wide"]) .resizer {
+  display: none;
+}
+html:not([data-width="wide"]) .panel-left,
+html:not([data-width="wide"]) .panel-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 30;
+  width: min(360px, 88vw);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.28), 0 0 24px rgba(0, 0, 0, 0.25);
+}
+html:not([data-width="wide"]) .panel-left {
+  left: 0;
+}
+html:not([data-width="wide"]) .panel-right {
+  right: 0;
+}
+html:not([data-width="wide"]) .edge-panel .panel-right {
+  position: static;
+  width: auto;
+  box-shadow: none;
+}
+
+/*
+ * A finger needs bigger targets than a mouse (data-pointer "touch"): buttons and fields are
+ * at least 44 points high, the size Apple and Google recommend.
+ */
+:root {
+  --target: 28px;
+}
+html[data-pointer="touch"] {
+  --target: 44px;
+}
+html[data-pointer="touch"] button:not(.cm-editor *),
+html[data-pointer="touch"] select,
+html[data-pointer="touch"] input:not([type="checkbox"], [type="radio"], [type="range"]) {
+  min-height: var(--target);
+}
+html[data-pointer="touch"] [role="treeitem"] > .row {
+  min-height: var(--target);
+}

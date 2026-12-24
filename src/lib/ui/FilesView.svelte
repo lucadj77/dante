@@ -204,7 +204,7 @@
   {#if layout.left}<Resizer section={widthKey} side="left" usual={260} other={layout.right ? width(widthKey, "right", 280) : 0} />{/if}
   {#if layout.right}<Resizer section={widthKey} side="right" usual={280} other={layout.left ? width(widthKey, "left", 260) : 0} />{/if}
   {#if layout.left}
-  <aside class="tree" aria-label={p.title}>
+  <aside class="tree panel-left" aria-label={p.title}>
     <div class="tree-actions">
       <button title={t("tip.newNote")} onclick={() => newNote()}>{t("files.newNote")}</button>
       <button title={t("tip.newFolder")} onclick={() => newFolder()}>{t("files.newFolder")}</button>
