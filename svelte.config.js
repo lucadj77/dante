@@ -23,18 +23,19 @@ const config = {
     // What the page may load and run, in the app and in the web version: its own scripts and
     // nothing written into the page, so that a note, a web page shown inside Dante or an
     // image's address cannot run code. Styles may be inline (the editor and the settings set
-    // them), images and downloads may come from the web, as notes can point to them.
+    // them), images and downloads may come from the web, as notes can point to them. Google's
+    // sign-in for the sync with Drive (web version) loads its script, styles and frame.
     csp: {
       mode: "hash",
       directives: {
         "default-src": ["self"],
-        "script-src": ["self"],
-        "style-src": ["self", "unsafe-inline"],
+        "script-src": ["self", "https://accounts.google.com/gsi/client"],
+        "style-src": ["self", "unsafe-inline", "https://accounts.google.com/gsi/style"],
         "img-src": ["self", "blob:", "data:", "https:", "http:"],
         "font-src": ["self", "data:"],
         "media-src": ["self", "blob:", "data:"],
         "connect-src": ["self", "https:", "ipc:", "http://ipc.localhost"],
-        "frame-src": ["self", "blob:", "data:"],
+        "frame-src": ["self", "blob:", "data:", "https://accounts.google.com/gsi/"],
         "worker-src": ["self", "blob:"],
         "object-src": ["none"],
         "base-uri": ["self"],
