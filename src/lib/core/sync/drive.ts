@@ -36,7 +36,15 @@ export class DriveClient {
       const token = await this.token(attempt > 0);
       const headers = new Headers(init.headers);
       headers.set("Authorization", `Bearer ${token}`);
-      const res = await this.fetcher(url, { ...init, headers });
+      let res: Response;
+      try {
+        res = await this.fetcher(url, { ...init, headers });
+      } catch (e) {
+        // The browser gives no detail ("Load failed", "Failed to fetch"): say which call it was.
+        const where = new URL(url);
+        const detail = e instanceof Error ? e.message : String(e);
+        throw new DriveError(0, `Drive unreachable (${init.method ?? "GET"} ${where.pathname.replace(/^\/(upload\/)?drive\/v3/, "$1")}${where.searchParams.get("uploadType") ? " " + where.searchParams.get("uploadType") : ""}${where.searchParams.get("alt") ? " " + where.searchParams.get("alt") : ""}): ${detail}`);
+      }
       if (res.ok) return res;
       // An expired token is renewed once; Drive asks to slow down with 403/429 and 5xx.
       const retry = (res.status === 401 && attempt === 0) || ((res.status === 429 || res.status >= 500) && attempt < 4);
