@@ -46,6 +46,24 @@ interface SyncRecord {
 interface SyncState {
   version: 1;
   files: Record<string, SyncRecord>;
+  /** The project's folder in DanteSync, chosen at the first sync. */
+  folder?: string;
+  /** When the last sync ended, as an ISO date. */
+  last?: string;
+}
+
+/** The project's folder on Drive and the time of the last sync, if it was synced before. */
+export async function syncInfo(fs: ProjectFs): Promise<{ folder?: string; last?: string }> {
+  const state = await readState(fs);
+  return { folder: state.folder, last: state.last };
+}
+
+/** Links the project to a folder in DanteSync, before its first sync. */
+export async function setSyncFolder(fs: ProjectFs, folder: string): Promise<void> {
+  const state = await readState(fs);
+  state.folder = folder;
+  await fs.mkdir(".dante");
+  await fs.writeText(SYNC_STATE, JSON.stringify(state, null, 2) + "\n");
 }
 
 export interface SyncOptions {
@@ -297,6 +315,7 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     report.conflicts.push(copy);
   }
 
+  state.last = new Date().toISOString();
   await fs.writeText(SYNC_STATE, JSON.stringify(state, null, 2) + "\n");
   return report;
 }

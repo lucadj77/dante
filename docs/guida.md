@@ -877,6 +877,18 @@ Una copia di sicurezza è un file zip con tutto il progetto, tenuto sul computer
 - La copia si scrive prima con un nome provvisorio e prende il suo nome solo quando è completa, quindi uno zip con il nome giusto non è mai a metà.
 - La cartella scelta vale per tutti i progetti di questo computer, come le altre impostazioni dell'applicazione. Una cartella sincronizzata (Drive, Dropbox, iCloud) va bene come seconda protezione, ma tiene la copia sullo stesso servizio che potrebbe aver causato il problema.
 
+### Sincronizzare con Google Drive (in prova)
+
+Dante può tenere una copia del progetto nel tuo Google Drive, per ritrovarlo sugli altri dispositivi.
+
+- Premi **Google Drive** (la nuvola) nella barra delle sezioni, poi **Collega Google Drive** e accedi con il tuo account Google. Dante chiede solo di vedere i file che crea lui, non il resto del tuo Drive.
+- La prima volta scegli la cartella: una nuova con il nome del romanzo, oppure quella che hai già sincronizzato da un altro dispositivo. Il progetto finisce in **DanteSync** › *nome* sul tuo Drive.
+- **Sincronizza ora** manda a Drive quello che è cambiato qui e porta qui quello che è cambiato sugli altri dispositivi. Alla fine Dante dice quanti file ha inviato, ricevuto, rinominato o fuso.
+- Se la stessa scena è cambiata su due dispositivi in punti diversi, Dante fonde le due versioni. Se è cambiata nello stesso punto, tiene la tua e salva quella di Drive in una copia accanto, che trovi tra le copie in conflitto in alto.
+- I file eliminati da una parte finiscono nel cestino dall'altra: nel cestino di Dante qui, nel cestino di Drive là.
+- Il registro della scrittura si somma: le parole scritte sul telefono contano per gli obiettivi di oggi anche sul computer.
+- Non aprire con Dante la cartella DanteSync attraverso Drive per desktop: i file salvati da lì sfuggono alla sincronizzazione. Sincronizza dalla finestra **Google Drive**.
+
 ## 20. Aggiornamenti
 
 ### Come si fa

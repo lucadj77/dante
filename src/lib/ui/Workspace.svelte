@@ -34,6 +34,7 @@
   import type { LinkSuggestion } from "$lib/editor/links";
   import { folderNotePath } from "$lib/core/manuscript";
   import ConflictsDialog from "./ConflictsDialog.svelte";
+  import SyncDialog from "./SyncDialog.svelte";
   import { startPresence } from "./presence.svelte";
   import PaneArea from "./PaneArea.svelte";
   import { documents, flushAll } from "./documents.svelte";
@@ -118,6 +119,7 @@
     list.push({ label: t("command.go", { name: t("section.settings") }), run: () => go("settings") });
     list.push({ label: t("help.title"), run: () => openHelp() });
     list.push({ label: t("trash.title"), run: () => (showTrash = true) });
+    list.push({ label: t("sync.title"), run: () => (showSync = true) });
     const flag = (on: boolean, name: string, run: () => void) => list.push({ label: t(on ? "command.hide" : "command.show", { name }), run });
     const setting = (key: "formatBar" | "statusBar" | "lineHighlight" | "namedNotes", name: string) =>
       flag(app.settings[key], name, () => saveAppSettings({ ...app.settings, [key]: !app.settings[key] }));
@@ -624,6 +626,7 @@
     return project.conflicts;
   });
   let showConflicts = $state(false);
+  let showSync = $state(false);
 
   // In a browser the folder is looked at every few seconds instead.
   onMount(() => {
@@ -709,6 +712,17 @@
   />
 {/if}
 
+{#if showSync}
+  <SyncDialog
+    {project}
+    onClose={() => (showSync = false)}
+    onSynced={async () => {
+      await reload();
+      diskRev++;
+    }}
+  />
+{/if}
+
 {#if showConflicts && conflicts.length}
   <ConflictsDialog
     {project}
@@ -745,6 +759,7 @@
       {/each}
       <div class="spacer"></div>
       {@render item("help", "help", t("help.title"), help.open, () => openHelp(), t("tip.help"))}
+      {@render item("sync", "cloud", t("sync.title"), showSync, () => (showSync = true), t("tip.sync"))}
       {@render item("trash", "trash", t("trash.title"), showTrash, () => (showTrash = true), t("tip.trash"))}
       {@render item("settings", "settings", t("section.settings"), section === "settings", () => go("settings"), t("tip.section.settings"))}
       {@render item("close", "close", t("app.close"), undefined, close, t("tip.close"))}
