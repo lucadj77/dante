@@ -86,6 +86,17 @@ jobs:
           (cd "$w" && npm ci && DANTE_BASE="$BASE/anteprima" DANTE_VERSION="$preview" npm run build:web)
           mkdir -p pages/anteprima
           cp -R "$w/build/." pages/anteprima/
+          # A copy still open, or kept by a phone, may run the version before for a while and
+          # load its files: those of the last five versions stay on the site too.
+          for back in 1 2 3 4 5; do
+            commit=$(git rev-parse --short "HEAD~$back" 2>/dev/null) || break
+            old="$RUNNER_TEMP/w-anteprima-$back"
+            git worktree add --detach "$old" "$commit"
+            ln -s "$w/node_modules" "$old/node_modules"
+            if (cd "$old" && DANTE_BASE="$BASE/anteprima" DANTE_VERSION="$(node -p "require('./package.json').version")-preview.$(git rev-list --count HEAD).$commit" npm run build:web); then
+              cp -Rn "$old/build/_app/immutable/." pages/anteprima/_app/immutable/
+            fi
+          done
           echo '{}' > news-anteprima.json
           python3 .github/web-version.py "$preview" news-anteprima.json pages/anteprima/version.json
           # the beta, once installed from the browser, is told apart from the official one
