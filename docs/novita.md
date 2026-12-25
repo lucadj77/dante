@@ -33,6 +33,9 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+- **Telefono, barra in alto**: i pulsanti ⋯ e del pannello di destra stanno sul bordo destro, non più accanto al nome della sezione.
+
+
 ## 1.2.1 · 12 novembre 2026
 
 ### Nuovo
