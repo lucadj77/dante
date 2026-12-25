@@ -273,6 +273,8 @@ Open **Settings**: in the list on the left, under **Dante on this computer**, ar
   ![The Appearance page of the Settings: the five themes and the accent colours](img/en/aspetto.png)
 
 - **Accent colour**: the colour of active buttons, links and selections. The first circle leaves that of the theme; the others are blue, green, brick red, purple, teal and amber, in a lighter version in the dark themes.
+- **Style**: *Plain* keeps the panels flat; *Cards* sets the page, the toolbar and the sections of the properties panel apart as sheets with round corners. It changes only the window, not the novel or the export.
+- **From the start screen**: the **Settings** button, below the choices for opening a novel, opens Dante's settings on this computer with no novel open.
 - **Interface size**: enlarges or shrinks the whole window of Dante, from 80% to 200%: menus, tree, panels, buttons, windows and their text. It is useful if your sight is poor or you work on a very large screen. The text in the editor grows by the same measure, besides its **Font size** (which stays separate and also changes with Cmd/Ctrl + and −).
 - **The text in the editor** (the page with this name):
   - **Editor font**: five ready choices, or **Another installed font…**, which lists the book fonts present on the computer and with **Other…** accepts the name of any installed font.

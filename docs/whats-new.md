@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Cards style**: in Settings › Appearance choose between the plain style, with flat panels as so far, and the cards style, where the page, the toolbar and the sections of the properties panel stand on separate sheets with round corners.
+- **Settings from the start screen**: the Settings button, beside the example and the help, opens Dante's settings (appearance, text, writing, shortcuts, updates) with no novel open.
 - **Web version, updates on the phone**: coming back to Dante after a few minutes, it checks for a new version and shows the notice with Update, which saves and reloads once. No more closing and reopening the app.
 - **Phone, cards and notes**: the formatting bar shows only with the keyboard open, the title keeps to one line and the Move, Copy and Delete buttons wait behind ⋯.
 - **Phone, more room to read**: while reading, the bar at the top and the counts at the foot slip away as the text scrolls down and come back as soon as it scrolls up. The warning of the conflict copies becomes an icon with the number.

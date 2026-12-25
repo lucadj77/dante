@@ -28,6 +28,7 @@ export function isDark(theme: AppSettings["theme"], systemDark: boolean): boolea
 export function applyAppearance(root: HTMLElement, s: AppSettings, systemDark: boolean) {
   const dark = isDark(s.theme, systemDark);
   root.dataset.theme = dark ? "dark" : "light";
+  root.dataset.style = s.style === "cards" ? "cards" : "plain";
   if (s.theme === "sepia" || s.theme === "night") root.dataset.palette = s.theme;
   else delete root.dataset.palette;
 

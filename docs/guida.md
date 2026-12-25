@@ -273,6 +273,8 @@ Apri **Impostazioni**: nell'elenco a sinistra, sotto **Dante su questo computer*
   ![La pagina Aspetto delle Impostazioni: i cinque temi e i colori d'accento](img/aspetto.png)
 
 - **Colore d'accento**: il colore di pulsanti attivi, collegamenti e selezioni. Il primo cerchio lascia quello del tema; gli altri sono blu, verde, rosso mattone, viola, verde acqua e ambra, in una versione più chiara nei temi scuri.
+- **Stile**: *Sobrio* tiene i pannelli piatti; *A riquadri* stacca la pagina, la barra degli strumenti e le sezioni del pannello delle proprietà come fogli con gli angoli arrotondati. Cambia solo la finestra, non il romanzo né l'esportazione.
+- **Dalla schermata iniziale**: il pulsante **Impostazioni**, sotto le scelte per aprire un romanzo, apre le impostazioni di Dante su questo computer anche senza un romanzo aperto.
 - **Dimensione dell'interfaccia**: ingrandisce o rimpicciolisce tutta la finestra di Dante, da 80% a 200%: menu, albero, pannelli, pulsanti, finestre e il loro testo. È utile se ci vedi poco o lavori su uno schermo molto grande. Il testo nell'editor cresce nella stessa misura, oltre alla sua **Dimensione del font** (che resta separata e si cambia anche con Cmd/Ctrl + e −).
 - **Il testo nell'editor** (la pagina con questo nome):
   - **Font dell'editor**: cinque scelte pronte, oppure **Un altro font installato…**, che elenca i font da libro presenti sul computer e con **Altro…** accetta il nome di qualsiasi font installato.

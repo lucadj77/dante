@@ -38,8 +38,10 @@
     onGo?: (section: "stats" | "export") => void;
     /** Opens the project in another folder of the computer, in place of this one. */
     onOpenProject?: (path: string) => Promise<void>;
+    /** Only this computer's settings, as from the start screen with no novel open. */
+    appOnly?: boolean;
   }
-  let { project, onSaved, onGo, onOpenProject }: Props = $props();
+  let { project, onSaved, onGo, onOpenProject, appOnly = false }: Props = $props();
   const nav = dante();
 
   /** Opens the template of new scenes, made first if there is none. */
@@ -88,7 +90,7 @@
     { id: "gamebook", group: "novel", title: "gamebook.title", keys: ["gamebook.enable", "gamebook.enableHint", "gamebook.folder", "gamebook.boxes", "gamebook.onePerPage", "gamebook.showLinks"] },
     { id: "upkeep", group: "novel", title: "settings.sec.upkeep", keys: ["whole.title", "whole.hint", "whole.take", "snap.cleanTitle", "snap.cleanHint", "snap.clean"] },
     { id: "you", group: "app", title: "settings.sec.you", keys: ["settings.userName", "settings.userNameHint", "comments.revisionMode", "settings.interfaceLanguage"] },
-    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "appearance.uiZoom"] },
+    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "appearance.style", "appearance.stylePlain", "appearance.styleCards", "appearance.uiZoom"] },
     { id: "text", group: "app", title: "appearance.page", keys: ["settings.font", "settings.fontSize", "settings.lineWidth", "appearance.lineHeight", "appearance.gap", "appearance.indent", "appearance.justify"] },
     { id: "writing", group: "app", title: "toolbar.writing", keys: ["appearance.paragraphs", "appearance.paragraphsHint", "appearance.askBlankLines", "appearance.spelling", "appearance.spellcheck", "dictionary.title", "dictionary.hint"] },
     { id: "shortcuts", group: "app", title: "settings.sec.shortcuts", keys: ["shortcuts.hint", ...SHORTCUT_IDS.map((id) => `shortcut.${id}` as MessageKey)] },
@@ -96,7 +98,7 @@
     { id: "updates", group: "app", title: "settings.sec.updates", keys: ["update.title", "update.atStart", "update.channel", "update.check", "support.title", "support.hint", "support.copy"] },
   ];
   const available = $derived(
-    SECTIONS.filter((s) => s.id !== "backup" || onDisk(project.fs)),
+    SECTIONS.filter((s) => (appOnly ? s.group === "app" && s.id !== "backup" : s.id !== "backup" || onDisk(project.fs))),
   );
   let query = $state("");
   const listed = $derived.by(() => {
@@ -737,6 +739,12 @@
           </div>
         {/if}
         <ThemePicker value={app.settings} set={setApp} />
+        <fieldset class="styles">
+          <legend>{t("appearance.style")}</legend>
+          <label class="check"><input type="radio" name="ui-style" checked={app.settings.style !== "cards"} onchange={() => setApp({ style: "plain" })} /> {t("appearance.stylePlain")}</label>
+          <label class="check"><input type="radio" name="ui-style" checked={app.settings.style === "cards"} onchange={() => setApp({ style: "cards" })} /> {t("appearance.styleCards")}</label>
+          <p class="hint">{t("appearance.styleHint")}</p>
+        </fieldset>
         {#if uiZoom.where === "browser"}
           <div class="field"><span class="label">{t("appearance.uiZoom")}</span></div>
         {:else}
@@ -1290,6 +1298,18 @@
   }
   .wholes small {
     display: block;
+    color: var(--text-muted);
+  }
+  .styles {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  .styles legend {
+    padding: 0 0 4px;
+    font-size: 13px;
     color: var(--text-muted);
   }
 </style>
