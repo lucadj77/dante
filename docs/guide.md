@@ -934,7 +934,7 @@ Dante also exists as a web version, for those who cannot or do not want to insta
 
 ### How to
 
-1. Open **https://dante.lucadj.eu/app/** with **Chrome**, **Edge** or **Brave**. Safari and Firefox open Dante, but cannot work on the folders of the computer: there only the sample project and the trial of an import from Word, which is not saved, work.
+1. Open **https://dante.lucadj.eu/app/** with **Chrome**, **Edge** or **Brave**: only these browsers work on the folders of the computer. Safari and Firefox, and the browsers of phones and tablets, keep the novels in the browser's own storage instead (see *On a phone or a tablet* below).
 2. To have Dante like an app, with a window of its own and the icon in the Dock or in the Start menu, press the **Install** icon on the right of the address bar (in Chrome: a monitor with an arrow). It is optional, but handy.
 3. Press **Open folder…** and choose the folder of the novel, or **New project** and choose where to create it. The browser asks for permission to change the folder: answer **Allow** or, if it is there, **Allow on every visit**, so that next time the project reopens from the recent ones without more questions.
 
@@ -955,6 +955,19 @@ If you close the tab right after writing, the browser may ask whether you really
 - **A project opens in one tab at a time**: if it is already open elsewhere, Dante says so. Two tabs on the same project would write over each other.
 - **Images from a web address**: many sites do not let the browser download them. In that case save the image on the computer and drag it into Dante.
 - **Double click on `Title.dante`**: it works only with Dante installed from the browser (step 2) and asks for one more click to give permission on the folder.
+
+### On a phone or a tablet
+
+On an iPhone, an iPad and Android phones Dante does not see the folders of the device: it keeps the novels in the browser's own storage and exchanges them with the other devices through Google Drive (chapter 19, *Syncing with Google Drive*).
+
+1. Open **https://dante.lucadj.eu/app/** with Safari (on Android with Chrome).
+2. On an iPhone or an iPad press **Share** > **Add to Home Screen**, then open Dante from its icon. This matters: pages opened only in the browser can lose their data after a few days without visits, those on the Home Screen do not. On Android choose **Install app** (or **Add to Home screen**) from the ⋮ menu.
+3. For a novel you already have on the computer: on the computer sync it with **Google Drive** (the cloud); on the phone press **Projects on Drive**, connect the same Google account and press **Open** beside the novel. Dante downloads it and opens it; from then on you find it among the recent projects.
+4. For a new novel press **New project**: it stays on the device until you sync it with the cloud.
+5. Before closing, or when you move to another device, press the cloud and **Sync now**.
+6. When a new version of Dante comes out, the update notice appears with **Update and restart**, also when you come back to Dante after a few minutes: press it and Dante reloads already updated.
+
+On a phone the sections sit in the bar at the bottom and the panels open from the ◧ and ◨ buttons at the top; while reading, the bar at the top hides as you scroll (chapter 4). While you write, the formatting sits above the keyboard.
 
 ### In depth
 

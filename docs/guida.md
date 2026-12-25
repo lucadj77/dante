@@ -934,7 +934,7 @@ Dante esiste anche come versione web, per chi non può o non vuole installare l'
 
 ### Come si fa
 
-1. Apri **https://dante.lucadj.eu/app/** con **Chrome**, **Edge** o **Brave**. Safari e Firefox aprono Dante, ma non possono lavorare sulle cartelle del computer: lì funzionano solo il progetto di esempio e la prova di un'importazione da Word, che non viene salvata.
+1. Apri **https://dante.lucadj.eu/app/** con **Chrome**, **Edge** o **Brave**: solo questi browser lavorano sulle cartelle del computer. Safari e Firefox, e i browser del telefono e del tablet, tengono invece i romanzi nell'archivio del browser (vedi *Sul telefono e sul tablet* qui sotto).
 2. Per avere Dante come un'app, con una finestra propria e l'icona nel Dock o nel menu Start, premi l'icona **Installa** a destra nella barra degli indirizzi (in Chrome: un monitor con una freccia). È facoltativo, ma comodo.
 3. Premi **Apri cartella…** e scegli la cartella del romanzo, oppure **Nuovo progetto** e scegli dove crearlo. Il browser chiede il permesso di modificare la cartella: rispondi **Consenti** o, se c'è, **Consenti a ogni visita**, così la volta dopo il progetto si riapre dai recenti senza altre domande.
 
@@ -955,6 +955,19 @@ Se chiudi la scheda subito dopo aver scritto, il browser può chiedere se vuoi d
 - **Un progetto si apre in una sola scheda alla volta**: se è già aperto altrove, Dante lo dice. Due schede sullo stesso progetto scriverebbero una sopra l'altra.
 - **Immagini da un indirizzo web**: molti siti non permettono al browser di scaricarle. In quel caso salva l'immagine sul computer e trascinala in Dante.
 - **Doppio clic su `Titolo.dante`**: funziona solo con Dante installato dal browser (punto 2) e chiede un clic in più per dare il permesso sulla cartella.
+
+### Sul telefono e sul tablet
+
+Sull'iPhone, sull'iPad e sui telefoni Android Dante non vede le cartelle del dispositivo: tiene i romanzi nell'archivio del browser e li scambia con gli altri dispositivi attraverso Google Drive (capitolo 19, *Sincronizzare con Google Drive*).
+
+1. Apri **https://dante.lucadj.eu/app/** con Safari (su Android con Chrome).
+2. Sull'iPhone e sull'iPad premi **Condividi** > **Aggiungi alla schermata Home**, poi apri Dante dall'icona. È importante: le pagine aperte solo nel browser possono perdere i dati dopo qualche giorno senza visite, quelle sulla schermata Home no. Su Android scegli **Installa app** (o **Aggiungi a schermata Home**) dal menu ⋮.
+3. Per un romanzo che hai già sul computer: sul computer sincronizzalo con **Google Drive** (la nuvola); sul telefono premi **Progetti su Drive**, collega lo stesso account Google e premi **Apri** accanto al romanzo. Dante lo scarica e lo apre; da lì in poi lo trovi tra i progetti recenti.
+4. Per un romanzo nuovo premi **Nuovo progetto**: resta sul dispositivo finché non lo sincronizzi con la nuvola.
+5. Prima di chiudere, o quando passi a un altro dispositivo, premi la nuvola e **Sincronizza ora**.
+6. Quando esce una versione nuova di Dante compare il riquadro dell'aggiornamento con **Aggiorna e riavvia**, anche tornando a Dante dopo qualche minuto: premilo e Dante si ricarica già aggiornato.
+
+Sul telefono le sezioni stanno nella barra in basso e i pannelli si aprono dai pulsanti ◧ e ◨ in alto; in lettura la barra in alto si nasconde mentre scorri (capitolo 4). Mentre scrivi, la formattazione sta sopra la tastiera.
 
 ### Approfondimento
 
