@@ -173,6 +173,12 @@
   const excerpt = (note: NoteInfo) => textExcerpt(note.body, 140);
 
   // The cards show each note's first picture, unless the writer turned them off on this computer.
+  /** On a phone: whether the card's move, copy and delete buttons are showing. */
+  let itemTools = $state(false);
+  $effect(() => {
+    void current;
+    itemTools = false;
+  });
   const PICTURES_KEY = "dante.codex-pictures";
   let pictures = $state(true);
   try {
@@ -390,12 +396,13 @@
       <p class="error" role="alert"><ErrorText text={error} /></p>
     {/if}
     {#if current}
-      <div class="item-bar">
+      <div class="item-bar" class:open={itemTools}>
         <button onclick={() => p.onShow(null)}>‹ {typeLabel(selectedType ?? "")}</button>
         <span class="spacer"></span>
-        <button onclick={() => startTransfer(current, "move")}>{t("transfer.moveTo")}</button>
-        <button onclick={() => startTransfer(current, "copy")}>{t("transfer.copyTo")}</button>
-        <button class="danger" onclick={() => remove(current)}>{t("tree.deleteItem")}</button>
+        <button class="more" aria-expanded={itemTools} aria-label={t("toolbar.more")} title={t("toolbar.more")} onclick={() => (itemTools = !itemTools)}>⋯</button>
+        <button class="extra" onclick={() => startTransfer(current, "move")}>{t("transfer.moveTo")}</button>
+        <button class="extra" onclick={() => startTransfer(current, "copy")}>{t("transfer.copyTo")}</button>
+        <button class="extra danger" onclick={() => remove(current)}>{t("tree.deleteItem")}</button>
       </div>
       <h1 class="item-title">
         {#if renaming}
@@ -949,5 +956,43 @@
   :global(html[data-width="narrow"]) .type-tools {
     flex-wrap: wrap;
     padding: 0 16px 8px;
+  }
+  .item-bar .more {
+    display: none;
+  }
+  /* On a phone the card keeps its text in view: move, copy and delete wait behind ⋯, the title takes one line. */
+  :global(html[data-width="narrow"]) .item-bar {
+    flex-wrap: wrap;
+    padding: 4px 8px;
+  }
+  :global(html[data-width="narrow"]) .item-bar .more {
+    display: inline-flex;
+    border: none;
+    font-size: 18px;
+  }
+  :global(html[data-width="narrow"]) .item-bar:not(.open) .extra {
+    display: none;
+  }
+  :global(html[data-width="narrow"]) .item-bar.open::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+  :global(html[data-width="narrow"]) .item-bar.open .extra {
+    order: 2;
+    margin-bottom: 4px;
+  }
+  :global(html[data-width="narrow"]) .item-title {
+    margin: 8px 16px 0;
+    font-size: 1.2em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :global(html[data-width="narrow"]) .item-title button {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 </style>

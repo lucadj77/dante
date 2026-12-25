@@ -602,3 +602,8 @@ html[data-width="narrow"] .back-bar .conflicts .count {
 html[data-width="narrow"] .back-bar .conflicts .label {
   display: none;
 }
+
+/* On a phone the formatting bar of a card or a note shows only while the keyboard is open. */
+html[data-width="narrow"]:not([data-keyboard="open"]) .note .format-row {
+  display: none;
+}
