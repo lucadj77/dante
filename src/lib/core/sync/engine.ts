@@ -76,12 +76,17 @@ export async function setSyncFolder(fs: ProjectFs, folder: string): Promise<void
   await fs.writeText(SYNC_STATE, JSON.stringify(state, null, 2) + "\n");
 }
 
+/** How many files are sent or fetched at the same time. */
+const PARALLEL = 6;
+
 export interface SyncOptions {
   /** The name of this device, in the names of conflict copies. */
   device: string;
   /** Today, as YYYY-MM-DD. */
   date: string;
   lang: "it" | "en";
+  /** Called as files are compared, sent and fetched: how many of how many are done. */
+  onProgress?: (done: number, total: number) => void;
 }
 
 export interface SyncReport {
@@ -242,19 +247,21 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     }
   }
 
-  const paths = new Set([...local.keys(), ...there.keys(), ...Object.keys(state.files)]);
-  for (const path of [...paths].sort()) {
+  const paths = [...new Set([...local.keys(), ...there.keys(), ...Object.keys(state.files)])].sort();
+  let done = 0;
+  options.onProgress?.(0, paths.length);
+  const one = async (path: string): Promise<void> => {
     const mine = local.get(path);
     const theirs = there.get(path);
     const base = state.files[path]?.md5;
 
     if (mine !== undefined && theirs && mine === theirs.md5) {
       if (base !== mine) await settle(path, theirs, bytesOf.get(path)!);
-      continue;
+      return;
     }
     if (mine === undefined && !theirs) {
       await forget(path);
-      continue;
+      return;
     }
     if (mine === undefined && theirs) {
       if (base === theirs.md5) {
@@ -268,7 +275,7 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
         await settle(path, theirs, bytes);
         report.downloaded.push(path);
       }
-      continue;
+      return;
     }
     const bytes = bytesOf.get(path)!;
     if (!theirs) {
@@ -282,7 +289,7 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
         await settle(path, sent, bytes);
         report.uploaded.push(path);
       }
-      continue;
+      return;
     }
     // Both have it, with different contents.
     if (base === mine) {
@@ -290,13 +297,13 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
       await write(fs, path, fetched);
       await settle(path, theirs, fetched);
       report.downloaded.push(path);
-      continue;
+      return;
     }
     if (base === theirs.md5) {
       const sent = await remote.upload(path, bytes, theirs.id);
       await settle(path, sent, bytes);
       report.uploaded.push(path);
-      continue;
+      return;
     }
     // Changed on both sides.
     const fetched = await remote.download(theirs.id);
@@ -312,7 +319,7 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
       const sent = await remote.upload(path, mergedBytes, theirs.id);
       await settle(path, sent, mergedBytes);
       report.merged.push(path);
-      continue;
+      return;
     }
     const copy = conflictCopyName(path, options, (p) => local.has(p) || there.has(p));
     await write(fs, copy, fetched);
@@ -323,7 +330,17 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     const sent = await remote.upload(path, bytes, theirs.id);
     await settle(path, sent, bytes);
     report.conflicts.push(copy);
-  }
+  };
+  // A few files at a time: one by one, a novel with hundreds of files takes minutes.
+  let next = 0;
+  const worker = async () => {
+    while (next < paths.length) {
+      const path = paths[next++];
+      await one(path);
+      options.onProgress?.(++done, paths.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, paths.length) }, worker));
 
   state.last = new Date().toISOString();
   await fs.writeText(SYNC_STATE, JSON.stringify(state, null, 2) + "\n");
