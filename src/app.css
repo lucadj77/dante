@@ -735,3 +735,9 @@ html:not([data-width="wide"]) .menu,
 html:not([data-width="wide"]) .card-menu {
   z-index: 41;
 }
+
+/* The finger that opened a menu with a long press is still down: nothing in the menu takes it. */
+html[data-holding] [role="menu"],
+html[data-holding] .menu-backdrop {
+  pointer-events: none;
+}
