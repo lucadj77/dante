@@ -798,3 +798,24 @@ img.zoomable {
   cursor: pointer;
   box-shadow: var(--shadow);
 }
+
+/* the privacy page: one column of text */
+.legal {
+  max-width: 760px;
+  padding-block: 48px 80px;
+}
+.legal h1 {
+  margin-bottom: 8px;
+}
+.legal h2 {
+  margin-top: 36px;
+  font-size: 1.3rem;
+}
+.legal p {
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+.legal .lead,
+.legal .updated {
+  color: var(--fg-2);
+}

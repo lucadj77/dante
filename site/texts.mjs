@@ -363,6 +363,7 @@ export const texts = {
       free: 'Free, with its source code on GitHub.',
       source: 'Source code',
       support: 'Buy me a coffee',
+      privacy: 'Privacy',
       by: 'A project by Luca Di Gialleonardo'
     }
   },
@@ -527,6 +528,7 @@ export const texts = {
       free: 'Gratuito, con il codice sorgente su GitHub.',
       source: 'Codice sorgente',
       support: 'Offrimi un caffè',
+      privacy: 'Privacy',
       by: 'Un progetto di Luca Di Gialleonardo'
     }
   }
