@@ -6,6 +6,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Projects on Drive**: on the start screen, on the phone, the tablet and in Safari or Firefox, open a novel synced to Google Drive from another device. Dante keeps it in the browser and syncs it with the cloud.
 - **Google Drive (in testing)**: the cloud button syncs the project with the DanteSync folder of your Google Drive. Changes made on two devices are merged; when they touch the same place, Drive's stays in a copy beside it. Dante sees only the files it makes.
 - **Phone, reading and writing**: with the keyboard closed the Manuscript shows only the text; the toolbars come out from the ⋯ button at the top. The buttons of the panels are bigger and coloured.
 - **Tablets and narrow windows**: below 1080 points of width the text fills the window and the side panels open over the text, one at a time. With touch, buttons and the rows of the tree are at least 44 points high. Nothing changes on a computer.

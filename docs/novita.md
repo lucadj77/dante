@@ -6,6 +6,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Progetti su Drive**: nella schermata iniziale, sul telefono, sul tablet e in Safari o Firefox, apri un romanzo sincronizzato su Google Drive da un altro dispositivo. Dante lo tiene nel browser e lo sincronizza con la nuvola.
 - **Google Drive (in prova)**: il pulsante con la nuvola sincronizza il progetto con la cartella DanteSync del tuo Google Drive. Le modifiche fatte su due dispositivi si fondono; se toccano lo stesso punto, quella di Drive resta in una copia accanto. Dante vede solo i file che crea lui.
 - **Telefono, lettura e scrittura**: con la tastiera chiusa il Manoscritto mostra solo il testo; le barre degli strumenti escono dal pulsante ⋯ in alto. I pulsanti dei pannelli sono più grandi e colorati.
 - **Tablet e finestre strette**: sotto i 1080 punti di larghezza il testo prende tutta la finestra e i pannelli laterali si aprono sopra il testo, uno alla volta. Con il tocco pulsanti e righe dell'albero sono alti almeno 44 punti. Sul computer non cambia niente.

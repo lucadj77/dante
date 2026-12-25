@@ -67,6 +67,8 @@ export async function folderAt(path: string): Promise<FileSystemDirectoryHandle 
  * (it must follow a click). False when refused.
  */
 export async function allow(handle: FileSystemDirectoryHandle, ask = true): Promise<boolean> {
+  // A folder kept by the browser (Safari has no permissions to ask for): always Dante's.
+  if (typeof handle.queryPermission !== "function") return true;
   if ((await handle.queryPermission({ mode: "readwrite" })) === "granted") return true;
   return ask && (await handle.requestPermission({ mode: "readwrite" })) === "granted";
 }
@@ -106,4 +108,27 @@ export async function folderHolding(file: FileSystemHandle): Promise<string | nu
 /** Asks the browser to keep Dante's data even when the disk fills up. */
 export function keepData(): void {
   void navigator.storage?.persist?.().catch(() => {});
+}
+
+/** True where the browser keeps folders of its own for Dante (OPFS): Safari, Firefox, Chromium. */
+export function browserStorage(): boolean {
+  return !inTauri() && typeof navigator !== "undefined" && typeof navigator.storage?.getDirectory === "function";
+}
+
+/**
+ * A new empty folder kept by the browser, for a project brought from Drive. Its name follows
+ * `name`, with a number when a folder of that name is already there.
+ */
+export async function newBrowserFolder(name: string): Promise<FileSystemDirectoryHandle> {
+  const root = await (await navigator.storage.getDirectory()).getDirectoryHandle("projects", { create: true });
+  const base = name.replace(/[\\/:*?"<>|]/g, "-").trim() || "Dante";
+  for (let n = 1; ; n++) {
+    const candidate = n === 1 ? base : `${base} ${n}`;
+    try {
+      await root.getDirectoryHandle(candidate);
+    } catch {
+      keepData();
+      return root.getDirectoryHandle(candidate, { create: true });
+    }
+  }
 }
