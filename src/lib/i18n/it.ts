@@ -86,6 +86,7 @@ export const it: Partial<Record<MessageKey, string>> = {
   "welcome.missing": "La cartella {path} non esiste più: l'ho tolta dall'elenco.",
   "welcome.notEmpty": "La cartella {path} esiste già e non è vuota. Scegli un altro titolo o un altro posto.",
   "welcome.browser": "Questo browser non può lavorare sulle cartelle del computer: per i tuoi progetti usa Chrome, Edge o Brave.",
+  "welcome.inSyncFolder": "Questa cartella sta dentro DanteSync, la cartella che Dante usa per la sincronizzazione con Google Drive: aprire il romanzo da qui confonderebbe la sincronizzazione. Apri la copia del romanzo che tieni sul computer e sincronizzala con la nuvola; per una copia di sicurezza usa Riprendi nella nuvola.",
   "welcome.denied": "Dante non ha il permesso di modificare la cartella. Riprova e scegli «Consenti» (o «Consenti a ogni visita»).",
   "welcome.openElsewhere": "Questo progetto è già aperto in un'altra scheda o finestra di Dante: continua lì, oppure chiudilo prima.",
   "section.manuscript": "Manoscritto",
