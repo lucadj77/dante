@@ -9,7 +9,7 @@
   import { googleConnected, googleSignIn, googleToken } from "$lib/googleAuth";
   import { OpenElsewhere, openProjectIn } from "$lib/opening";
   import { deviceName, today } from "$lib/syncDevice";
-  import { newBrowserFolder, rememberFolder } from "$lib/webFolders";
+  import { browserFolderPath, newBrowserFolder, removeBrowserFolder } from "$lib/webFolders";
   import { app, t } from "$lib/state.svelte";
 
   let { onClose, onOpen }: { onClose: () => void; onOpen: (project: Project) => void } = $props();
@@ -59,10 +59,16 @@
     error = "";
     try {
       const handle = await newBrowserFolder(name);
-      const path = await rememberFolder(handle);
+      const path = browserFolderPath(handle);
       const fs = new BrowserFs(handle, path);
-      await setSyncFolder(fs, name);
-      await syncProject(fs, await drive.project(name), { device: deviceName(), date: today(), lang: app.settings.language === "it" ? "it" : "en" });
+      try {
+        await setSyncFolder(fs, name);
+        await syncProject(fs, await drive.project(name), { device: deviceName(), date: today(), lang: app.settings.language === "it" ? "it" : "en" });
+      } catch (e) {
+        // A half-downloaded copy is of no use: the next try starts from an empty folder.
+        await removeBrowserFolder(handle).catch(() => {});
+        throw e;
+      }
       onOpen(await openProjectIn(fs, path));
     } catch (e) {
       fail(e);
