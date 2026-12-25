@@ -87,8 +87,8 @@ jobs:
           mkdir -p pages/anteprima
           cp -R "$w/build/." pages/anteprima/
           # A copy still open, or kept by a phone, may run the version before for a while and
-          # load its files: those of the last few versions stay on the site too.
-          for back in 1 2 3; do
+          # load its files: those of the last five versions stay on the site too.
+          for back in 1 2 3 4 5; do
             commit=$(git rev-parse --short "HEAD~$back" 2>/dev/null) || break
             old="$RUNNER_TEMP/w-anteprima-$back"
             git worktree add --detach "$old" "$commit"
