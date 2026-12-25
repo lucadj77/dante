@@ -62,6 +62,9 @@
         <button role="menuitemcheckbox" aria-checked={panes.list.some((p) => p.path === SCENE_SHEETS)} title={t("tip.panes.sheets")} onclick={() => { moreOpen = false; toggleSceneSheets(); }}
           ><span class="tick">{panes.list.some((p) => p.path === SCENE_SHEETS) ? "✓" : ""}</span><Icon name="sheets" />{t("more.sheets")}</button
         >
+        <button role="menuitemcheckbox" aria-checked={app.settings.treeCounts} onclick={() => saveAppSettings({ ...app.settings, treeCounts: !app.settings.treeCounts })}
+          ><span class="tick">{app.settings.treeCounts ? "✓" : ""}</span><Icon name="stats" />{t("more.treeCounts")}</button
+        >
         <button role="menuitemcheckbox" aria-checked={app.settings.statusBar} title={t("tip.statusBar")} onclick={() => saveAppSettings({ ...app.settings, statusBar: !app.settings.statusBar })}
           ><span class="tick">{app.settings.statusBar ? "✓" : ""}</span><Icon name="status" />{t("more.statusBar")}</button
         >

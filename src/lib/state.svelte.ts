@@ -40,6 +40,8 @@ export interface AppSettings {
   statsLevel: "scene" | "chapter" | "part";
   /** A light shade on the row the cursor is on. */
   lineHighlight: boolean;
+  /** The length of each scene, chapter and part beside its name in the tree. */
+  treeCounts: boolean;
   /** Asks, when an empty line more than usual is left, whether to write a blank line that shows. */
   askBlankLines: boolean;
   /** Names of the Story Bible dotted underlined in the text, with their menu on a right click. */
@@ -93,6 +95,7 @@ function defaults(): AppSettings {
     statsUnit: "",
     statsLevel: "chapter",
     lineHighlight: false,
+    treeCounts: true,
     namedNotes: true,
     askBlankLines: true,
     checkUpdates: true,

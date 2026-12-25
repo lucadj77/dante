@@ -8,7 +8,7 @@
   import type { PageUnit } from "$lib/core/settings";
   import type { TreeMark } from "$lib/core/statistics";
   import type { ParagraphMark } from "$lib/core/gamebook/marks";
-  import { num, t, tu } from "$lib/state.svelte";
+  import { app, num, t, tu } from "$lib/state.svelte";
   import type { MessageKey } from "$lib/i18n";
   import TreeItem from "./TreeItem.svelte";
   import { mark, marked } from "./folding.svelte";
@@ -187,6 +187,9 @@
       {/if}
       {#if para}
         <span class="length {para.band}" title={tu("gamebook.length", p.unit, { n: num(para.length) })}>{num(para.length)}</span>
+      {/if}
+      {#if info && !para && !p.game && app.settings.treeCounts}
+        <span class="count" title={tu("tree.length", p.unit, { n: num(info.words) })}>{num(info.words)}</span>
       {/if}
       {#if info && info.goal}
         <span
@@ -421,6 +424,17 @@
   .status.own[data-hue] {
     background: var(--own);
     border-color: var(--own);
+  }
+  .count {
+    flex: none;
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .count + .goal {
+    margin-left: 6px;
   }
   .goal {
     flex: none;
