@@ -6,6 +6,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Automatic sync and backups on Drive**: Dante syncs the projects linked to Google Drive by itself when you open them, after your changes and when you close them or switch to another app, as you choose in Settings › Google Drive. Every day Drive makes a backup of the project in DanteSync › Backups (the last 5 are kept), which you can bring back from the cloud as a project of its own. In the browser there is also **Sign out and erase everything**, for devices that are not yours.
 - **Panels with a finger**: on a phone and on a tablet held upright the side panels open when you slide a finger from the left or right edge inwards, and close when you slide it back.
 - **Guide, phones and tablets**: the chapter “Dante in the browser” explains step by step how to use Dante on an iPhone, an iPad and Android: adding it to the Home Screen, opening a novel from Google Drive, creating a new one and updating.
 - **Bible icons**: the default kinds (character, place, object, event, group, plotline) have line icons instead of emoji, in the Bible, in the files and in the sheets beside the text. An icon you chose yourself stays as it is.

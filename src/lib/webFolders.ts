@@ -158,3 +158,44 @@ export async function newBrowserFolder(name: string): Promise<FileSystemDirector
     }
   }
 }
+
+/** The names of the projects kept by the browser that are not linked to a folder on Drive. */
+export async function unsyncedBrowserProjects(): Promise<string[]> {
+  if (!browserStorage()) return [];
+  const out: string[] = [];
+  try {
+    for await (const [name, handle] of (await browserProjects()).entries()) {
+      if (handle.kind !== "directory") continue;
+      try {
+        const dante = await (handle as FileSystemDirectoryHandle).getDirectoryHandle(".dante");
+        const state = JSON.parse(await (await (await dante.getFileHandle("sync.json")).getFile()).text());
+        if (state?.folder) continue;
+      } catch {
+        // No registry: never synced.
+      }
+      out.push(name);
+    }
+  } catch {
+    // No projects kept by the browser.
+  }
+  return out.sort();
+}
+
+/**
+ * Leaves no trace of Dante in this browser: the projects it keeps, the recent projects, the
+ * settings and the access to Google. For a device that is not one's own.
+ */
+export async function eraseBrowserData(): Promise<void> {
+  if (browserStorage()) {
+    const root = await navigator.storage.getDirectory();
+    const names: string[] = [];
+    for await (const [name] of root.entries()) names.push(name);
+    for (const name of names) await root.removeEntry(name, { recursive: true });
+  }
+  await new Promise<void>((resolve) => {
+    const request = indexedDB.deleteDatabase(DB);
+    request.onsuccess = request.onerror = request.onblocked = () => resolve();
+  });
+  localStorage.clear();
+  sessionStorage.clear();
+}

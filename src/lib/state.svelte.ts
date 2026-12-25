@@ -67,6 +67,16 @@ export interface AppSettings {
   sprintCharacters: number;
   /** The writing shortcuts the user changed: the command and its combination, as in editor/shortcuts. */
   shortcuts: Record<string, string>;
+  /** When this device syncs a project linked to Google Drive by itself. */
+  syncOnOpen: boolean;
+  syncAfterSave: boolean;
+  syncOnClose: boolean;
+  /** Every so many minutes too; 0 for never. */
+  syncEvery: number;
+  /** A backup of the project on Drive at the first sync of the day or of the week. */
+  driveBackups: "day" | "week" | "off";
+  /** How many backups of each project are kept on Drive. */
+  driveBackupKeep: number;
 }
 
 const STORAGE_KEY = "dante.app-settings";
@@ -109,6 +119,12 @@ function defaults(): AppSettings {
     sprintWords: 0,
     sprintCharacters: 0,
     shortcuts: {},
+    syncOnOpen: true,
+    syncAfterSave: true,
+    syncOnClose: true,
+    syncEvery: 0,
+    driveBackups: "day",
+    driveBackupKeep: 5,
   };
 }
 

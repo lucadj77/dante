@@ -36,6 +36,7 @@
   import { folderNotePath } from "$lib/core/manuscript";
   import ConflictsDialog from "./ConflictsDialog.svelte";
   import SyncDialog from "./SyncDialog.svelte";
+  import { startAutoSync, syncBeforeClosing, syncStatus } from "./autoSync.svelte";
   import { viewport } from "./viewport.svelte";
   import { startPresence } from "./presence.svelte";
   import PaneArea from "./PaneArea.svelte";
@@ -394,6 +395,7 @@
     } catch {
       // The editors keep trying to write as they close.
     }
+    await syncBeforeClosing(project);
     await backupOnClose(project);
     onClose();
   }
@@ -564,6 +566,12 @@
   }
 
   onMount(() => startPresence(project));
+  onMount(() =>
+    startAutoSync(project, async () => {
+      await reload();
+      diskRev++;
+    }),
+  );
 
   // A side panel open over the text closes when the writer touches the text or the bars,
   // presses Esc, or picks an item in the tree to open it.
@@ -641,6 +649,8 @@
   });
   let showConflicts = $state(false);
   let showSync = $state(false);
+  /** A dot on the cloud: a sync running, or one that needs the writer. */
+  const syncMark = $derived(syncStatus.phase ? "running" : syncStatus.error ? "error" : syncStatus.needsTap ? "tap" : undefined);
 
   /**
    * On a phone, reading: the bar at the top slips away while the text scrolls down and comes
@@ -760,6 +770,7 @@
       await reload();
       diskRev++;
     }}
+    {onOpenProject}
   />
 {/if}
 
@@ -786,6 +797,7 @@
           data-tip={tip}
           data-tip-side="right"
           data-section={id}
+          data-sync={id === "sync" || id === "more" ? syncMark : undefined}
           {onclick}
         >
           <span class="icon" aria-hidden="true"><Icon name={icon} size={20} /></span>
@@ -1124,6 +1136,30 @@
   nav.wide .section {
     width: 100%;
     padding-right: 10px;
+  }
+  .section[data-sync] .icon {
+    position: relative;
+  }
+  .section[data-sync] .icon::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .section[data-sync="running"] .icon::after {
+    animation: sync-pulse 1.2s ease-in-out infinite;
+  }
+  .section[data-sync="error"] .icon::after {
+    background: var(--danger);
+  }
+  @keyframes sync-pulse {
+    50% {
+      opacity: 0.25;
+    }
   }
   .section .icon {
     display: flex;
