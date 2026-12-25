@@ -245,6 +245,7 @@ export const it: Partial<Record<MessageKey, string>> = {
   "editor.saveFailed": "Dante non riesce a scrivere questo file: la cartella potrebbe mancare, essere piena o in sola lettura. Quello che scrivi resta e Dante riprova ogni pochi secondi; non chiudere la finestra finché questo messaggio non sparisce.",
   "editor.changedOnDisk": "Questa scena è cambiata sul disco mentre la modificavi. La tua versione resta; ricarica per vedere l'altra.",
   "editor.reload": "Ricarica",
+  "mode.leaveFullscreen": "Esci dallo schermo intero",
   "mode.fullscreen": "Schermo intero",
   "mode.typewriter": "Macchina da scrivere",
   "mode.focus": "Focus",

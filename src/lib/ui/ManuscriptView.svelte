@@ -1134,6 +1134,11 @@
   <!-- In full screen the panes beside the text wait until it is left. -->
   {#if beside && !fullscreen}{@render beside()}{/if}
 
+  {#if fullscreen && viewport.touch}
+    <!-- With touch there is no mouse to bring the bars out and often no Esc: a button leaves full screen. -->
+    <button type="button" class="leave-fullscreen" onclick={toggleFullscreen}>{t("mode.leaveFullscreen")}</button>
+  {/if}
+
   {#if fullscreen}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
@@ -1553,5 +1558,18 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+  }
+  .leave-fullscreen {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 8px);
+    z-index: 40;
+    min-height: 36px;
+    padding: 0 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    opacity: 0.75;
   }
 </style>

@@ -245,6 +245,7 @@ export const en = {
   "editor.saveFailed": "Dante cannot write this file: the folder may be missing, full or read-only. What you type is kept and Dante tries again every few seconds; do not close the window until this message goes away.",
   "editor.changedOnDisk": "This scene changed on disk while you were editing it. Your version is kept; reload to see the other one.",
   "editor.reload": "Reload",
+  "mode.leaveFullscreen": "Leave full screen",
   "mode.fullscreen": "Full screen",
   "mode.typewriter": "Typewriter",
   "mode.focus": "Focus",
