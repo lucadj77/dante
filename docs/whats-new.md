@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Panels with a finger**: on a phone and on a tablet held upright the side panels open when you slide a finger from the left or right edge inwards, and close when you slide it back.
+- **Guide, phones and tablets**: the chapter “Dante in the browser” explains step by step how to use Dante on an iPhone, an iPad and Android: adding it to the Home Screen, opening a novel from Google Drive, creating a new one and updating.
 - **Bible icons**: the default kinds (character, place, object, event, group, plotline) have line icons instead of emoji, in the Bible, in the files and in the sheets beside the text. An icon you chose yourself stays as it is.
 - **Lengths in the tree**: beside every scene, chapter and part of the Manuscript is its length. Turn them off from More › Lengths in the tree.
 - **Lighter bar above the text**: Scene, Chapter and Novel, Focus, Full screen, the text size and More stay, with their names beside the icons. Typewriter, the highlighted line and the underlining of the Bible's names have moved into the More menu.
