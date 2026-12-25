@@ -972,6 +972,8 @@ Sull'iPhone, sull'iPad e sui telefoni Android Dante non vede le cartelle del dis
 
 Sul telefono le sezioni stanno nella barra in basso e i pannelli si aprono dai pulsanti ◧ e ◨ in alto o passando il dito dal bordo dello schermo verso l'interno; in lettura la barra in alto si nasconde mentre scorri (capitolo 4). Mentre scrivi, la formattazione sta sopra la tastiera.
 
+Al posto del clic destro tieni il dito fermo per mezzo secondo su una scena o un capitolo dell'albero, su un file nella sezione File o su una scheda della Bibbia: si apre lo stesso menu, con Rinomina, **Sposta su**, **Sposta giù**, **Sposta in…** ed **Elimina…**. Così riordini il romanzo anche senza trascinare.
+
 ### Approfondimento
 
 - **Privacy**: il testo, le note, le impostazioni e il tuo nome non lasciano mai il computer. Il browser lavora direttamente sui file della cartella scelta; non c'è un server di Dante, né account, né statistiche di visita. In rete vanno solo le richieste dei file del programma e del file `version.json` che dice se c'è una versione nuova, verso GitHub Pages, che come ogni sito vede l'indirizzo IP e il tipo di browser. Il download di un'immagine da un indirizzo web avviene solo quando lo chiedi.

@@ -972,6 +972,8 @@ On an iPhone, an iPad and Android phones Dante does not see the folders of the d
 
 On a phone the sections sit in the bar at the bottom and the panels open from the ◧ and ◨ buttons at the top or by sliding a finger in from the edge of the screen; while reading, the bar at the top hides as you scroll (chapter 4). While you write, the formatting sits above the keyboard.
 
+Instead of a right click, keep your finger still for half a second on a scene or chapter in the tree, on a file in Files or on a card in the Bible: the same menu opens, with Rename, **Move up**, **Move down**, **Move to…** and **Delete…**. That way you reorder the novel without dragging.
+
 ### In depth
 
 - **Privacy**: the text, the notes, the settings and your name never leave the computer. The browser works directly on the files of the chosen folder; there is no Dante server, no account, no visit statistics. Only the requests for the files of the program and for the file `version.json` that says whether there is a new version go over the network, to GitHub Pages, which like any site sees the IP address and the kind of browser. The download of an image from a web address happens only when you ask for it.

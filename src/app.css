@@ -718,3 +718,18 @@ html:is([data-width="narrow"], [data-width="medium"]) select {
   min-width: 0;
   text-overflow: ellipsis;
 }
+
+/* A long press opens the menu of a row or a card: no text selection or system callout there. */
+html[data-pointer="touch"] [data-menu] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* On a tablet or phone the panels lie over the text: their menus must lie over the panels. */
+html:not([data-width="wide"]) .menu-backdrop {
+  z-index: 40;
+}
+html:not([data-width="wide"]) .menu,
+html:not([data-width="wide"]) .card-menu {
+  z-index: 41;
+}

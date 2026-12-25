@@ -6,6 +6,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Menu con la pressione lunga**: sul telefono e sul tablet, tenendo il dito fermo su una scena, un capitolo, un file o una scheda della Bibbia si apre il menu che sul computer si apre con il clic destro. Da lì Sposta su e Sposta giù riordinano le scene senza trascinare.
 - **Sincronizzazione su iPhone e iPad**: «Sincronizza ora» dava «popup_failed_to_open» quando Google doveva chiedere di nuovo l'accesso, perché Safari blocca la finestra di Google se non si apre subito dopo il tocco. Ora si apre subito.
 - **Sincronizzazione automatica e copie su Drive**: Dante sincronizza da solo i progetti collegati a Google Drive quando li apri, dopo le modifiche e quando li chiudi o passi a un'altra app, come scegli in Impostazioni › Google Drive. Ogni giorno Drive fa una copia di sicurezza del progetto in DanteSync › Backups (si tengono le ultime 5), che dalla nuvola puoi riprendere come progetto a sé. Nel browser c'è anche **Esci e cancella tutto**, per i dispositivi che non sono tuoi.
 - **Pannelli con il dito**: sul telefono e sul tablet in verticale i pannelli laterali si aprono passando il dito dal bordo sinistro o destro verso l'interno, e si chiudono passandolo indietro.

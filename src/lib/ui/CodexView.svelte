@@ -525,6 +525,7 @@
         {#each shown as note (note.path)}
           <button
             class="card"
+            data-menu
             onclick={(e) => (e.altKey ? nav?.open(note.path, true) : p.onShow(note.path))}
             oncontextmenu={(e) => {
               e.preventDefault();
