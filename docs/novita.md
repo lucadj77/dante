@@ -6,6 +6,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Pannelli con il dito**: sul telefono e sul tablet in verticale i pannelli laterali si aprono passando il dito dal bordo sinistro o destro verso l'interno, e si chiudono passandolo indietro.
 - **Guida, telefono e tablet**: il capitolo «Dante nel browser» spiega passo per passo come usare Dante su iPhone, iPad e Android: aggiungerlo alla schermata Home, aprire un romanzo da Google Drive, crearne uno nuovo e aggiornare.
 - **Icone della Bibbia**: i tipi di base (personaggio, luogo, oggetto, evento, gruppo, trama) hanno icone al tratto al posto delle emoji, nella Bibbia, nei file e nelle schede accanto al testo. Un'icona che hai scelto tu resta com'è.
 - **Lunghezze nell'albero**: accanto a ogni scena, capitolo e parte del Manoscritto c'è la sua lunghezza. Si spengono da Altro › Lunghezze nell'albero.

@@ -142,7 +142,7 @@ At the top, beside the name of the section, the warnings appear (in the picture,
 
 The two side panels hide and reopen from the buttons at the top; they widen by dragging their edge, and a double click on the edge brings them back to the normal width. Cmd+ and Cmd− (Ctrl+ and Ctrl− on Windows and Linux) enlarge and reduce the text, Cmd+0 / Ctrl+0 brings it back as before.
 
-In a narrow window, such as on a tablet held upright, the text takes the whole width and the side panels open over the text, one at a time, from the same buttons at the top; they close when you touch the text, press Esc or pick a scene in the tree. With touch, buttons and the rows of the tree get bigger.
+In a narrow window, such as on a tablet held upright, the text takes the whole width and the side panels open over the text, one at a time, from the same buttons at the top; they close when you touch the text, press Esc or pick a scene in the tree. With touch they also open when you slide a finger from the left or right edge inwards, and close when you slide it the other way. With touch, buttons and the rows of the tree get bigger.
 
 On a phone the sections move to a bar along the bottom: Search, Manuscript, Bible, Notes and Tables, plus ⋯, which opens the others (Statistics, Export, Help, Google Drive, Trash, Settings, Close project). While you write the keyboard opens: the bottom bar and the status bar make room, the text stays above the keyboard with the cursor in view, and the formatting bar sits on the keyboard, with a ⌄ button that closes it. The tree opens at almost the whole width; the panel on the right (Properties, Links, Comments) rises from the bottom and leaves the top of the text in view. Dante keeps clear of the notch, the Dynamic Island and the bar that goes back to the Home Screen, and with touch buttons and rows are at least 44 points wide and high. On a phone the Manuscript tells reading from writing: with the keyboard closed only the text, the bar at the top and the sections show; the toolbars come out from the ⋯ button at the top, and the formatting comes back by itself above the keyboard when you write. While you read, scrolling down hides the bar at the top and the counts to leave more room for the text; scrolling up brings them back.
 
@@ -967,7 +967,7 @@ On an iPhone, an iPad and Android phones Dante does not see the folders of the d
 5. Before closing, or when you move to another device, press the cloud and **Sync now**.
 6. When a new version of Dante comes out, the update notice appears with **Update and restart**, also when you come back to Dante after a few minutes: press it and Dante reloads already updated.
 
-On a phone the sections sit in the bar at the bottom and the panels open from the ◧ and ◨ buttons at the top; while reading, the bar at the top hides as you scroll (chapter 4). While you write, the formatting sits above the keyboard.
+On a phone the sections sit in the bar at the bottom and the panels open from the ◧ and ◨ buttons at the top or by sliding a finger in from the edge of the screen; while reading, the bar at the top hides as you scroll (chapter 4). While you write, the formatting sits above the keyboard.
 
 ### In depth
 

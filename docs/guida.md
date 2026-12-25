@@ -142,7 +142,7 @@ In alto, accanto al nome della sezione, compaiono gli avvisi (nell'immagine, **1
 
 I due pannelli laterali si nascondono e si riaprono dai pulsanti in alto; si allargano trascinandone il bordo, e un doppio clic sul bordo li riporta alla larghezza normale. Cmd+ e Cmd− (Ctrl+ e Ctrl− su Windows e Linux) ingrandiscono e riducono il testo, Cmd+0 / Ctrl+0 lo riporta come prima.
 
-In una finestra stretta, come su un tablet tenuto in verticale, il testo prende tutta la larghezza e i pannelli laterali si aprono sopra il testo, uno alla volta, dagli stessi pulsanti in alto; si chiudono toccando il testo, con Esc o scegliendo una scena nell'albero. Con il tocco pulsanti e righe dell'albero diventano più grandi.
+In una finestra stretta, come su un tablet tenuto in verticale, il testo prende tutta la larghezza e i pannelli laterali si aprono sopra il testo, uno alla volta, dagli stessi pulsanti in alto; si chiudono toccando il testo, con Esc o scegliendo una scena nell'albero. Con il tocco si aprono anche passando il dito dal bordo sinistro o destro verso l'interno, e si chiudono passandolo nel verso opposto. Con il tocco pulsanti e righe dell'albero diventano più grandi.
 
 Su un telefono le sezioni passano in una barra in basso: Cerca, Manoscritto, Bibbia, Note e Tabelle, più ⋯ che apre le altre (Statistiche, Esportazione, Aiuto, Google Drive, Cestino, Impostazioni, Chiudi progetto). Quando si scrive si apre la tastiera: la barra in basso e quella di stato si fanno da parte, il testo resta sopra la tastiera con il cursore in vista e la barra di formattazione si appoggia sulla tastiera, con un pulsante ⌄ per chiuderla. L'albero si apre quasi a tutta larghezza; il pannello a destra (Proprietà, Collegamenti, Commenti) sale dal basso e lascia in vista l'inizio del testo. Dante lascia libero lo spazio della tacca, della Dynamic Island e della barra per tornare alla schermata Home, e con il tocco pulsanti e righe sono larghi e alti almeno 44 punti. Sul telefono il Manoscritto distingue lettura e scrittura: con la tastiera chiusa si vedono solo il testo, la barra in alto e quella delle sezioni; le barre degli strumenti escono dal pulsante ⋯ in alto, e la formattazione torna da sola sopra la tastiera quando si scrive. Mentre leggi, scorrendo verso il basso la barra in alto e i conteggi spariscono per lasciare più spazio al testo; scorrendo verso l'alto tornano.
 
@@ -967,7 +967,7 @@ Sull'iPhone, sull'iPad e sui telefoni Android Dante non vede le cartelle del dis
 5. Prima di chiudere, o quando passi a un altro dispositivo, premi la nuvola e **Sincronizza ora**.
 6. Quando esce una versione nuova di Dante compare il riquadro dell'aggiornamento con **Aggiorna e riavvia**, anche tornando a Dante dopo qualche minuto: premilo e Dante si ricarica già aggiornato.
 
-Sul telefono le sezioni stanno nella barra in basso e i pannelli si aprono dai pulsanti ◧ e ◨ in alto; in lettura la barra in alto si nasconde mentre scorri (capitolo 4). Mentre scrivi, la formattazione sta sopra la tastiera.
+Sul telefono le sezioni stanno nella barra in basso e i pannelli si aprono dai pulsanti ◧ e ◨ in alto o passando il dito dal bordo dello schermo verso l'interno; in lettura la barra in alto si nasconde mentre scorri (capitolo 4). Mentre scrivi, la formattazione sta sopra la tastiera.
 
 ### Approfondimento
 

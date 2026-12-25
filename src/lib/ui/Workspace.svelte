@@ -23,6 +23,7 @@
   import Icon, { type IconName } from "./Icon.svelte";
   import { provideNavigator } from "./navigation";
   import { besideText, closeOverlays, layout, toggle } from "./layout.svelte";
+  import { edgeSwipe } from "./edgeSwipe";
   import type { NoteIndex } from "$lib/core/notes";
   import { noteType } from "$lib/core/notes";
   import { basename, dirname, isMarkdown, isWithin } from "$lib/core/path";
@@ -188,6 +189,14 @@
   let names: NameMatcher | null = null;
   /** The words the spelling checker leaves alone: those names and the novel's own words. */
   let known: Set<string> | null = null;
+  // On a touch screen the panels over the text also open with a swipe from the edge.
+  $effect(() =>
+    edgeSwipe(document, {
+      active: () => viewport.touch && !besideText() && panels && !fullscreen,
+      isOpen: (side) => layout[side],
+      toggle: (side) => toggle(side),
+    }),
+  );
   $effect(() => {
     void rev;
     void project.index().then((i) => {
