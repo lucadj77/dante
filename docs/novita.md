@@ -35,6 +35,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+- **iPad e finestre strette**: nelle impostazioni e nell'esportazione la Tipografia non esce più dallo schermo; l'anteprima va sotto le scelte quando accanto non c'è posto, e gli elenchi a scelta non si allargano oltre la pagina.
 - **Telefono, barra in alto**: i pulsanti ⋯ e del pannello di destra stanno sul bordo destro, non più accanto al nome della sezione.
 
 ## 1.2.1 · 12 novembre 2026

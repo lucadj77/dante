@@ -976,6 +976,7 @@
   .page {
     overflow: auto;
     padding: 20px 32px 64px;
+    container-type: inline-size;
   }
   header {
     display: flex;
@@ -1245,7 +1246,7 @@
     font-size: 13px;
   }
   /* A narrower window: the preview goes under the fields, then the sections go above the page. */
-  @media (max-width: 1150px) {
+  @container (max-width: 900px) {
     form {
       grid-template-columns: minmax(0, 620px);
     }
@@ -1253,6 +1254,18 @@
     .fields.second {
       grid-column: 1;
       position: static;
+    }
+  }
+  @supports not (container-type: inline-size) {
+    @media (max-width: 1250px) {
+      form {
+        grid-template-columns: minmax(0, 620px);
+      }
+      .preview,
+      .fields.second {
+        grid-column: 1;
+        position: static;
+      }
     }
   }
   @media (max-width: 760px) {

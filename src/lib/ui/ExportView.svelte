@@ -821,6 +821,8 @@
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     min-height: 0;
+    min-width: 0;
+    container-type: inline-size;
   }
   .page {
     overflow: auto;
@@ -836,12 +838,23 @@
     position: sticky;
     top: 0;
   }
-  @media (max-width: 1150px) {
+  /* The preview goes under the fields when the form, not the window, is too narrow for both. */
+  @container (max-width: 960px) {
     .page {
       grid-template-columns: minmax(0, 620px);
     }
     .page > :global(.preview) {
       position: static;
+    }
+  }
+  @supports not (container-type: inline-size) {
+    @media (max-width: 1250px) {
+      .page {
+        grid-template-columns: minmax(0, 620px);
+      }
+      .page > :global(.preview) {
+        position: static;
+      }
     }
   }
   header {

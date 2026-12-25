@@ -705,16 +705,16 @@ html[data-style="cards"] .panel-section + .panel-section {
 }
 
 /* On a phone no field is wider than the screen: a long choice in a list is cut, not pushed out. */
-html[data-width="narrow"] select,
-html[data-width="narrow"] input,
-html[data-width="narrow"] textarea {
+html:is([data-width="narrow"], [data-width="medium"]) select,
+html:is([data-width="narrow"], [data-width="medium"]) input,
+html:is([data-width="narrow"], [data-width="medium"]) textarea {
   max-width: 100%;
 }
-html[data-width="narrow"] fieldset,
-html[data-width="narrow"] label {
+html:is([data-width="narrow"], [data-width="medium"]) fieldset,
+html:is([data-width="narrow"], [data-width="medium"]) label {
   min-width: 0;
 }
-html[data-width="narrow"] select {
+html:is([data-width="narrow"], [data-width="medium"]) select {
   min-width: 0;
   text-overflow: ellipsis;
 }
