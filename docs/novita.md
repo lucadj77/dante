@@ -6,6 +6,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Telefono, schede e note**: la barra di formattazione compare solo con la tastiera aperta, il titolo sta su una riga e i pulsanti Sposta, Copia ed Elimina sono dietro ⋯.
 - **Telefono, più spazio per leggere**: in lettura la barra in alto e i conteggi in basso spariscono mentre scorri il testo verso il basso e tornano appena scorri verso l'alto. L'avviso delle copie in conflitto diventa un'icona con il numero.
 - **Telefono, sezioni dentro lo schermo**: la Bibbia, le Statistiche, le Tabelle e bacheche e l'Esportazione si adattano alla larghezza del telefono. L'elenco delle viste diventa una striscia da scorrere sopra la vista e le tabelle larghe scorrono di lato da sole.
 - **Google Drive più veloce**: Dante invia e scarica più file insieme e mostra a che punto è («120 di 340 file»).

@@ -6,6 +6,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Phone, cards and notes**: the formatting bar shows only with the keyboard open, the title keeps to one line and the Move, Copy and Delete buttons wait behind ⋯.
 - **Phone, more room to read**: while reading, the bar at the top and the counts at the foot slip away as the text scrolls down and come back as soon as it scrolls up. The warning of the conflict copies becomes an icon with the number.
 - **Phone, sections fit the screen**: the Bible, Statistics, Tables and boards and Export fit the phone's width. The list of views becomes a strip above the view that scrolls sideways, and wide tables scroll sideways on their own.
 - **Faster Google Drive**: Dante sends and fetches several files at once and shows how far it got (“120 of 340 files”).
