@@ -38,8 +38,10 @@
     onGo?: (section: "stats" | "export") => void;
     /** Opens the project in another folder of the computer, in place of this one. */
     onOpenProject?: (path: string) => Promise<void>;
+    /** Only this computer's settings, as from the start screen with no novel open. */
+    appOnly?: boolean;
   }
-  let { project, onSaved, onGo, onOpenProject }: Props = $props();
+  let { project, onSaved, onGo, onOpenProject, appOnly = false }: Props = $props();
   const nav = dante();
 
   /** Opens the template of new scenes, made first if there is none. */
@@ -88,7 +90,7 @@
     { id: "gamebook", group: "novel", title: "gamebook.title", keys: ["gamebook.enable", "gamebook.enableHint", "gamebook.folder", "gamebook.boxes", "gamebook.onePerPage", "gamebook.showLinks"] },
     { id: "upkeep", group: "novel", title: "settings.sec.upkeep", keys: ["whole.title", "whole.hint", "whole.take", "snap.cleanTitle", "snap.cleanHint", "snap.clean"] },
     { id: "you", group: "app", title: "settings.sec.you", keys: ["settings.userName", "settings.userNameHint", "comments.revisionMode", "settings.interfaceLanguage"] },
-    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "appearance.uiZoom"] },
+    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "appearance.style", "appearance.stylePlain", "appearance.styleCards", "appearance.uiZoom"] },
     { id: "text", group: "app", title: "appearance.page", keys: ["settings.font", "settings.fontSize", "settings.lineWidth", "appearance.lineHeight", "appearance.gap", "appearance.indent", "appearance.justify"] },
     { id: "writing", group: "app", title: "toolbar.writing", keys: ["appearance.paragraphs", "appearance.paragraphsHint", "appearance.askBlankLines", "appearance.spelling", "appearance.spellcheck", "dictionary.title", "dictionary.hint"] },
     { id: "shortcuts", group: "app", title: "settings.sec.shortcuts", keys: ["shortcuts.hint", ...SHORTCUT_IDS.map((id) => `shortcut.${id}` as MessageKey)] },
@@ -96,7 +98,7 @@
     { id: "updates", group: "app", title: "settings.sec.updates", keys: ["update.title", "update.atStart", "update.channel", "update.check", "support.title", "support.hint", "support.copy"] },
   ];
   const available = $derived(
-    SECTIONS.filter((s) => s.id !== "backup" || onDisk(project.fs)),
+    SECTIONS.filter((s) => (appOnly ? s.group === "app" && s.id !== "backup" : s.id !== "backup" || onDisk(project.fs))),
   );
   let query = $state("");
   const listed = $derived.by(() => {
@@ -117,7 +119,10 @@
   function show(id: SectionId) {
     query = "";
     chosen = id;
+    browsing = false;
   }
+  /** On a phone: the list of sections fills the screen, and a section opens in its place. */
+  let browsing = $state(true);
 
   // The look of this novel alone, kept on this computer under the project's id.
   const sampleLook = "sample";
@@ -390,13 +395,22 @@
     <div class="group">
       <span class="caption" title={t(hint)}>{t(title)}</span>
       {#each items as s (s.id)}
-        <button type="button" class="item" data-settings={s.id} aria-current={section === s.id ? "page" : undefined} onclick={() => (chosen = s.id)}>{t(s.title)}</button>
+        <button
+          type="button"
+          class="item"
+          data-settings={s.id}
+          aria-current={section === s.id ? "page" : undefined}
+          onclick={() => {
+            chosen = s.id;
+            browsing = false;
+          }}>{t(s.title)}</button
+        >
       {/each}
     </div>
   {/if}
 {/snippet}
 
-<div class="settings">
+<div class="settings" class:browsing>
   <nav class="sections" aria-label={t("section.settings")}>
     <input type="search" class="search" bind:value={query} placeholder={t("settings.search")} aria-label={t("settings.search")} />
     {@render group("novel", "settings.tabNovel", "settings.tabNovelHint")}
@@ -405,6 +419,7 @@
   </nav>
   <div class="page">
     {#if current}
+    <button type="button" class="back-to-list" onclick={() => (browsing = true)}>‹ {t("section.settings")}</button>
     <header>
       <h2>{t(current.title)}</h2>
       <span class="scope">{t(current.group === "novel" ? "settings.tabNovel" : "settings.tabApp")} · {t(current.id === "look" ? "look.scope" : current.group === "novel" ? "settings.tabNovelHint" : "settings.tabAppHint")}</span>
@@ -737,6 +752,12 @@
           </div>
         {/if}
         <ThemePicker value={app.settings} set={setApp} />
+        <fieldset class="styles">
+          <legend>{t("appearance.style")}</legend>
+          <label class="check"><input type="radio" name="ui-style" checked={app.settings.style !== "cards"} onchange={() => setApp({ style: "plain" })} /> {t("appearance.stylePlain")}</label>
+          <label class="check"><input type="radio" name="ui-style" checked={app.settings.style === "cards"} onchange={() => setApp({ style: "cards" })} /> {t("appearance.styleCards")}</label>
+          <p class="hint">{t("appearance.styleHint")}</p>
+        </fieldset>
         {#if uiZoom.where === "browser"}
           <div class="field"><span class="label">{t("appearance.uiZoom")}</span></div>
         {:else}
@@ -1291,5 +1312,72 @@
   .wholes small {
     display: block;
     color: var(--text-muted);
+  }
+  .styles {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  .styles legend {
+    padding: 0 0 4px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .back-to-list {
+    display: none;
+  }
+  /* On a phone, as in the phone's own settings: first the list of sections, then one section at a time. */
+  :global(html[data-width="narrow"]) .settings {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :global(html[data-width="narrow"]) .sections {
+    max-height: none;
+    border: none;
+    padding: 12px 16px 24px;
+  }
+  :global(html[data-width="narrow"]) .settings:not(.browsing) .sections,
+  :global(html[data-width="narrow"]) .settings.browsing .page {
+    display: none;
+  }
+  :global(html[data-width="narrow"]) .group {
+    margin-top: 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  :global(html[data-width="narrow"]) .group .caption {
+    padding: 8px 12px 4px;
+  }
+  :global(html[data-width="narrow"]) .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 0;
+    border-top: 1px solid var(--border);
+    font-size: 16px;
+  }
+  :global(html[data-width="narrow"]) .item::after {
+    content: "›";
+    color: var(--text-muted);
+    font-size: 20px;
+  }
+  :global(html[data-width="narrow"]) .item[aria-current="page"] {
+    background: none;
+    font-weight: normal;
+  }
+  :global(html[data-width="narrow"]) .back-to-list {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 15px;
   }
 </style>

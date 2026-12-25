@@ -1269,4 +1269,14 @@
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.2);
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
+  /* On a phone the board shows one column at a time and a swipe brings the next one. */
+  :global(html[data-width="narrow"]) .body {
+    scroll-snap-type: x mandatory;
+  }
+  :global(html[data-width="narrow"]) .column {
+    flex: 0 0 calc(100% - 28px);
+    max-width: none;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
 </style>

@@ -10,6 +10,8 @@ export interface AppSettings {
   accent: string;
   /** The size of the whole interface, as a share of the usual one (1); the editor's text follows it too. */
   uiZoom: number;
+  /** The look of the window: flat panels ("plain") or the page and the panels as cards ("cards"). */
+  style: "plain" | "cards";
   fontFamily: string;
   fontSize: number;
   /** Maximum line length in the editor, in characters. */
@@ -74,6 +76,7 @@ function defaults(): AppSettings {
     theme: "system",
     accent: "",
     uiZoom: 1,
+    style: "plain",
     fontFamily: "Georgia, 'Iowan Old Style', 'Palatino Linotype', serif",
     fontSize: 18,
     lineWidth: 68,

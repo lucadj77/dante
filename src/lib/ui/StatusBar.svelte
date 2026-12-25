@@ -232,4 +232,12 @@
     inset: 0;
     z-index: 29;
   }
+  /* On a phone the counts keep to one line: the session button shows only its clock. */
+  :global(html[data-width="narrow"]) .status-bar {
+    gap: 4px 10px;
+    padding: 3px 10px;
+  }
+  :global(html[data-width="narrow"]) .sprint-start > button span {
+    display: none;
+  }
 </style>

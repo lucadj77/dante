@@ -15,7 +15,7 @@
   import { inTauri, TauriFs } from "$lib/tauriFs";
   import { BrowserFs } from "$lib/browserFs";
   import { addLauncher, folderFs, OpenElsewhere, openProjectAt, openProjectIn } from "$lib/opening";
-  import { allow, browserStorage, chooseFolder, forgetFolder, isWebPath, rememberFolder, webFolders, webFs } from "$lib/webFolders";
+  import { allow, browserFolderPath, browserStorage, chooseFolder, newBrowserFolder, forgetFolder, isWebPath, rememberFolder, webFolders, webFs } from "$lib/webFolders";
   import DriveProjects from "./DriveProjects.svelte";
   import { MemoryFs } from "$lib/core/fs";
   import type { DocxContent } from "$lib/core/import/docx";
@@ -227,6 +227,11 @@
     previewing = true;
   }
 
+  /** The settings of this computer, open from the start screen: shown on the example, which they never change. */
+  let settingsOf = $state<Project | null>(null);
+  async function openSettings() {
+    settingsOf = await Project.open(sampleProject(app.settings.language), app.settings.language);
+  }
   /** The choice of what to import from is open. */
   let choosingImport = $state(false);
 
@@ -270,6 +275,13 @@
         const dir = await parentHandle.getDirectoryHandle(folderName, { create: true });
         const path = await rememberFolder(dir);
         await made(new BrowserFs(dir, path), path, `${parent}/${folderName}`);
+        return;
+      }
+      if (!folders && local) {
+        // Safari, Firefox, a phone or a tablet: the novel lives in the browser's own storage.
+        const dir = await newBrowserFolder(folderName);
+        const path = browserFolderPath(dir);
+        await made(new BrowserFs(dir, path), path, folderName);
         return;
       }
       if (!desktop) {
@@ -414,10 +426,12 @@
   {:else}
     <!-- Three ways to start, each with a line that says what it does. -->
     <div class="choices">
-      {#if folders}
+      {#if folders || local}
         <button class="choice main" aria-label={t("welcome.new")} aria-describedby="welcome-new" onclick={() => (creating = true)}>
-          <strong>{t("welcome.new")}</strong><span id="welcome-new">{t("welcome.newHint")}</span>
+          <strong>{t("welcome.new")}</strong><span id="welcome-new">{t(folders ? "welcome.newHint" : "welcome.newHintBrowser")}</span>
         </button>
+      {/if}
+      {#if folders}
         <button class="choice" aria-label={t("welcome.open")} aria-describedby="welcome-open" onclick={openFolder}>
           <strong>{t("welcome.open")}</strong><span id="welcome-open">{t("welcome.openHint")}</span>
         </button>
@@ -434,6 +448,7 @@
     <p class="help-link">
       <button onclick={openSample}>{t("welcome.sample")}</button>
       <button class="link" onclick={() => openHelp("first")}>{t("welcome.help")}</button>
+      <button class="link" onclick={() => void openSettings()}>{t("welcome.settings")}</button>
     </p>
     {#if !folders && !local}
       <p class="note">{t("welcome.browser")}</p>
@@ -454,6 +469,12 @@
         {/each}
       </ul>
     {/if}
+  {/if}
+  {#if settingsOf}
+    <Dialog label={t("welcome.settings")} onClose={() => (settingsOf = null)} width={980} fill>
+      <div class="settings-close"><button onclick={() => (settingsOf = null)}>{t("snap.close")}</button></div>
+      {#await import("./SettingsView.svelte") then { default: SettingsView }}<SettingsView project={settingsOf} appOnly onSaved={async () => {}} />{/await}
+    </Dialog>
   {/if}
   {#if fromDrive}
     <DriveProjects onClose={() => (fromDrive = false)} {onOpen} />
@@ -692,5 +713,10 @@
   .import-close {
     display: flex;
     justify-content: flex-end;
+  }
+  .settings-close {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
   }
 </style>

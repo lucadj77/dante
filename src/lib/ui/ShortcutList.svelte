@@ -129,4 +129,16 @@
     color: var(--danger);
     font-size: 13px;
   }
+  /* On a phone the keys and the buttons go under the command's name. */
+  :global(html[data-width="narrow"]) .shortcuts li {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  :global(html[data-width="narrow"]) .shortcuts .name {
+    flex-basis: 100%;
+  }
+  :global(html[data-width="narrow"]) .shortcuts .buttons {
+    min-width: 0;
+    margin-left: auto;
+  }
 </style>

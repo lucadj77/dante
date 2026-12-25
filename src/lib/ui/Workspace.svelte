@@ -86,6 +86,10 @@
     { id: "export" },
   ]);
   let section = $state<Section>("manuscript");
+  /** On a phone: the sheet with the sections that do not fit the bar at the bottom. */
+  let moreSheet = $state(false);
+  /** The sections that on a phone wait behind ⋯. */
+  const MORE: string[] = ["stats", "export"];
   /** Sections with panels on the sides, which can be hidden. */
   const panels = $derived(section !== "export" && section !== "settings" && section !== "views" && section !== "stats" && section !== "gamebook");
   /** The tab of the gamebook section. */
@@ -791,7 +795,33 @@
       {@render item("settings", "settings", t("section.settings"), section === "settings", () => go("settings"), t("tip.section.settings"))}
       {@render item("close", "close", t("app.close"), undefined, close, t("tip.close"))}
       {@render item("names", layout.wideNav ? "hideNames" : "showNames", t(layout.wideNav ? "nav.hideNames" : "nav.showNames"), undefined, () => toggle("wideNav"))}
+      {@render item("more", "more", t("toolbar.more"), moreSheet || MORE.includes(section) || section === "settings", () => (moreSheet = !moreSheet))}
     </nav>
+    {#if moreSheet}
+      <!-- On a phone: the sections that do not fit the bar at the bottom. -->
+      <div class="more-backdrop" role="presentation" onmousedown={() => (moreSheet = false)}></div>
+      <div class="more-sheet" role="dialog" aria-label={t("toolbar.more")}>
+        {#snippet entry(icon: IconName, label: string, onclick: () => void)}
+          <button
+            onclick={() => {
+              moreSheet = false;
+              onclick();
+            }}><Icon name={icon} size={20} /><span>{label}</span></button
+          >
+        {/snippet}
+        {#each sections.filter((s) => MORE.includes(s.id)) as s (s.id)}
+          {@render entry(s.id, t(`section.${s.id}` as MessageKey), () => {
+            searching = false;
+            go(s.id);
+          })}
+        {/each}
+        {@render entry("help", t("help.title"), () => openHelp())}
+        {@render entry("cloud", t("sync.title"), () => (showSync = true))}
+        {@render entry("trash", t("trash.title"), () => (showTrash = true))}
+        {@render entry("settings", t("section.settings"), () => go("settings"))}
+        {@render entry("close", t("app.close"), close)}
+      </div>
+    {/if}
   {/if}
   {#if searching && !fullscreen}
     <div class="search-backdrop" role="presentation" onmousedown={() => (searching = false)}></div>
