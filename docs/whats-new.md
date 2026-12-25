@@ -6,6 +6,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Web version, updates on the phone**: coming back to Dante after a few minutes, it checks for a new version and shows the notice with Update, which saves and reloads once. No more closing and reopening the app.
 - **Phone, cards and notes**: the formatting bar shows only with the keyboard open, the title keeps to one line and the Move, Copy and Delete buttons wait behind ⋯.
 - **Phone, more room to read**: while reading, the bar at the top and the counts at the foot slip away as the text scrolls down and come back as soon as it scrolls up. The warning of the conflict copies becomes an icon with the number.
 - **Phone, sections fit the screen**: the Bible, Statistics, Tables and boards and Export fit the phone's width. The list of views becomes a strip above the view that scrolls sideways, and wide tables scroll sideways on their own.

@@ -78,13 +78,16 @@ jobs:
           build app "$stable_tag" "$stable"
           build beta "$beta_tag" "$beta"
           # anteprima/: main as it is, unlisted, to try on a phone or a tablet what is not
-          # released yet; it asks for no updates (no version.json)
-          preview=$(node -p "require('./package.json').version")-preview.$(git rev-parse --short HEAD)
+          # released yet. Its number grows with main's commits, so an open copy learns of the
+          # next one from its version.json (with no news) and offers to update.
+          preview=$(node -p "require('./package.json').version")-preview.$(git rev-list --count HEAD).$(git rev-parse --short HEAD)
           w="$RUNNER_TEMP/w-anteprima"
           git worktree add --detach "$w" HEAD
           (cd "$w" && npm ci && DANTE_BASE="$BASE/anteprima" DANTE_VERSION="$preview" npm run build:web)
           mkdir -p pages/anteprima
           cp -R "$w/build/." pages/anteprima/
+          echo '{}' > news-anteprima.json
+          python3 .github/web-version.py "$preview" news-anteprima.json pages/anteprima/version.json
           # the beta, once installed from the browser, is told apart from the official one
           python3 - <<'EOF'
           import json

@@ -134,8 +134,23 @@ const SIX_HOURS = 6 * 60 * 60 * 1000;
 export function checkAtStart(): () => void {
   void checkForUpdates(true, true);
   const timer = setInterval(() => void checkForUpdates(true), SIX_HOURS);
-  return () => clearInterval(timer);
+  // On a phone or a tablet the web version installed on the Home screen is seldom started
+  // anew: the system brings back the page left open. Coming back to it, after a few
+  // minutes away, counts as a start for the web version.
+  let last = Date.now();
+  const back = () => {
+    if (inTauri() || document.visibilityState !== "visible" || Date.now() - last < FIVE_MINUTES) return;
+    last = Date.now();
+    void checkForUpdates(true);
+  };
+  document.addEventListener("visibilitychange", back);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", back);
+  };
 }
+
+const FIVE_MINUTES = 5 * 60 * 1000;
 
 /** Saves what `beforeInstall` saves, downloads and installs the update, then restarts Dante. */
 export async function installUpdate(beforeInstall: () => Promise<void>): Promise<void> {
