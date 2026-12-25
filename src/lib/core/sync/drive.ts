@@ -46,9 +46,12 @@ export class DriveClient {
         throw new DriveError(0, `Drive unreachable (${init.method ?? "GET"} ${where.pathname.replace(/^\/(upload\/)?drive\/v3/, "$1")}${where.searchParams.get("uploadType") ? " " + where.searchParams.get("uploadType") : ""}${where.searchParams.get("alt") ? " " + where.searchParams.get("alt") : ""}): ${detail}`);
       }
       if (res.ok) return res;
-      // An expired token is renewed once; Drive asks to slow down with 403/429 and 5xx.
-      const retry = (res.status === 401 && attempt === 0) || ((res.status === 429 || res.status >= 500) && attempt < 4);
-      if (!retry) throw new DriveError(res.status, `Drive ${res.status}: ${await res.text().catch(() => "")}`);
+      // An expired token is renewed once; Drive asks to slow down with 429, 5xx and a 403
+      // that names a rate limit.
+      const text = await res.text().catch(() => "");
+      const slowDown = res.status === 429 || res.status >= 500 || (res.status === 403 && /rateLimitExceeded/i.test(text));
+      const retry = (res.status === 401 && attempt === 0) || (slowDown && attempt < 5);
+      if (!retry) throw new DriveError(res.status, `Drive ${res.status}: ${text}`);
       if (res.status !== 401) await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
     }
   }
@@ -138,19 +141,30 @@ export class DriveRemote implements Remote {
     return files;
   }
 
+  /** Folders being made, so that files sent together into a new folder do not make it twice. */
+  private making = new Map<string, Promise<string>>();
+
   private async folderOf(path: string): Promise<string> {
     const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
-    let id = this.folders.get(dir);
-    if (id) return id;
-    let current = "";
-    id = this.rootId;
-    for (const part of dir.split("/")) {
-      current = current ? `${current}/${part}` : part;
-      const known = this.folders.get(current);
-      id = known ?? (await this.drive.folder(part, id));
-      this.folders.set(current, id);
+    return this.folderAt(dir);
+  }
+
+  private async folderAt(dir: string): Promise<string> {
+    const known = this.folders.get(dir);
+    if (known) return known;
+    let pending = this.making.get(dir);
+    if (!pending) {
+      const parent = dir.includes("/") ? dir.slice(0, dir.lastIndexOf("/")) : "";
+      const name = dir.slice(dir.lastIndexOf("/") + 1);
+      pending = this.folderAt(parent).then(async (parentId) => {
+        const id = await this.drive.folder(name, parentId);
+        this.folders.set(dir, id);
+        return id;
+      });
+      this.making.set(dir, pending);
+      pending.finally(() => this.making.delete(dir)).catch(() => {});
     }
-    return id;
+    return pending;
   }
 
   async download(id: string): Promise<Uint8Array> {

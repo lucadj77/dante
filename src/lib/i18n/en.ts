@@ -974,6 +974,7 @@ export const en = {
   "sync.last": "Last sync: {date}",
   "sync.now": "Sync now",
   "sync.running": "Syncing…",
+  "sync.progress": "{done} of {total} files",
   "sync.nothing": "Everything was already in step.",
   "sync.uploaded": "Sent to Drive",
   "sync.downloaded": "Arrived from Drive",
