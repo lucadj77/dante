@@ -6,6 +6,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Chapter opening as in a book**: in the Manuscript, above the first paragraph of a chapter or a part, the number stands small and spaced (CHAPTER 1) with the title below it, larger. A click on the title renames it as before.
 - **Cards style**: in Settings › Appearance choose between the plain style, with flat panels as so far, and the cards style, where the page, the toolbar and the sections of the properties panel stand on separate sheets with round corners.
 - **Settings from the start screen**: the Settings button, beside the example and the help, opens Dante's settings (appearance, text, writing, shortcuts, updates) with no novel open.
 - **Phone, settings as a list**: as in the phone's own settings, the list of sections comes first; tapping one opens it full screen, with ‹ Settings to go back to the list.

@@ -385,7 +385,7 @@ Everything is done from the tree in the Manuscript section.
 - **Prologue, epilogue, interlude**: select the chapter and, in the Properties panel, choose the **Type** (prologue and epilogue have no number) or tick **No number (like an interlude)**. In the sample project the **Introduzione** is a prologue: this is why the first real chapter is called «Capitolo 1».
 
   <img src="img/en/tipo-capitolo.png" width="280" alt="The Properties panel of the Introduzione, with Type: Prologue">
-- **Numbering and titles of the chapters**: in **Settings → Structure** choose whether to group the chapters into parts, the label ("Chapter"), the style of the number (1, 2, 3 · I, II, III · One, two, three · First, second, third · none), what to put between number and title and whether to restart the numbering in each part. The preview shows the result.
+- **Numbering and titles of the chapters**: in **Settings → Structure** choose whether to group the chapters into parts, the label ("Chapter"), the style of the number (1, 2, 3 · I, II, III · One, two, three · First, second, third · none), what to put between number and title and whether to restart the numbering in each part. The preview shows the result. In the Manuscript, when a chapter has both number and title, the number stands small above the title, as at the start of a chapter in a printed book; the export follows instead the pattern chosen here.
 
   ![Settings, Structure: numbering 1, 2, 3, label «Capitolo», a colon between number and title, and the preview «Capitolo 1: La lettera»](img/en/struttura.png)
 

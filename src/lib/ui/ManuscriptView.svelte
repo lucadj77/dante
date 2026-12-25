@@ -6,7 +6,7 @@
   import { failure } from "$lib/ui/errors";
   import { projectKey } from "$lib/platform";
   import { tick, type Snippet } from "svelte";
-  import { enclosing, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headings as computeHeadings, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
+  import { enclosing, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
   import { splitNote } from "$lib/core/frontmatter";
   import { StaleUndoError, type Project, type StructureChange } from "$lib/core/project";
   import { app, appearance, t } from "$lib/state.svelte";
@@ -242,7 +242,13 @@
   const headingMap = $derived.by(() => {
     void rev;
     void localRev;
-    return computeHeadings(tree, project.settings);
+    return new Map([...headingInfo(tree, project.settings)].map(([path, info]) => [path, info.text]));
+  });
+  /** Number and title apart, for an opening set as in a printed book. */
+  const headingParts = $derived.by(() => {
+    void rev;
+    void localRev;
+    return headingInfo(tree, project.settings);
   });
 
   // Start on the first scene, and fall back to it when the selection disappears.
@@ -274,7 +280,7 @@
     return walk(tree);
   }
 
-  type Item = { type: "heading"; path: string; text: string; kind: string } | { type: "scene"; node: ManuscriptNode };
+  type Item = { type: "heading"; path: string; text: string; number: string; title: string; kind: string } | { type: "scene"; node: ManuscriptNode };
   const items = $derived.by((): Item[] => {
     const root = shownRoot;
     if (!root) return [];
@@ -282,7 +288,8 @@
     const out: Item[] = [];
     const visit = (node: ManuscriptNode) => {
       if (node.kind !== "manuscript" && node.kind !== "scene") {
-        out.push({ type: "heading", path: node.path, text: headingMap.get(node.path) ?? node.title, kind: node.kind });
+        const info = headingParts.get(node.path);
+        out.push({ type: "heading", path: node.path, text: info?.text ?? node.title, number: info?.number ?? "", title: info?.title ?? "", kind: node.kind });
       }
       for (const child of node.children) {
         if (child.kind === "scene") out.push({ type: "scene", node: child });
@@ -1063,7 +1070,7 @@
         {/if}
         {#each items as item (item.type === "scene" ? `${item.node.path}|${raw}` : `h|${item.path}`)}
           {#if item.type === "heading"}
-            <h2 class="heading {item.kind}">
+            <h2 class="heading {item.kind}" class:opening={!!(item.number && item.title) && renamingHeading !== item.path}>
               {#if renamingHeading === item.path}
                 <input
                   bind:value={headingDraft}
@@ -1076,7 +1083,12 @@
                   }}
                 />
               {:else}
-                <button title={t("tree.renameHint")} onclick={() => startHeading(item.path)}>{item.text}</button>
+                {#if item.number && item.title}
+                  <span class="number">{item.number}</span>
+                  <button class="title" title={t("tree.renameHint")} onclick={() => startHeading(item.path)}>{item.title}</button>
+                {:else}
+                  <button title={t("tree.renameHint")} onclick={() => startHeading(item.path)}>{item.text}</button>
+                {/if}
               {/if}
             </h2>
           {:else}
@@ -1488,6 +1500,25 @@
   .heading.part {
     font-size: 1.7em;
     margin-top: 72px;
+  }
+  /* An opening as in a printed book: the number small and spaced, the title below it. */
+  .heading .number {
+    display: block;
+    font-family: var(--ui-font, inherit);
+    font-size: 0.55em;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .heading .title {
+    display: block;
+    margin: 0 auto;
+    font-size: 1.5em;
+    line-height: 1.2;
+  }
+  .heading.opening {
+    margin-bottom: 32px;
   }
   .empty {
     color: var(--text-muted);
