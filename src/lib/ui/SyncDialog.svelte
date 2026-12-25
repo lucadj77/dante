@@ -6,7 +6,7 @@
   import { DriveClient } from "$lib/core/sync/drive";
   import { SyncRefusedError, dropSync, restartSync, setSyncFolder, syncInfo, syncProject, type SyncReport } from "$lib/core/sync/engine";
   import type { BackupInfo } from "$lib/core/sync/backups";
-  import { googleConnected, googleSignIn, googleSignOut, googleToken } from "$lib/googleAuth";
+  import { googleConnected, googleSignIn, googleSignOut, googleToken, prepareGoogle } from "$lib/googleAuth";
   import { deviceName, today } from "$lib/syncDevice";
   import { BrowserFs } from "$lib/browserFs";
   import { TauriFs, inTauri } from "$lib/tauriFs";
@@ -56,6 +56,7 @@
       fail(e);
     }
   }
+  prepareGoogle();
   void load();
 
   async function listDrive() {
@@ -104,6 +105,8 @@
 
   const sync = () =>
     run(async () => {
+      // First of all: Google's window, if needed, opens only right after the tap.
+      await googleToken();
       if (!folder) {
         folder = chosen || title;
         await setSyncFolder(p.project.fs, folder);
@@ -115,6 +118,8 @@
 
   const backupNow = () =>
     run(async () => {
+      // First of all: Google's window, if needed, opens only right after the tap.
+      await googleToken();
       report = await runSync(p.project, { interactive: true, onChanged: p.onSynced, forceBackup: true });
       ({ last } = await syncInfo(p.project.fs));
       backups = await driveBackups(p.project);
@@ -122,6 +127,8 @@
 
   const showBackups = () =>
     run(async () => {
+      // First of all: Google's window, if needed, opens only right after the tap.
+      await googleToken();
       backups = await driveBackups(p.project);
     });
 
