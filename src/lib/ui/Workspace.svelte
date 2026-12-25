@@ -870,11 +870,12 @@
             >{t(recovered === "undone" ? "moves.undone" : "moves.completed")} ✕</button
           >
         {/if}
+        <!-- What follows sits on the right edge, also on a phone where the novel's title is hidden. -->
+        <span class="spacer"></span>
         {#if novelTitle}<span class="project-name">{novelTitle}</span>{/if}
         {#if section === "manuscript"}
           <button
             class="tools-toggle"
-            class:alone={!novelTitle}
             aria-pressed={tools}
             aria-label={t(tools ? "nav.hideTools" : "nav.showTools")}
             onclick={() => (tools = !tools)}><Icon name="more" size={22} /></button
@@ -883,8 +884,7 @@
         {#if panels}
           <button
             class="panel-toggle"
-            class:alone={!novelTitle && section !== "manuscript"}
-            aria-pressed={!layout.right}
+                        aria-pressed={!layout.right}
             aria-label={t(layout.right ? "nav.hideRight" : "nav.showRight")}
             data-tip={t(layout.right ? "tip.hideRight" : "tip.showRight")}
             onclick={() => toggle("right")}>◨</button
@@ -1187,8 +1187,10 @@
     font-size: 15px;
     font-weight: 600;
   }
+  .spacer {
+    flex: 1;
+  }
   .project-name {
-    margin-left: auto;
     color: var(--text-muted);
     font-size: 13px;
   }
@@ -1209,10 +1211,6 @@
   }
   .back-bar .panel-toggle[aria-pressed="true"] {
     color: var(--accent);
-  }
-  .panel-toggle.alone,
-  .tools-toggle.alone {
-    margin-left: auto;
   }
   .tools-toggle {
     display: none;

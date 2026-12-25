@@ -6,6 +6,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Barra sopra il testo più leggera**: restano Scena, Capitolo e Romanzo, Focus, Schermo intero, la grandezza del testo e Altro, con i nomi accanto alle icone. Macchina da scrivere, la riga evidenziata e la sottolineatura dei nomi della Bibbia sono passate nel menu Altro.
+- **Apertura del capitolo come in un libro**: nel Manoscritto, sopra il primo paragrafo di un capitolo o di una parte, il numero sta piccolo e spaziato (CAPITOLO 1) e il titolo sotto, più grande. Un clic sul titolo lo rinomina come prima.
 - **Stile a riquadri**: in Impostazioni › Aspetto scegli tra lo stile sobrio, a pannelli piatti come finora, e quello a riquadri, dove la pagina, la barra degli strumenti e le sezioni del pannello delle proprietà stanno su fogli staccati con gli angoli arrotondati.
 - **Impostazioni dalla schermata iniziale**: il pulsante Impostazioni, accanto all'esempio e all'aiuto, apre le impostazioni di Dante (aspetto, testo, scrittura, scorciatoie, aggiornamenti) anche senza un romanzo aperto.
 - **Telefono, impostazioni a elenco**: come nelle impostazioni del telefono, prima compare l'elenco delle sezioni; toccandone una si apre a tutto schermo, con ‹ Impostazioni per tornare all'elenco.
@@ -30,6 +32,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Pagine nel repository**: la guida non rimanda più alla pagina per i tester, alla procedura di rilascio e alla skill per agenti IA, che non sono più pubblicate. Sul sito, «Come si installa» porta al capitolo sull'installazione della guida.
 
 ### Corretto
+
+- **Telefono, barra in alto**: i pulsanti ⋯ e del pannello di destra stanno sul bordo destro, non più accanto al nome della sezione.
 
 ## 1.2.1 · 12 novembre 2026
 

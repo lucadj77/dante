@@ -1040,6 +1040,8 @@ export const it: Partial<Record<MessageKey, string>> = {
   "toolbar.more": "Altro",
   "tip.more": "Altro\nLa barra di formattazione, il testo com'è nel file, le revisioni e le schede della scena.",
   "more.formatBar": "Barra di formattazione",
+  "more.lineHighlight": "Evidenzia la riga corrente",
+  "more.namedNotes": "Sottolinea i nomi della Bibbia",
   "more.raw": "Testo com'è nel file (Markdown)",
   "more.revisions": "Segna le modifiche come revisioni",
   "more.revisionsNoName": "Per le revisioni scrivi il tuo nome nelle Impostazioni",

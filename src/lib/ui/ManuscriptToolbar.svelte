@@ -36,19 +36,6 @@
   <!-- The modes leave the cursor in the text, so writing goes on at once. -->
   <div class="modes" role="group" aria-label={t("toolbar.modes")}>
     <button aria-pressed={focusMode} title={t("tip.focus")} onmousedown={(e) => e.preventDefault()} onclick={() => (focusMode = !focusMode)}><Icon name="focus" /><span class="label">{t("mode.focus")}</span></button>
-    <button aria-pressed={typewriter} title={t("tip.typewriter")} onmousedown={(e) => e.preventDefault()} onclick={() => (typewriter = !typewriter)}><Icon name="typewriter" /><span class="label">{t("mode.typewriter")}</span></button>
-    <button
-      aria-pressed={app.settings.lineHighlight}
-      title={t("tip.lineHighlight")}
-      onmousedown={(e) => e.preventDefault()}
-      onclick={() => saveAppSettings({ ...app.settings, lineHighlight: !app.settings.lineHighlight })}><Icon name="lineHighlight" /><span class="label">{t("mode.lineHighlight")}</span></button
-    >
-    <button
-      aria-pressed={app.settings.namedNotes}
-      title={t("tip.namedNotes")}
-      onmousedown={(e) => e.preventDefault()}
-      onclick={() => saveAppSettings({ ...app.settings, namedNotes: !app.settings.namedNotes })}><Icon name="named" /><span class="label">{t("mode.namedNotes")}</span></button
-    >
     <button aria-pressed={fullscreen} title={t("tip.fullscreen")} onmousedown={(e) => e.preventDefault()} onclick={onToggleFullscreen}><Icon name="fullscreen" /><span class="label">{t("mode.fullscreen")}</span></button>
   </div>
   <span class="grow"></span>
@@ -77,6 +64,17 @@
         >
         <button role="menuitemcheckbox" aria-checked={app.settings.statusBar} title={t("tip.statusBar")} onclick={() => saveAppSettings({ ...app.settings, statusBar: !app.settings.statusBar })}
           ><span class="tick">{app.settings.statusBar ? "✓" : ""}</span><Icon name="status" />{t("more.statusBar")}</button
+        >
+        <hr />
+        <!-- The writing modes used less often; Focus and Full screen stay on the bar. -->
+        <button role="menuitemcheckbox" aria-checked={typewriter} title={t("tip.typewriter")} onclick={() => { moreOpen = false; typewriter = !typewriter; }}
+          ><span class="tick">{typewriter ? "✓" : ""}</span><Icon name="typewriter" />{t("mode.typewriter")}</button
+        >
+        <button role="menuitemcheckbox" aria-checked={app.settings.lineHighlight} title={t("tip.lineHighlight")} onclick={() => saveAppSettings({ ...app.settings, lineHighlight: !app.settings.lineHighlight })}
+          ><span class="tick">{app.settings.lineHighlight ? "✓" : ""}</span><Icon name="lineHighlight" />{t("more.lineHighlight")}</button
+        >
+        <button role="menuitemcheckbox" aria-checked={app.settings.namedNotes} title={t("tip.namedNotes")} onclick={() => saveAppSettings({ ...app.settings, namedNotes: !app.settings.namedNotes })}
+          ><span class="tick">{app.settings.namedNotes ? "✓" : ""}</span><Icon name="named" />{t("more.namedNotes")}</button
         >
         <hr />
         <button
@@ -219,13 +217,12 @@
   /* A narrow window keeps the icons; the names stay in the tooltips. */
   /* A narrower bar keeps one row: first the modes, then every button, show only their icons;
      the names stay in the tooltips. */
-  @container (max-width: 1000px) {
-    .modes .label,
+  @container (max-width: 860px) {
     .chip .label {
       display: none;
     }
   }
-  @container (max-width: 700px) {
+  @container (max-width: 640px) {
     .label {
       display: none;
     }
@@ -251,8 +248,7 @@
   }
   /* WebKit without container queries (macOS 10.15): the window width stands in for the bar's. */
   @supports not (container-type: inline-size) {
-    @media (max-width: 1500px) {
-      .modes .label,
+    @media (max-width: 1300px) {
       .chip .label {
         display: none;
       }

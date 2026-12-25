@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Lighter bar above the text**: Scene, Chapter and Novel, Focus, Full screen, the text size and More stay, with their names beside the icons. Typewriter, the highlighted line and the underlining of the Bible's names have moved into the More menu.
+- **Chapter opening as in a book**: in the Manuscript, above the first paragraph of a chapter or a part, the number stands small and spaced (CHAPTER 1) with the title below it, larger. A click on the title renames it as before.
 - **Cards style**: in Settings › Appearance choose between the plain style, with flat panels as so far, and the cards style, where the page, the toolbar and the sections of the properties panel stand on separate sheets with round corners.
 - **Settings from the start screen**: the Settings button, beside the example and the help, opens Dante's settings (appearance, text, writing, shortcuts, updates) with no novel open.
 - **Phone, settings as a list**: as in the phone's own settings, the list of sections comes first; tapping one opens it full screen, with ‹ Settings to go back to the list.
@@ -30,6 +32,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Pages in the repository**: the guide no longer points to the testers' page, the release procedure and the skill for AI agents, which are no longer published. On the Italian site, the installation link leads to the guide's chapter on installing.
 
 ### Fixed
+
+- **Phone, bar at the top**: the ⋯ button and the right panel's button sit on the right edge, no longer beside the section's name.
 
 ## 1.2.1 · November 12, 2026
 
