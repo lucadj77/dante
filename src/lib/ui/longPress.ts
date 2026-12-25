@@ -11,6 +11,9 @@ const ASIDE = 28;
 /** After the finger lifts, the menu waits this long before it takes taps. */
 const SETTLE = 350;
 
+/** The mouse and pointer events a touch screen sends when a finger lifts. */
+const STRAY = ["pointerdown", "pointerup", "mousedown", "mouseup"];
+
 let settling: ReturnType<typeof setTimeout> | undefined;
 
 /** Marks the page while the finger that opened a menu is down: the menus ignore it (see app.css). */
@@ -79,6 +82,16 @@ export function longPress(root: Document | HTMLElement = document): () => void {
     if (start) native = true;
   };
 
+  /**
+   * The mouse events that follow the finger lifting off a menu it opened. Safari on iPad sends
+   * them even when the end of the touch is cancelled, and the backdrop would close the menu.
+   */
+  const stray = (event: Event) => {
+    if (!opened || !("holding" in document.documentElement.dataset)) return;
+    event.stopPropagation();
+    if (event.cancelable) event.preventDefault();
+  };
+
   const click = (event: MouseEvent) => {
     if (!opened) return;
     opened = false;
@@ -99,7 +112,9 @@ export function longPress(root: Document | HTMLElement = document): () => void {
   root.addEventListener("contextmenu", contextmenu, true);
   root.addEventListener("selectstart", selecting, true);
   root.addEventListener("click", click as EventListener, true);
+  for (const type of STRAY) root.addEventListener(type, stray, true);
   return () => {
+    for (const type of STRAY) root.removeEventListener(type, stray, true);
     cancel();
     root.removeEventListener("touchstart", down as EventListener);
     root.removeEventListener("touchmove", move as EventListener);
