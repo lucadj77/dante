@@ -30,6 +30,7 @@
   let report = $state.raw<SyncReport | null>(null);
   /** Drive lists nothing for a project synced before: the writer may start again from here. */
   let refused = $state(false);
+  let progress = $state<[number, number] | null>(null);
 
   const drive = new DriveClient(googleToken);
   const title = $derived(p.project.settings.title.trim() || "Dante");
@@ -104,7 +105,9 @@
         device: deviceName(),
         date: today(),
         lang: app.settings.language === "it" ? "it" : "en",
+        onProgress: (done, total) => (progress = [done, total]),
       });
+      progress = null;
       ({ last } = await syncInfo(p.project.fs));
       if (report.downloaded.length || report.trashedHere.length || report.renamed.length || report.merged.length || report.conflicts.length) await p.onSynced();
     });
@@ -183,7 +186,7 @@
 
     <div class="actions">
       <button class="link" disabled={busy} onclick={disconnect}>{t("sync.signOut")}</button>
-      <button class="primary" disabled={busy || (!folder && !onDrive)} onclick={sync}>{busy ? t("sync.running") : other ? t("sync.joinAnyway") : t("sync.now")}</button>
+      <button class="primary" disabled={busy || (!folder && !onDrive)} onclick={sync}>{busy ? (progress ? t("sync.progress", { done: progress[0], total: progress[1] }) : t("sync.running")) : other ? t("sync.joinAnyway") : t("sync.now")}</button>
     </div>
   {/if}
 </Dialog>

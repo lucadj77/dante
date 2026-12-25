@@ -18,6 +18,7 @@
   let names = $state.raw<string[] | null>(null);
   let busy = $state("");
   let error = $state("");
+  let progress = $state<[number, number] | null>(null);
   const drive = new DriveClient(googleToken);
 
   async function list() {
@@ -57,13 +58,14 @@
   async function bring(name: string) {
     busy = name;
     error = "";
+    progress = null;
     try {
       const handle = await newBrowserFolder(name);
       const path = browserFolderPath(handle);
       const fs = new BrowserFs(handle, path);
       try {
         await setSyncFolder(fs, name);
-        await syncProject(fs, await drive.project(name), { device: deviceName(), date: today(), lang: app.settings.language === "it" ? "it" : "en" });
+        await syncProject(fs, await drive.project(name), { device: deviceName(), date: today(), lang: app.settings.language === "it" ? "it" : "en", onProgress: (done, total) => (progress = [done, total]) });
       } catch (e) {
         // A half-downloaded copy is of no use: the next try starts from an empty folder.
         await removeBrowserFolder(handle).catch(() => {});
@@ -94,7 +96,7 @@
       {#each names as name (name)}
         <li>
           <span>{name}</span>
-          <button class="primary" disabled={!!busy} onclick={() => bring(name)}>{busy === name ? t("drive.bringing") : t("drive.open")}</button>
+          <button class="primary" disabled={!!busy} onclick={() => bring(name)}>{busy === name ? (progress ? t("sync.progress", { done: progress[0], total: progress[1] }) : t("drive.bringing")) : t("drive.open")}</button>
         </li>
       {/each}
     </ul>

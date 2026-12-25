@@ -139,3 +139,20 @@ describe("Google Drive errors", () => {
     await expect(client.projects()).rejects.toThrow("Drive unreachable (GET /files): Load failed");
   });
 });
+
+describe("Google Drive, many files", () => {
+  it("sends files together without making a folder twice, and tells the progress", async () => {
+    const drive = new FakeDrive();
+    const client = new DriveClient(async () => "ok", drive.fetch);
+    const files: Record<string, string> = { "dante.yaml": "title: Tante\n" };
+    for (let i = 0; i < 25; i++) files[`Manoscritto/Capitolo ${i % 3}/${String(i).padStart(3, "0")} Scena.md`] = `scena ${i}`;
+    const fs = new MemoryFs(files);
+    const progress: [number, number][] = [];
+    await syncProject(fs, await client.project("Tante"), { ...options, onProgress: (d, t) => progress.push([d, t]) });
+    const names = [...drive.items.values()].filter((f) => f.mimeType.endsWith("folder")).map((f) => f.name).sort();
+    expect(names).toEqual(["Capitolo 0", "Capitolo 1", "Capitolo 2", SYNC_FOLDER, "Manoscritto", "Tante"].sort());
+    expect(Object.keys(drive.tree())).toHaveLength(26);
+    expect(progress[0]).toEqual([0, 26]);
+    expect(progress.at(-1)).toEqual([26, 26]);
+  });
+});

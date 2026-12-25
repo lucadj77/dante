@@ -974,6 +974,7 @@ export const it: Partial<Record<MessageKey, string>> = {
   "sync.last": "Ultima sincronizzazione: {date}",
   "sync.now": "Sincronizza ora",
   "sync.running": "Sincronizzazione…",
+  "sync.progress": "{done} di {total} file",
   "sync.nothing": "Tutto era già allineato.",
   "sync.uploaded": "Inviati a Drive",
   "sync.downloaded": "Arrivati da Drive",
