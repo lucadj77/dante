@@ -15,7 +15,7 @@
   import { inTauri, TauriFs } from "$lib/tauriFs";
   import { BrowserFs } from "$lib/browserFs";
   import { addLauncher, folderFs, OpenElsewhere, openProjectAt, openProjectIn } from "$lib/opening";
-  import { allow, browserStorage, chooseFolder, forgetFolder, isWebPath, rememberFolder, webFolders, webFs } from "$lib/webFolders";
+  import { allow, browserFolderPath, browserStorage, chooseFolder, newBrowserFolder, forgetFolder, isWebPath, rememberFolder, webFolders, webFs } from "$lib/webFolders";
   import DriveProjects from "./DriveProjects.svelte";
   import { MemoryFs } from "$lib/core/fs";
   import type { DocxContent } from "$lib/core/import/docx";
@@ -277,6 +277,13 @@
         await made(new BrowserFs(dir, path), path, `${parent}/${folderName}`);
         return;
       }
+      if (!folders && local) {
+        // Safari, Firefox, a phone or a tablet: the novel lives in the browser's own storage.
+        const dir = await newBrowserFolder(folderName);
+        const path = browserFolderPath(dir);
+        await made(new BrowserFs(dir, path), path, folderName);
+        return;
+      }
       if (!desktop) {
         // In a browser an imported book can be tried, kept only while the page is open.
         const { project } = await Project.create(new MemoryFs({}), { title: title.trim(), subtitle, authors, language, cover: resolveCover(cover, title), coverImage: coverImage ?? undefined }, null, exportPreferences(), starters());
@@ -419,10 +426,12 @@
   {:else}
     <!-- Three ways to start, each with a line that says what it does. -->
     <div class="choices">
-      {#if folders}
+      {#if folders || local}
         <button class="choice main" aria-label={t("welcome.new")} aria-describedby="welcome-new" onclick={() => (creating = true)}>
-          <strong>{t("welcome.new")}</strong><span id="welcome-new">{t("welcome.newHint")}</span>
+          <strong>{t("welcome.new")}</strong><span id="welcome-new">{t(folders ? "welcome.newHint" : "welcome.newHintBrowser")}</span>
         </button>
+      {/if}
+      {#if folders}
         <button class="choice" aria-label={t("welcome.open")} aria-describedby="welcome-open" onclick={openFolder}>
           <strong>{t("welcome.open")}</strong><span id="welcome-open">{t("welcome.openHint")}</span>
         </button>

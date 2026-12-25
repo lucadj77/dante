@@ -651,3 +651,18 @@ html[data-style="cards"] .panel-section + .panel-section {
   margin-top: 10px;
   padding-top: 10px;
 }
+
+/* On a phone no field is wider than the screen: a long choice in a list is cut, not pushed out. */
+html[data-width="narrow"] select,
+html[data-width="narrow"] input,
+html[data-width="narrow"] textarea {
+  max-width: 100%;
+}
+html[data-width="narrow"] fieldset,
+html[data-width="narrow"] label {
+  min-width: 0;
+}
+html[data-width="narrow"] select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}

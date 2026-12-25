@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { viewport } from "./viewport.svelte";
   import { keepInView } from "./keepInView";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
@@ -291,7 +292,7 @@
         <FileViewer project={p.project} path={current} />
       {/key}
     {:else}
-      <p class="empty center-empty">{t("files.nothingOpen")}</p>
+      <p class="empty center-empty">{t(viewport.width === "medium" || viewport.width === "narrow" ? "files.nothingOpenPanel" : "files.nothingOpen")}</p>
     {/if}
   </main>
 
@@ -303,7 +304,7 @@
       {#if current}
         <NoteProperties project={p.project} path={current} rev={p.rev} onChanged={p.onReload} onRename={rename} />
       {:else}
-        <p class="empty">{t("files.nothingOpen")}</p>
+        <p class="empty">{t(viewport.width === "medium" || viewport.width === "narrow" ? "files.nothingOpenPanel" : "files.nothingOpen")}</p>
       {/if}
     {/snippet}
   </SidePanel>
