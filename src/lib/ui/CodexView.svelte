@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TypeIcon from "./TypeIcon.svelte";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { projectKey } from "$lib/platform";
@@ -345,7 +346,7 @@
       {#each Object.entries(types) as [id, type] (id)}
         <li>
           <button class="type" aria-pressed={selectedType === id && !current} class:on={selectedType === id} onclick={() => { selectedType = id; p.onShow(null); }}>
-            <span class="icon" aria-hidden="true">{type.icon || "◆"}</span>
+            <span class="icon" aria-hidden="true"><TypeIcon icon={type.icon} /></span>
             <span class="name">{type.name}</span>
             <span class="count">{typed.get(id)?.length ?? 0}</span>
           </button>
@@ -427,7 +428,7 @@
     {:else}
       {@const type = selectedType ? types[selectedType] : undefined}
       <div class="list-bar">
-        <h2>{type?.icon ?? ""} {typeLabel(selectedType ?? "")}</h2>
+        <h2>{#if type}<span class="type-icon"><TypeIcon icon={type.icon} size={22} /></span>{/if} {typeLabel(selectedType ?? "")}</h2>
         <input type="search" bind:value={filter} placeholder={t("codex.filter")} aria-label={t("codex.filter")} />
         <div class="pictures">
           <label title={t("codex.picturesTip")}
@@ -624,7 +625,11 @@
   .type.on {
     background: var(--bg-active);
   }
+  .type-icon {
+    color: var(--accent);
+  }
   .type .icon {
+    color: var(--accent);
     flex: none;
     white-space: nowrap;
     min-width: 20px;

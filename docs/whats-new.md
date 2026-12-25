@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Bible icons**: the default kinds (character, place, object, event, group, plotline) have line icons instead of emoji, in the Bible, in the files and in the sheets beside the text. An icon you chose yourself stays as it is.
+- **Lengths in the tree**: beside every scene, chapter and part of the Manuscript is its length. Turn them off from More › Lengths in the tree.
 - **Lighter bar above the text**: Scene, Chapter and Novel, Focus, Full screen, the text size and More stay, with their names beside the icons. Typewriter, the highlighted line and the underlining of the Bible's names have moved into the More menu.
 - **Chapter opening as in a book**: in the Manuscript, above the first paragraph of a chapter or a part, the number stands small and spaced (CHAPTER 1) with the title below it, larger. A click on the title renames it as before.
 - **Cards style**: in Settings › Appearance choose between the plain style, with flat panels as so far, and the cards style, where the page, the toolbar and the sections of the properties panel stand on separate sheets with round corners.

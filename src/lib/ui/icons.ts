@@ -63,6 +63,13 @@ export const PATHS = {
   shuffle: "M3 7h4l10 10h4 M18 14l3 3-3 3 M3 17h4l3-3 M14 10l3-3h4 M18 4l3 3-3 3",
   sortDown: "M7 4v16 M3 16l4 4 4-4 M14 6h7 M14 11h5 M14 16h3",
   graph: "M6 3.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M18 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M6 15.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M8.3 7l7.4 4 M8.3 17l7.4-4",
+  // The kinds of card of the Story Bible, drawn in place of their default emoji.
+  person: "M12 3.5a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M4.5 20.5a7.5 7.5 0 0 1 15 0",
+  people: "M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M15.5 4.3a3.5 3.5 0 0 1 0 6.4 M18 13.8a6.5 6.5 0 0 1 3.5 6.2",
+  place: "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z M12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z",
+  key: "M8 9.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z M11.2 10.8L20 2 M16.5 5.5l2.5 2.5 M14 8l2 2",
+  calendar: "M4 6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z M4 10h16 M8 3v4 M16 3v4",
+  thread: "M3 17c3-6 6 2 9-4s6 2 9-4 M3 17l2 4 M21 9l-2-4",
 } as const;
 export type IconName = keyof typeof PATHS;
 

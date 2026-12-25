@@ -6,6 +6,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Icone della Bibbia**: i tipi di base (personaggio, luogo, oggetto, evento, gruppo, trama) hanno icone al tratto al posto delle emoji, nella Bibbia, nei file e nelle schede accanto al testo. Un'icona che hai scelto tu resta com'è.
+- **Lunghezze nell'albero**: accanto a ogni scena, capitolo e parte del Manoscritto c'è la sua lunghezza. Si spengono da Altro › Lunghezze nell'albero.
 - **Barra sopra il testo più leggera**: restano Scena, Capitolo e Romanzo, Focus, Schermo intero, la grandezza del testo e Altro, con i nomi accanto alle icone. Macchina da scrivere, la riga evidenziata e la sottolineatura dei nomi della Bibbia sono passate nel menu Altro.
 - **Apertura del capitolo come in un libro**: nel Manoscritto, sopra il primo paragrafo di un capitolo o di una parte, il numero sta piccolo e spaziato (CAPITOLO 1) e il titolo sotto, più grande. Un clic sul titolo lo rinomina come prima.
 - **Stile a riquadri**: in Impostazioni › Aspetto scegli tra lo stile sobrio, a pannelli piatti come finora, e quello a riquadri, dove la pagina, la barra degli strumenti e le sezioni del pannello delle proprietà stanno su fogli staccati con gli angoli arrotondati.

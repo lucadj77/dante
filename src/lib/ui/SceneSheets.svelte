@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TypeIcon from "./TypeIcon.svelte";
   import type { NoteIndex } from "$lib/core/notes";
   import { noteTitle } from "$lib/core/notes";
   import type { Project } from "$lib/core/project";
@@ -51,7 +52,7 @@
       <div class="tabs" role="tablist">
         {#each sheets as sheet (sheet.path)}
           <button role="tab" aria-selected={sheet.path === shown} title={sheet.path} onclick={() => setPaneSheet(p.pane.id, sheet.path)}
-            >{p.project.settings.types[sheet.type]?.icon ?? ""} {sheet.title}</button
+            ><TypeIcon icon={p.project.settings.types[sheet.type]?.icon} size={14} /> {sheet.title}</button
           >
         {/each}
       </div>
