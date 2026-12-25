@@ -4,7 +4,7 @@
   import { failure } from "$lib/ui/errors";
   import type { Project } from "$lib/core/project";
   import { DriveClient } from "$lib/core/sync/drive";
-  import { SyncRefusedError, setSyncFolder, syncInfo, syncProject, type SyncReport } from "$lib/core/sync/engine";
+  import { SyncRefusedError, restartSync, setSyncFolder, syncInfo, syncProject, type SyncReport } from "$lib/core/sync/engine";
   import { googleConnected, googleSignIn, googleSignOut, googleToken } from "$lib/googleAuth";
   import { deviceName, today } from "$lib/syncDevice";
   import { BrowserFs } from "$lib/browserFs";
@@ -28,6 +28,8 @@
   let busy = $state(false);
   let error = $state("");
   let report = $state.raw<SyncReport | null>(null);
+  /** Drive lists nothing for a project synced before: the writer may start again from here. */
+  let refused = $state(false);
 
   const drive = new DriveClient(googleToken);
   const title = $derived(p.project.settings.title.trim() || "Dante");
@@ -59,7 +61,10 @@
     if (/not signed in/.test(message)) {
       connected = false;
       error = t("sync.signedOut");
-    } else if (e instanceof SyncRefusedError) error = t("sync.refused");
+    } else if (e instanceof SyncRefusedError) {
+      error = t("sync.refused");
+      refused = true;
+    }
     else error = failure(e);
   }
 
@@ -104,6 +109,12 @@
       if (report.downloaded.length || report.trashedHere.length || report.renamed.length || report.merged.length || report.conflicts.length) await p.onSynced();
     });
 
+  const restart = () =>
+    run(async () => {
+      await restartSync(p.project.fs);
+      refused = false;
+    }).then(() => (error ? undefined : sync()));
+
   const changes = $derived(
     report
       ? [
@@ -146,6 +157,11 @@
       {:else if chosen}<p class="muted">{t("sync.existingHint")}</p>{/if}
     {/if}
     {#if last}<p class="muted">{t("sync.last", { date: dateFormat.format(new Date(last)) })}</p>{/if}
+
+    {#if refused}
+      <p class="muted">{t("sync.restartHint")}</p>
+      <div class="actions"><button disabled={busy} onclick={restart}>{t("sync.restart")}</button></div>
+    {/if}
 
     {#if report}
       <div class="message" role="status">

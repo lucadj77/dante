@@ -889,6 +889,7 @@ Dante può tenere una copia del progetto nel tuo Google Drive, per ritrovarlo su
 - Il registro della scrittura si somma: le parole scritte sul telefono contano per gli obiettivi di oggi anche sul computer.
 - **Sul telefono, sul tablet e negli altri browser**: nella schermata iniziale scegli **Progetti su Drive**, poi **Apri** accanto al romanzo. Dante lo scarica, lo tiene nel browser e lo apre; da lì in poi lo trovi tra i progetti recenti e lo sincronizzi con la nuvola. Sull'iPhone e sull'iPad aggiungi prima Dante alla schermata Home (Condividi > Aggiungi alla schermata Home): così il sistema non cancella i dati del sito dopo qualche giorno senza visite.
 - Se nella nuvola scegli una cartella di Drive con un nome diverso dal romanzo aperto, Dante avvisa: unendoli, i file dei due progetti si mescolano. L'esempio non si sincronizza.
+- Se hai svuotato tu la cartella del romanzo su Drive (per esempio perché ci erano finiti file di un altro progetto), Dante non cancella niente qui e lo dice. Con **Ricomincia da questo dispositivo** rimanda a Drive il romanzo com'è su questo dispositivo, come la prima volta; sugli altri dispositivi riaprilo da **Progetti su Drive**.
 - Non aprire con Dante la cartella DanteSync attraverso Drive per desktop: i file salvati da lì sfuggono alla sincronizzazione. Sincronizza dalla finestra **Google Drive**.
 
 ## 20. Aggiornamenti
