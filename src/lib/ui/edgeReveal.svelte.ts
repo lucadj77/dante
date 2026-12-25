@@ -44,6 +44,14 @@ export function edgeReveal(active: () => boolean, held: () => boolean) {
     return focused.matches("input, textarea, select, [contenteditable=true], .cm-content");
   }
 
+  /**
+   * The mouse is over what came out even if no mouseenter said so: the bars slide in under a
+   * mouse that has stopped, and the browser tells of it only at the next move.
+   */
+  function under(): boolean {
+    return !!document.querySelector(".manuscript .edge-top.shown:hover, .manuscript .edge-panel.shown:hover");
+  }
+
   function enterEdge() {
     hovering = true;
     clearTimeout(hideTimer);
@@ -54,7 +62,7 @@ export function edgeReveal(active: () => boolean, held: () => boolean) {
     if (hideTimer) return;
     hideTimer = setTimeout(() => {
       hideTimer = undefined;
-      if (hovering || held() || typing()) return;
+      if (hovering || held() || typing() || under()) return;
       edge = null;
     }, 350);
   }
