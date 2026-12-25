@@ -125,10 +125,63 @@
     };
     box.appendChild(title);
     box.appendChild(help);
+    if (window.caches && navigator.serviceWorker) {
+      // In the browser a version kept half by the browser can stop Dante: this throws it away
+      // and loads the one on the site. The novels are kept elsewhere and stay.
+      var reset = document.createElement("button");
+      reset.textContent = text("Scarica di nuovo Dante e riavvia", "Download Dante again and restart");
+      reset.setAttribute("style", "display:block;margin:0 0 16px;font-size:16px;padding:10px 16px");
+      reset.onclick = function () {
+        reset.disabled = true;
+        fresh();
+      };
+      box.appendChild(reset);
+    }
     box.appendChild(area);
     box.appendChild(button);
     document.body.appendChild(box);
   }
+
+  /** Drops the copy of Dante kept by the browser (caches and service worker) and reloads. */
+  function fresh() {
+    var done = function () {
+      location.reload();
+    };
+    var drop = window.caches
+      ? caches.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (k) { return k.indexOf("dante") === 0; }).map(function (k) { return caches.delete(k); }));
+        })
+      : Promise.resolve();
+    drop
+      .then(function () {
+        return navigator.serviceWorker ? navigator.serviceWorker.getRegistrations() : [];
+      })
+      .then(function (regs) {
+        return Promise.all(regs.map(function (r) { return r.unregister(); }));
+      })
+      .then(done, done);
+  }
+
+  // A file of Dante that cannot be loaded, at the start in the browser: the copy kept by the
+  // browser is broken (as when the site changed while it was being kept). It is thrown away
+  // once, by itself; if that is not enough, the report shows.
+  function broken() {
+    try {
+      if (!navigator.serviceWorker || sessionStorage.getItem("dante.fresh")) return false;
+      sessionStorage.setItem("dante.fresh", "1");
+    } catch (e) {
+      return false;
+    }
+    fresh();
+    return true;
+  }
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason;
+    var message = reason && reason.message ? String(reason.message) : String(reason);
+    if (!started && /module script|dynamically imported module|Importing a module/i.test(message)) {
+      if (broken()) shown = true;
+    }
+  });
 
   // The version comes from the app, when its bridge is there.
   try {
@@ -144,6 +197,11 @@
   /** Dante calls it once its first screen is on: from then on no report appears by itself. */
   window.danteStarted = function () {
     started = true;
+    try {
+      sessionStorage.removeItem("dante.fresh");
+    } catch (e) {
+      // Nothing to forget.
+    }
   };
   window.danteReport = report;
   setTimeout(show, 15000);

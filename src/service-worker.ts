@@ -17,7 +17,9 @@ const CACHE = `${PREFIX}${version}`;
 const ASSETS = [`${base}/`, ...build, ...files.filter((f) => !f.endsWith("/version.json"))];
 
 sw.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+  // Straight from the server: a page still in the browser's own cache (GitHub Pages keeps
+  // pages ten minutes) would name the files of the version before, gone from the site.
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: "reload" })))));
 });
 
 sw.addEventListener("activate", (event) => {
