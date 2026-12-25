@@ -41,7 +41,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
-- **Full screen on iPad and phone**: without a mouse or Esc there was no way out. Now a **Leave full screen** button sits at the top right.
+- **Full screen on iPad and phone**: without a mouse or Esc there was no way out. Now in full screen a small circle with an **×** sits at the top right, on every device.
 - **Web version, starting after an update**: if the site changed while the browser was downloading the new version, Dante could stop starting (“Importing a module script failed”). Now it always takes the page from the site and, if a file is missing at the start, it throws away the copy kept by the browser and starts again by itself; the error screen also has a “Download Dante again and restart” button. The novels are not touched.
 - **iPad and narrow windows**: in the settings and the export, Typography no longer runs off the screen; the preview goes under the choices when there is no room beside them, and the drop-down lists no longer grow wider than the page.
 - **Phone, bar at the top**: the ⋯ button and the right panel's button sit on the right edge, no longer beside the section's name.
