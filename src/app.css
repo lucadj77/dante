@@ -736,8 +736,15 @@ html:not([data-width="wide"]) .card-menu {
   z-index: 41;
 }
 
-/* The finger that opened a menu with a long press is still down: nothing in the menu takes it. */
-html[data-holding] [role="menu"],
-html[data-holding] .menu-backdrop {
+/*
+ * The finger that opened a menu with a long press is still down: nothing in the menu takes it
+ * (the backdrop under the menu does, so the finger never reaches the text below), and iOS
+ * finds nothing to select anywhere on the page.
+ */
+html[data-holding] [role="menu"] {
   pointer-events: none;
+}
+html[data-holding] body *:not(input):not(textarea):not([contenteditable="true"]):not(.cm-content):not(.cm-content *) {
+  -webkit-user-select: none;
+  user-select: none;
 }
