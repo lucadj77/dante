@@ -67,7 +67,9 @@ let web: { token: string; expires: number } | undefined = (() => {
 })();
 
 async function webToken(prompt: string): Promise<string> {
-  await loadGis();
+  // Safari opens Google's window only right after a tap: with the script already there, the
+  // request goes out before anything else waits.
+  if (!window.google) await loadGis();
   return new Promise((resolve, reject) => {
     const client = window.google!.accounts.oauth2.initTokenClient({
       client_id: WEB_CLIENT_ID,
@@ -83,6 +85,11 @@ async function webToken(prompt: string): Promise<string> {
     });
     client.requestAccessToken({ prompt });
   });
+}
+
+/** Loads Google's script ahead, so that a tap can open its window at once. */
+export function prepareGoogle(): void {
+  if (WEB_BUILD) void loadGis().catch(() => {});
 }
 
 /** Whether the person has connected Google on this device (they may still have to confirm). */
