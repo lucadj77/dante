@@ -6,6 +6,14 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+### Cambiato
+
+### Corretto
+
+## 1.3.0-beta.1 · 25 dicembre 2026
+
+### Nuovo
+
 - **Cartella DanteSync protetta**: sul computer Dante non apre più un romanzo dalla cartella DanteSync di Google Drive per desktop, che usa lui per la sincronizzazione, e spiega cosa aprire al suo posto. Nel browser non può accorgersene, perché non vede il percorso della cartella.
 - **Menu con la pressione lunga**: sul telefono e sul tablet, tenendo il dito fermo su una scena, un capitolo, un file o una scheda della Bibbia si apre il menu che sul computer si apre con il clic destro. Da lì Sposta su e Sposta giù riordinano le scene senza trascinare.
 - **Sincronizzazione su iPhone e iPad**: «Sincronizza ora» dava «popup_failed_to_open» quando Google doveva chiedere di nuovo l'accesso, perché Safari blocca la finestra di Google se non si apre subito dopo il tocco. Ora si apre subito.
@@ -36,7 +44,6 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 ### Cambiato
 
 - **Virgolette dalla tastiera del telefono**: le virgolette e gli apostrofi curvi che iPhone e iPad mettono da soli seguono le regole di dialogo e tipografia del romanzo, come quelli dritti.
-
 - **Pagine nel repository**: la guida non rimanda più alla pagina per i tester, alla procedura di rilascio e alla skill per agenti IA, che non sono più pubblicate. Sul sito, «Come si installa» porta al capitolo sull'installazione della guida.
 
 ### Corretto

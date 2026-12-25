@@ -6,6 +6,14 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+### Changed
+
+### Fixed
+
+## 1.3.0-beta.1 · December 25, 2026
+
+### New
+
 - **DanteSync folder protected**: on the computer Dante no longer opens a novel from the DanteSync folder of Google Drive for desktop, which it uses for syncing, and says what to open instead. A browser cannot notice, as it does not see the folder's path.
 - **Long press menus**: on a phone or tablet, keeping your finger still on a scene, a chapter, a file or a Bible card opens the menu a right click opens on a computer. From there Move up and Move down reorder scenes without dragging.
 - **Sync on iPhone and iPad**: “Sync now” gave “popup_failed_to_open” when Google had to ask for access again, because Safari blocks Google's window unless it opens right after the tap. Now it opens at once.
@@ -36,7 +44,6 @@ What changes in each version of Dante, newest first. The same notes appear on th
 ### Changed
 
 - **Quotes from a phone keyboard**: the curly quotes and apostrophes that iPhone and iPad put in by themselves follow the novel's dialogue and typography rules, as straight ones do.
-
 - **Pages in the repository**: the guide no longer points to the testers' page, the release procedure and the skill for AI agents, which are no longer published. On the Italian site, the installation link leads to the guide's chapter on installing.
 
 ### Fixed
