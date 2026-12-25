@@ -31,6 +31,7 @@ export function longPress(root: Document | HTMLElement = document): () => void {
 
   const cancel = () => {
     clearTimeout(timer);
+    if (start && !opened) holding(false);
     start = null;
   };
 
@@ -41,10 +42,11 @@ export function longPress(root: Document | HTMLElement = document): () => void {
     if (!target) return cancel();
     const touch = event.touches[0];
     start = { x: touch.clientX, y: touch.clientY, target };
+    // iOS starts selecting a word at about the time the menu opens: no selection from now on.
+    holding(true);
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (!start || native) return;
-      holding(true);
       const x = start.x + ASIDE < window.innerWidth - 160 ? start.x + ASIDE : Math.max(0, start.x - ASIDE - 200);
       const menu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: start.y + ASIDE, button: 2 });
       start.target.dispatchEvent(menu);
