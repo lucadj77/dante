@@ -6,6 +6,9 @@
   import { DriveClient } from "$lib/core/sync/drive";
   import { SyncRefusedError, setSyncFolder, syncInfo, syncProject, type SyncReport } from "$lib/core/sync/engine";
   import { googleConnected, googleSignIn, googleSignOut, googleToken } from "$lib/googleAuth";
+  import { deviceName, today } from "$lib/syncDevice";
+  import { BrowserFs } from "$lib/browserFs";
+  import { TauriFs } from "$lib/tauriFs";
   import { app, t } from "$lib/state.svelte";
 
   interface Props {
@@ -28,23 +31,11 @@
 
   const drive = new DriveClient(googleToken);
   const title = $derived(p.project.settings.title.trim() || "Dante");
+  /** The example lives only in memory: there is nothing to keep on Drive. */
+  const syncable = $derived(p.project.fs instanceof BrowserFs || p.project.fs instanceof TauriFs);
+  /** Joining with a Drive folder named after another novel mixes the files of two projects. */
+  const other = $derived(!folder && !!chosen && chosen !== title);
   const dateFormat = $derived(new Intl.DateTimeFormat(app.settings.language, { dateStyle: "medium", timeStyle: "short" }));
-
-  /** A name for this device, in the names of the conflict copies. */
-  function deviceName(): string {
-    const ua = navigator.userAgent;
-    if (/iPhone/.test(ua)) return "iPhone";
-    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "iPad";
-    if (/Android/.test(ua)) return "Android";
-    if (/Mac/.test(ua)) return "Mac";
-    if (/Windows/.test(ua)) return "Windows";
-    return "Linux";
-  }
-
-  function today(): string {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  }
 
   async function load() {
     try {
@@ -134,7 +125,9 @@
   <p class="muted">{t("sync.hint")}</p>
   {#if error}<p class="error"><ErrorText text={error} /></p>{/if}
 
-  {#if connected === false}
+  {#if !syncable}
+    <p>{t("sync.sample")}</p>
+  {:else if connected === false}
     <div class="actions">
       <button class="primary" disabled={busy} onclick={connect}>{t("sync.connect")}</button>
     </div>
@@ -149,7 +142,8 @@
           {#each onDrive as name (name)}<option value={name}>{name}</option>{/each}
         </select>
       </label>
-      {#if chosen}<p class="muted">{t("sync.existingHint")}</p>{/if}
+      {#if other}<p class="error">{t("sync.otherNovel", { name: chosen, title })}</p>
+      {:else if chosen}<p class="muted">{t("sync.existingHint")}</p>{/if}
     {/if}
     {#if last}<p class="muted">{t("sync.last", { date: dateFormat.format(new Date(last)) })}</p>{/if}
 
@@ -173,7 +167,7 @@
 
     <div class="actions">
       <button class="link" disabled={busy} onclick={disconnect}>{t("sync.signOut")}</button>
-      <button class="primary" disabled={busy || (!folder && !onDrive)} onclick={sync}>{busy ? t("sync.running") : t("sync.now")}</button>
+      <button class="primary" disabled={busy || (!folder && !onDrive)} onclick={sync}>{busy ? t("sync.running") : other ? t("sync.joinAnyway") : t("sync.now")}</button>
     </div>
   {/if}
 </Dialog>

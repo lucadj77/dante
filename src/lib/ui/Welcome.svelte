@@ -15,7 +15,8 @@
   import { inTauri, TauriFs } from "$lib/tauriFs";
   import { BrowserFs } from "$lib/browserFs";
   import { addLauncher, folderFs, OpenElsewhere, openProjectAt, openProjectIn } from "$lib/opening";
-  import { allow, chooseFolder, forgetFolder, isWebPath, rememberFolder, webFolders, webFs } from "$lib/webFolders";
+  import { allow, browserStorage, chooseFolder, forgetFolder, isWebPath, rememberFolder, webFolders, webFs } from "$lib/webFolders";
+  import DriveProjects from "./DriveProjects.svelte";
   import { MemoryFs } from "$lib/core/fs";
   import type { DocxContent } from "$lib/core/import/docx";
   import { readDocumentFile } from "$lib/core/import/any";
@@ -37,6 +38,9 @@
   const web = webFolders();
   /** Projects are folders of the computer, in the app or in such a browser. */
   const folders = desktop || web;
+  /** A browser that keeps folders of its own, where projects brought from Drive live. */
+  const local = !desktop && browserStorage();
+  let fromDrive = $state(false);
 
   // New project form.
   let creating = $state(false);
@@ -418,6 +422,11 @@
           <strong>{t("welcome.open")}</strong><span id="welcome-open">{t("welcome.openHint")}</span>
         </button>
       {/if}
+      {#if local}
+        <button class="choice" aria-label={t("drive.title")} aria-describedby="welcome-drive" onclick={() => (fromDrive = true)}>
+          <strong>{t("drive.title")}</strong><span id="welcome-drive">{t("drive.welcomeHint")}</span>
+        </button>
+      {/if}
       <button class="choice" aria-label={t("import.other")} aria-describedby="welcome-import" onclick={() => (choosingImport = true)}>
         <strong>{t("import.other")}</strong><span id="welcome-import">{t("welcome.importHint")}</span>
       </button>
@@ -426,11 +435,11 @@
       <button onclick={openSample}>{t("welcome.sample")}</button>
       <button class="link" onclick={() => openHelp("first")}>{t("welcome.help")}</button>
     </p>
-    {#if !folders}
+    {#if !folders && !local}
       <p class="note">{t("welcome.browser")}</p>
     {/if}
 
-    {#if folders && recent.projects.length > 0}
+    {#if (folders || local) && recent.projects.length > 0}
       <h2>{t("welcome.recent")}</h2>
       <ul class="recent">
         {#each recent.projects as r (r.path)}
@@ -445,6 +454,9 @@
         {/each}
       </ul>
     {/if}
+  {/if}
+  {#if fromDrive}
+    <DriveProjects onClose={() => (fromDrive = false)} {onOpen} />
   {/if}
   {#if notice}
     <p class="note">{notice}</p>

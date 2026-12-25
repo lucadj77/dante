@@ -887,6 +887,8 @@ Dante può tenere una copia del progetto nel tuo Google Drive, per ritrovarlo su
 - Se la stessa scena è cambiata su due dispositivi in punti diversi, Dante fonde le due versioni. Se è cambiata nello stesso punto, tiene la tua e salva quella di Drive in una copia accanto, che trovi tra le copie in conflitto in alto.
 - I file eliminati da una parte finiscono nel cestino dall'altra: nel cestino di Dante qui, nel cestino di Drive là.
 - Il registro della scrittura si somma: le parole scritte sul telefono contano per gli obiettivi di oggi anche sul computer.
+- **Sul telefono, sul tablet e negli altri browser**: nella schermata iniziale scegli **Progetti su Drive**, poi **Apri** accanto al romanzo. Dante lo scarica, lo tiene nel browser e lo apre; da lì in poi lo trovi tra i progetti recenti e lo sincronizzi con la nuvola. Sull'iPhone e sull'iPad aggiungi prima Dante alla schermata Home (Condividi > Aggiungi alla schermata Home): così il sistema non cancella i dati del sito dopo qualche giorno senza visite.
+- Se nella nuvola scegli una cartella di Drive con un nome diverso dal romanzo aperto, Dante avvisa: unendoli, i file dei due progetti si mescolano. L'esempio non si sincronizza.
 - Non aprire con Dante la cartella DanteSync attraverso Drive per desktop: i file salvati da lì sfuggono alla sincronizzazione. Sincronizza dalla finestra **Google Drive**.
 
 ## 20. Aggiornamenti
