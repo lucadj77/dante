@@ -119,7 +119,10 @@
   function show(id: SectionId) {
     query = "";
     chosen = id;
+    browsing = false;
   }
+  /** On a phone: the list of sections fills the screen, and a section opens in its place. */
+  let browsing = $state(true);
 
   // The look of this novel alone, kept on this computer under the project's id.
   const sampleLook = "sample";
@@ -392,13 +395,22 @@
     <div class="group">
       <span class="caption" title={t(hint)}>{t(title)}</span>
       {#each items as s (s.id)}
-        <button type="button" class="item" data-settings={s.id} aria-current={section === s.id ? "page" : undefined} onclick={() => (chosen = s.id)}>{t(s.title)}</button>
+        <button
+          type="button"
+          class="item"
+          data-settings={s.id}
+          aria-current={section === s.id ? "page" : undefined}
+          onclick={() => {
+            chosen = s.id;
+            browsing = false;
+          }}>{t(s.title)}</button
+        >
       {/each}
     </div>
   {/if}
 {/snippet}
 
-<div class="settings">
+<div class="settings" class:browsing>
   <nav class="sections" aria-label={t("section.settings")}>
     <input type="search" class="search" bind:value={query} placeholder={t("settings.search")} aria-label={t("settings.search")} />
     {@render group("novel", "settings.tabNovel", "settings.tabNovelHint")}
@@ -407,6 +419,7 @@
   </nav>
   <div class="page">
     {#if current}
+    <button type="button" class="back-to-list" onclick={() => (browsing = true)}>‹ {t("section.settings")}</button>
     <header>
       <h2>{t(current.title)}</h2>
       <span class="scope">{t(current.group === "novel" ? "settings.tabNovel" : "settings.tabApp")} · {t(current.id === "look" ? "look.scope" : current.group === "novel" ? "settings.tabNovelHint" : "settings.tabAppHint")}</span>
@@ -1311,5 +1324,60 @@
     padding: 0 0 4px;
     font-size: 13px;
     color: var(--text-muted);
+  }
+  .back-to-list {
+    display: none;
+  }
+  /* On a phone, as in the phone's own settings: first the list of sections, then one section at a time. */
+  :global(html[data-width="narrow"]) .settings {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :global(html[data-width="narrow"]) .sections {
+    max-height: none;
+    border: none;
+    padding: 12px 16px 24px;
+  }
+  :global(html[data-width="narrow"]) .settings:not(.browsing) .sections,
+  :global(html[data-width="narrow"]) .settings.browsing .page {
+    display: none;
+  }
+  :global(html[data-width="narrow"]) .group {
+    margin-top: 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  :global(html[data-width="narrow"]) .group .caption {
+    padding: 8px 12px 4px;
+  }
+  :global(html[data-width="narrow"]) .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 0;
+    border-top: 1px solid var(--border);
+    font-size: 16px;
+  }
+  :global(html[data-width="narrow"]) .item::after {
+    content: "›";
+    color: var(--text-muted);
+    font-size: 20px;
+  }
+  :global(html[data-width="narrow"]) .item[aria-current="page"] {
+    background: none;
+    font-weight: normal;
+  }
+  :global(html[data-width="narrow"]) .back-to-list {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 15px;
   }
 </style>
