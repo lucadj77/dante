@@ -572,3 +572,33 @@ html[data-width="narrow"] .manuscript .page {
   padding-left: 16px;
   padding-right: 16px;
 }
+
+/* On a phone, reading: the bar at the top slips away while the text scrolls down (Workspace). */
+html[data-width="narrow"] .back-bar {
+  max-height: 80px;
+  overflow: hidden;
+  transition:
+    max-height 0.2s ease,
+    padding 0.2s ease;
+}
+/* The counts at the foot go with it: only the text and the sections stay. */
+html[data-width="narrow"][data-tucked] .status-bar {
+  display: none;
+}
+html[data-width="narrow"] .back-bar.tucked {
+  max-height: 0;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+}
+/* The warning of the conflict copies keeps to one line: the icon and how many. */
+.back-bar .conflicts .count {
+  display: none;
+}
+html[data-width="narrow"] .back-bar .conflicts .count {
+  display: inline;
+}
+html[data-width="narrow"] .back-bar .conflicts .label {
+  display: none;
+}

@@ -35,6 +35,7 @@
   import { folderNotePath } from "$lib/core/manuscript";
   import ConflictsDialog from "./ConflictsDialog.svelte";
   import SyncDialog from "./SyncDialog.svelte";
+  import { viewport } from "./viewport.svelte";
   import { startPresence } from "./presence.svelte";
   import PaneArea from "./PaneArea.svelte";
   import { documents, flushAll } from "./documents.svelte";
@@ -628,6 +629,32 @@
   let showConflicts = $state(false);
   let showSync = $state(false);
 
+  /**
+   * On a phone, reading: the bar at the top slips away while the text scrolls down and comes
+   * back as soon as it scrolls up, as in Safari.
+   */
+  let tucked = $state(false);
+  $effect(() => {
+    if (tucked) document.documentElement.dataset.tucked = "";
+    else delete document.documentElement.dataset.tucked;
+    return () => delete document.documentElement.dataset.tucked;
+  });
+  const lastScroll = new WeakMap<EventTarget, number>();
+  function scrolled(e: Event) {
+    const el = e.target as HTMLElement;
+    if (!(el instanceof HTMLElement)) return;
+    const reading = viewport.width === "narrow" && viewport.touch && !viewport.keyboard && !tools;
+    const top = el.scrollTop;
+    const before = lastScroll.get(el) ?? top;
+    lastScroll.set(el, top);
+    if (!reading || top < 40) {
+      tucked = false;
+      return;
+    }
+    if (top - before > 6) tucked = true;
+    else if (before - top > 6) tucked = false;
+  }
+
   // In a browser the folder is looked at every few seconds instead.
   onMount(() => {
     if (!(project.fs instanceof BrowserFs)) return;
@@ -785,9 +812,9 @@
     </div>
   {/if}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="content" class:with-back={!fullscreen} onfocusin={track} onpointerdowncapture={track}>
+  <div class="content" class:with-back={!fullscreen} onfocusin={track} onpointerdowncapture={track} onscrollcapture={scrolled}>
     {#if !fullscreen}
-      <div class="back-bar">
+      <div class="back-bar" class:tucked>
         {#if panels}
           <button
             class="panel-toggle"
@@ -803,7 +830,9 @@
         <h1 class="section-name">{section === "files" ? filesRoot || project.settings.title : t(`section.${section}`)}</h1>
         {#if conflicts.length}
           <button class="conflicts" title={t("tip.conflicts")} onclick={() => (showConflicts = true)}
-            ><Icon name="warning" size={14} /> {conflicts.length === 1 ? t("conflicts.one") : t("conflicts.many", { count: conflicts.length })}</button
+            ><Icon name="warning" size={14} /> <span class="count">{conflicts.length}</span><span class="label"
+              >{conflicts.length === 1 ? t("conflicts.one") : t("conflicts.many", { count: conflicts.length })}</span
+            ></button
           >
         {/if}
         {#if recovered}

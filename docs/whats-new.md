@@ -6,6 +6,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Phone, more room to read**: while reading, the bar at the top and the counts at the foot slip away as the text scrolls down and come back as soon as it scrolls up. The warning of the conflict copies becomes an icon with the number.
 - **Projects on Drive**: on the start screen, on the phone, the tablet and in Safari or Firefox, open a novel synced to Google Drive from another device. Dante keeps it in the browser and syncs it with the cloud.
 - **Google Drive (in testing)**: the cloud button syncs the project with the DanteSync folder of your Google Drive. Changes made on two devices are merged; when they touch the same place, Drive's stays in a copy beside it. Dante sees only the files it makes.
 - **Phone, reading and writing**: with the keyboard closed the Manuscript shows only the text; the toolbars come out from the ⋯ button at the top. The buttons of the panels are bigger and coloured.
