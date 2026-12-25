@@ -50,12 +50,27 @@ interface SyncState {
   folder?: string;
   /** When the last sync ended, as an ISO date. */
   last?: string;
+  /** When this device last made (or found) a backup on Drive, as an ISO date. */
+  backup?: string;
 }
 
 /** The project's folder on Drive and the time of the last sync, if it was synced before. */
-export async function syncInfo(fs: ProjectFs): Promise<{ folder?: string; last?: string }> {
+export async function syncInfo(fs: ProjectFs): Promise<{ folder?: string; last?: string; backup?: string }> {
   const state = await readState(fs);
-  return { folder: state.folder, last: state.last };
+  return { folder: state.folder, last: state.last, backup: state.backup };
+}
+
+/** Notes the time of the last backup of the project on Drive. */
+export async function setLastBackup(fs: ProjectFs, date: string): Promise<void> {
+  const state = await readState(fs);
+  state.backup = date;
+  await fs.writeText(SYNC_STATE, JSON.stringify(state, null, 2) + "\n");
+}
+
+/** Forgets that the project is synced, as for a backup brought back as a project of its own. */
+export async function dropSync(fs: ProjectFs): Promise<void> {
+  if (await fs.exists(SYNC_STATE)) await fs.remove(SYNC_STATE);
+  if (await fs.exists(SYNC_BASE)) await fs.remove(SYNC_BASE);
 }
 
 /**

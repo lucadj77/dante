@@ -24,7 +24,12 @@ interface DriveItem {
   mimeType: string;
   md5Checksum?: string;
   parents?: string[];
+  modifiedTime?: string;
+  appProperties?: Record<string, string>;
 }
+
+/** Marks Dante's folders that are not projects, such as the one holding the backups. */
+const KIND = "dante";
 
 const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 
@@ -67,7 +72,7 @@ export class DriveClient {
     do {
       const params = new URLSearchParams({
         q: `${q} and trashed = false`,
-        fields: "nextPageToken,files(id,name,mimeType,md5Checksum,parents)",
+        fields: "nextPageToken,files(id,name,mimeType,md5Checksum,parents,modifiedTime,appProperties)",
         pageSize: "1000",
         spaces: "drive",
       });
@@ -79,27 +84,71 @@ export class DriveClient {
     return out;
   }
 
-  async folder(name: string, parent: string): Promise<string> {
-    const found = await this.find(`name = ${quote(name)} and ${quote(parent)} in parents and mimeType = '${FOLDER}'`);
+  /** The folder `name` in `parent`, made if missing; `kind` tells Dante's own folders from projects. */
+  async folder(name: string, parent: string, kind?: string): Promise<string> {
+    const found = (await this.find(`name = ${quote(name)} and ${quote(parent)} in parents and mimeType = '${FOLDER}'`)).filter((f) => f.appProperties?.[KIND] === kind);
     if (found.length) return found[0].id;
+    return this.createFolder(parent, name, kind ? { [KIND]: kind } : undefined);
+  }
+
+  async createFolder(parent: string, name: string, props?: Record<string, string>): Promise<string> {
     const made = await this.json<DriveItem>(`${API}/files?fields=id`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, mimeType: FOLDER, parents: [parent] }),
+      body: JSON.stringify({ name, mimeType: FOLDER, parents: [parent], ...(props ? { appProperties: props } : {}) }),
     });
     return made.id;
   }
 
+  /** The folders in `parent`, with Dante's marks. */
+  async folders(parent: string): Promise<{ id: string; name: string; modified: string; props: Record<string, string> }[]> {
+    return (await this.find(`${quote(parent)} in parents and mimeType = '${FOLDER}'`)).map((f) => ({ id: f.id, name: f.name, modified: f.modifiedTime ?? "", props: f.appProperties ?? {} }));
+  }
+
+  async setProps(id: string, props: Record<string, string>): Promise<void> {
+    await this.request(`${API}/files/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ appProperties: props }),
+    });
+  }
+
+  /** A copy made by Drive itself: nothing is sent from this device. */
+  async copy(id: string, parent: string, name: string): Promise<void> {
+    await this.request(`${API}/files/${encodeURIComponent(id)}/copy?fields=id`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, parents: [parent] }),
+    });
+  }
+
+  /** Puts a file or folder in Drive's trash, where it stays for 30 days. */
+  async trash(id: string): Promise<void> {
+    await this.request(`${API}/files/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ trashed: true }),
+    });
+  }
+
+  async root(): Promise<string> {
+    return this.folder(SYNC_FOLDER, "root");
+  }
+
   /** The folders of the projects synced so far, by name. */
   async projects(): Promise<string[]> {
-    const root = await this.folder(SYNC_FOLDER, "root");
-    return (await this.find(`${quote(root)} in parents and mimeType = '${FOLDER}'`)).map((f) => f.name).sort();
+    const root = await this.root();
+    return (await this.folders(root)).filter((f) => !f.props[KIND]).map((f) => f.name).sort();
+  }
+
+  /** The remote of a folder by its id, such as a backup to bring back. */
+  remote(id: string): DriveRemote {
+    return new DriveRemote(this, id);
   }
 
   /** The remote of one project, making its folder on Drive if needed. */
   async project(name: string): Promise<DriveRemote> {
-    const root = await this.folder(SYNC_FOLDER, "root");
-    return new DriveRemote(this, await this.folder(name, root));
+    return new DriveRemote(this, await this.folder(name, await this.root()));
   }
 }
 
@@ -222,10 +271,6 @@ export class DriveRemote implements Remote {
 
   async remove(id: string): Promise<void> {
     // In Drive's trash, where the person can bring it back for 30 days.
-    await this.drive.request(`${API}/files/${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ trashed: true }),
-    });
+    await this.drive.trash(id);
   }
 }

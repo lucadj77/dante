@@ -55,7 +55,16 @@ function loadGis(): Promise<void> {
 }
 
 const SIGNED_IN = "dante.google.signedIn";
-let web: { token: string; expires: number } | undefined;
+/** The last access token and when it expires: it lasts an hour, and Dante may be closed and opened meanwhile. */
+const TOKEN = "dante.google.token";
+let web: { token: string; expires: number } | undefined = (() => {
+  try {
+    const kept = JSON.parse(localStorage.getItem(TOKEN) ?? "null");
+    return kept && typeof kept.token === "string" && kept.expires > Date.now() ? kept : undefined;
+  } catch {
+    return undefined;
+  }
+})();
 
 async function webToken(prompt: string): Promise<string> {
   await loadGis();
@@ -67,6 +76,7 @@ async function webToken(prompt: string): Promise<string> {
         if (!r.access_token) return reject(new Error(r.error ?? "Google sign-in failed"));
         web = { token: r.access_token, expires: Date.now() + ((r.expires_in ?? 3600) - 60) * 1000 };
         localStorage.setItem(SIGNED_IN, "1");
+        localStorage.setItem(TOKEN, JSON.stringify(web));
         resolve(r.access_token);
       },
       error_callback: (e) => reject(new Error(e.type === "popup_closed" ? "cancelled" : `Google sign-in: ${e.type}`)),
@@ -92,6 +102,7 @@ export async function googleSignOut(): Promise<void> {
     if (web) window.google?.accounts.oauth2.revoke(web.token);
     web = undefined;
     localStorage.removeItem(SIGNED_IN);
+    localStorage.removeItem(TOKEN);
   } else await invoke("google_sign_out");
 }
 
@@ -100,6 +111,18 @@ export const googleToken: TokenSource = async (renew = false) => {
   if (WEB_BUILD) {
     if (!renew && web && web.expires > Date.now()) return web.token;
     return webToken("");
+  }
+  return invoke<string>("google_token", { renew });
+};
+
+/** Google's window would be needed, and only a click may open it: the sync waits for one. */
+export class NeedsSignIn extends Error {}
+
+/** Like googleToken, but never opens Google's window: for the syncs Dante starts by itself. */
+export const googleQuietToken: TokenSource = async (renew = false) => {
+  if (WEB_BUILD) {
+    if (!renew && web && web.expires > Date.now()) return web.token;
+    throw new NeedsSignIn("Google needs a click");
   }
   return invoke<string>("google_token", { renew });
 };

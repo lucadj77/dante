@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { syncBeforeClosing } from "$lib/ui/autoSync.svelte";
   import { failure } from "$lib/ui/errors";
   import { onMount } from "svelte";
   import { projectFolder } from "$lib/core/launcher";
@@ -88,6 +89,7 @@
       const anyway = await ask(t("quit.unsaved", { message: String(e) }), { title: t("app.name"), kind: "warning", okLabel: t("quit.anyway"), cancelLabel: t("quit.stay") });
       if (!anyway) return;
     }
+    if (project) await syncBeforeClosing(project);
     if (project) await backupOnClose(project);
     await invoke("quit");
   }

@@ -6,6 +6,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Sincronizzazione automatica e copie su Drive**: Dante sincronizza da solo i progetti collegati a Google Drive quando li apri, dopo le modifiche e quando li chiudi o passi a un'altra app, come scegli in Impostazioni › Google Drive. Ogni giorno Drive fa una copia di sicurezza del progetto in DanteSync › Backups (si tengono le ultime 5), che dalla nuvola puoi riprendere come progetto a sé. Nel browser c'è anche **Esci e cancella tutto**, per i dispositivi che non sono tuoi.
 - **Pannelli con il dito**: sul telefono e sul tablet in verticale i pannelli laterali si aprono passando il dito dal bordo sinistro o destro verso l'interno, e si chiudono passandolo indietro.
 - **Guida, telefono e tablet**: il capitolo «Dante nel browser» spiega passo per passo come usare Dante su iPhone, iPad e Android: aggiungerlo alla schermata Home, aprire un romanzo da Google Drive, crearne uno nuovo e aggiornare.
 - **Icone della Bibbia**: i tipi di base (personaggio, luogo, oggetto, evento, gruppo, trama) hanno icone al tratto al posto delle emoji, nella Bibbia, nei file e nelle schede accanto al testo. Un'icona che hai scelto tu resta com'è.

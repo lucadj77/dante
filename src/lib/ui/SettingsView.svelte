@@ -25,6 +25,10 @@
   import { UI_ZOOMS, uiZoom } from "$lib/uiZoom.svelte";
   import { app, appearance, look, lookOf, num, saveAppSettings, saveLook, t, type AppSettings, type Look } from "$lib/state.svelte";
   import { inTauri } from "$lib/tauriFs";
+  import { eraseBrowserData, unsyncedBrowserProjects } from "$lib/webFolders";
+  import { googleSignOut } from "$lib/googleAuth";
+  import { syncInfo } from "$lib/core/sync/engine";
+  import { runSync, syncable } from "./autoSync.svelte";
   import { WEB_BUILD } from "$lib/build";
   import { checkForUpdates, updateChannel, updates } from "$lib/updates.svelte";
   import { backupFolder, backupInfo, backupNames, backupNow, defaultBackupFolder, downloadBackup, extractBackup, type BackupInfo } from "$lib/backups";
@@ -72,7 +76,7 @@
 
   // The sections: those of the novel, saved in the project, and those of this computer. Each
   // is a short page; `keys` are the texts it holds, which the search field looks through.
-  type SectionId = "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "backup" | "updates";
+  type SectionId = "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates";
   interface SectionDef {
     id: SectionId;
     group: "novel" | "app";
@@ -94,6 +98,7 @@
     { id: "text", group: "app", title: "appearance.page", keys: ["settings.font", "settings.fontSize", "settings.lineWidth", "appearance.lineHeight", "appearance.gap", "appearance.indent", "appearance.justify"] },
     { id: "writing", group: "app", title: "toolbar.writing", keys: ["appearance.paragraphs", "appearance.paragraphsHint", "appearance.askBlankLines", "appearance.spelling", "appearance.spellcheck", "dictionary.title", "dictionary.hint"] },
     { id: "shortcuts", group: "app", title: "settings.sec.shortcuts", keys: ["shortcuts.hint", ...SHORTCUT_IDS.map((id) => `shortcut.${id}` as MessageKey)] },
+    { id: "drive", group: "app", title: "sync.title", keys: ["syncSet.hint", "syncSet.onOpen", "syncSet.afterSave", "syncSet.onClose", "syncSet.every", "syncSet.backups", "syncSet.keep", "erase.title", "erase.hint"] },
     { id: "backup", group: "app", title: "backup.title", keys: ["backup.hint", "backup.folder", "backup.onClose", "backup.keep", "backup.now", "backup.download"] },
     { id: "updates", group: "app", title: "settings.sec.updates", keys: ["update.title", "update.atStart", "update.channel", "update.check", "support.title", "support.hint", "support.copy"] },
   ];
@@ -163,6 +168,29 @@
   });
 
   /** The app's settings change at once, field by field, so nothing else changed meanwhile is lost. */
+  let erasing = $state(false);
+  let eraseError = $state("");
+  /** Syncs the open project, then leaves no trace of Dante in this browser. */
+  async function eraseAll() {
+    eraseError = "";
+    const loose = await unsyncedBrowserProjects();
+    const message = loose.length ? t("erase.confirmLoose", { names: loose.join(", ") }) : t("erase.confirm");
+    if (!(await confirmDelete(message, t("erase.button")))) return;
+    erasing = true;
+    try {
+      if (!appOnly && syncable(project)) {
+        const { folder } = await syncInfo(project.fs);
+        if (folder) await runSync(project, { interactive: true });
+      }
+      await googleSignOut().catch(() => {});
+      await eraseBrowserData();
+      location.reload();
+    } catch (e) {
+      eraseError = t("erase.failed", { message: failure(e) });
+      erasing = false;
+    }
+  }
+
   function setApp(patch: Partial<AppSettings>) {
     saveAppSettings({ ...app.settings, ...patch });
   }
@@ -386,7 +414,7 @@
 
 <script lang="ts" module>
   /** The page shown, kept while the app is open. */
-  const lastSection = { id: "book" as "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "backup" | "updates" };
+  const lastSection = { id: "book" as "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates" };
 </script>
 
 {#snippet group(id: "novel" | "app", title: MessageKey, hint: MessageKey)}
@@ -871,6 +899,39 @@
             <button type="button" disabled={backingUp} onclick={makeBackup}>{t("backup.download")}</button>
             {#if backupMessage}<span>{backupMessage}</span>{/if}
           </div>
+        {/if}
+      </div>
+    {:else if section === "drive"}
+      <div class="fields">
+        <p class="hint">{t("syncSet.hint")}</p>
+        <label class="check"><input type="checkbox" checked={app.settings.syncOnOpen} onchange={(e) => setApp({ syncOnOpen: e.currentTarget.checked })} /> {t("syncSet.onOpen")}</label>
+        <label class="check"><input type="checkbox" checked={app.settings.syncAfterSave} onchange={(e) => setApp({ syncAfterSave: e.currentTarget.checked })} /> {t("syncSet.afterSave")}</label>
+        <label class="check"><input type="checkbox" checked={app.settings.syncOnClose} onchange={(e) => setApp({ syncOnClose: e.currentTarget.checked })} /> {t(inTauri() ? "syncSet.onClose" : "syncSet.onHide")}</label>
+        <label class="narrow"
+          >{t("syncSet.every")}
+          <select value={String(app.settings.syncEvery)} onchange={(e) => setApp({ syncEvery: Number(e.currentTarget.value) })}>
+            {#each [0, 5, 10, 15, 30, 60] as minutes (minutes)}<option value={String(minutes)}>{minutes ? t("syncSet.minutes", { count: minutes }) : t("syncSet.never")}</option>{/each}
+          </select>
+        </label>
+        <h3>{t("sync.backups")}</h3>
+        <label class="narrow"
+          >{t("syncSet.backups")}
+          <select value={app.settings.driveBackups} onchange={(e) => setApp({ driveBackups: e.currentTarget.value as "day" | "week" | "off" })}>
+            <option value="day">{t("syncSet.daily")}</option>
+            <option value="week">{t("syncSet.weekly")}</option>
+            <option value="off">{t("syncSet.noBackups")}</option>
+          </select>
+        </label>
+        <label class="narrow"
+          >{t("syncSet.keep")}
+          <input type="number" min="1" max="30" value={app.settings.driveBackupKeep} onchange={(e) => setApp({ driveBackupKeep: clamp(e.currentTarget.value, 1, 30, app.settings.driveBackupKeep) })} />
+        </label>
+        <p class="hint">{t("syncSet.backupsHint")}</p>
+        {#if !inTauri()}
+          <h3>{t("erase.title")}</h3>
+          <p class="hint">{t("erase.hint")}</p>
+          <div class="clean"><button type="button" class="danger" disabled={erasing} onclick={eraseAll}>{erasing ? t("sync.running") : t("erase.button")}</button></div>
+          {#if eraseError}<p class="hint error">{eraseError}</p>{/if}
         {/if}
       </div>
     {:else if section === "updates"}

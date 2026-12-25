@@ -4,11 +4,14 @@
   import { failure } from "$lib/ui/errors";
   import type { Project } from "$lib/core/project";
   import { DriveClient } from "$lib/core/sync/drive";
-  import { SyncRefusedError, restartSync, setSyncFolder, syncInfo, syncProject, type SyncReport } from "$lib/core/sync/engine";
+  import { SyncRefusedError, dropSync, restartSync, setSyncFolder, syncInfo, syncProject, type SyncReport } from "$lib/core/sync/engine";
+  import type { BackupInfo } from "$lib/core/sync/backups";
   import { googleConnected, googleSignIn, googleSignOut, googleToken } from "$lib/googleAuth";
   import { deviceName, today } from "$lib/syncDevice";
   import { BrowserFs } from "$lib/browserFs";
-  import { TauriFs } from "$lib/tauriFs";
+  import { TauriFs, inTauri } from "$lib/tauriFs";
+  import { browserFolderPath, newBrowserFolder } from "$lib/webFolders";
+  import { driveBackups, runSync, syncStatus, syncable as canSync } from "./autoSync.svelte";
   import { app, t } from "$lib/state.svelte";
 
   interface Props {
@@ -16,6 +19,8 @@
     onClose: () => void;
     /** Called after a sync that changed files here, so views reload. */
     onSynced: () => Promise<void>;
+    /** Opens a project, such as a backup brought back from Drive. */
+    onOpenProject?: (path: string) => Promise<void>;
   }
   let p: Props = $props();
 
@@ -30,12 +35,14 @@
   let report = $state.raw<SyncReport | null>(null);
   /** Drive lists nothing for a project synced before: the writer may start again from here. */
   let refused = $state(false);
-  let progress = $state<[number, number] | null>(null);
+  /** The backups on Drive, once asked for. */
+  let backups = $state.raw<BackupInfo[] | null>(null);
+  let restoring = $state("");
 
   const drive = new DriveClient(googleToken);
   const title = $derived(p.project.settings.title.trim() || "Dante");
   /** The example lives only in memory: there is nothing to keep on Drive. */
-  const syncable = $derived(p.project.fs instanceof BrowserFs || p.project.fs instanceof TauriFs);
+  const syncable = $derived(canSync(p.project));
   /** Joining with a Drive folder named after another novel mixes the files of two projects. */
   const other = $derived(!folder && !!chosen && chosen !== title);
   const dateFormat = $derived(new Intl.DateTimeFormat(app.settings.language, { dateStyle: "medium", timeStyle: "short" }));
@@ -101,15 +108,61 @@
         folder = chosen || title;
         await setSyncFolder(p.project.fs, folder);
       }
-      report = await syncProject(p.project.fs, await drive.project(folder), {
-        device: deviceName(),
-        date: today(),
-        lang: app.settings.language === "it" ? "it" : "en",
-        onProgress: (done, total) => (progress = [done, total]),
-      });
-      progress = null;
+      report = await runSync(p.project, { interactive: true, onChanged: p.onSynced });
       ({ last } = await syncInfo(p.project.fs));
-      if (report.downloaded.length || report.trashedHere.length || report.renamed.length || report.merged.length || report.conflicts.length) await p.onSynced();
+      if (backups) backups = await driveBackups(p.project);
+    });
+
+  const backupNow = () =>
+    run(async () => {
+      report = await runSync(p.project, { interactive: true, onChanged: p.onSynced, forceBackup: true });
+      ({ last } = await syncInfo(p.project.fs));
+      backups = await driveBackups(p.project);
+    });
+
+  const showBackups = () =>
+    run(async () => {
+      backups = await driveBackups(p.project);
+    });
+
+  /** Brings a backup back as a project of its own, next to this one, and opens it. */
+  const restore = (backup: BackupInfo) =>
+    run(async () => {
+      restoring = backup.id;
+      try {
+        const name = `${title} ${backup.name}`.replace(/[\\/:*?"<>|]/g, "-");
+        let fs: BrowserFs | TauriFs;
+        let path: string;
+        if (inTauri()) {
+          const { open } = await import("@tauri-apps/plugin-dialog");
+          const parent = await open({ directory: true, title: t("sync.restoreWhere") });
+          if (typeof parent !== "string") return;
+          const there = new TauriFs(parent);
+          let folderName = name;
+          for (let n = 2; await there.exists(folderName); n++) folderName = `${name} ${n}`;
+          await there.mkdir(folderName);
+          path = `${parent.replace(/[\\/]$/, "")}${parent.includes("\\") ? "\\" : "/"}${folderName}`;
+          fs = new TauriFs(path);
+        } else {
+          const handle = await newBrowserFolder(name);
+          path = browserFolderPath(handle);
+          fs = new BrowserFs(handle, path);
+        }
+        await syncProject(fs, drive.remote(backup.id), {
+          device: deviceName(),
+          date: today(),
+          lang: app.settings.language === "it" ? "it" : "en",
+          onProgress: (done, total) => (syncStatus.progress = [done, total]),
+        });
+        // A project of its own: it does not sync with the novel's folder on Drive.
+        await dropSync(fs);
+        syncStatus.progress = null;
+        p.onClose();
+        await p.onOpenProject?.(path);
+      } finally {
+        restoring = "";
+        syncStatus.progress = null;
+      }
     });
 
   const restart = () =>
@@ -160,6 +213,8 @@
       {:else if chosen}<p class="muted">{t("sync.existingHint")}</p>{/if}
     {/if}
     {#if last}<p class="muted">{t("sync.last", { date: dateFormat.format(new Date(last)) })}</p>{/if}
+    {#if !busy && syncStatus.error && !error}<p class="error">{t("sync.autoFailed")} <ErrorText text={syncStatus.error} /></p>{/if}
+    {#if syncStatus.needsTap && !busy}<p class="muted">{t("sync.needsTap")}</p>{/if}
 
     {#if refused}
       <p class="muted">{t("sync.restartHint")}</p>
@@ -186,8 +241,32 @@
 
     <div class="actions">
       <button class="link" disabled={busy} onclick={disconnect}>{t("sync.signOut")}</button>
-      <button class="primary" disabled={busy || (!folder && !onDrive)} onclick={sync}>{busy ? (progress ? t("sync.progress", { done: progress[0], total: progress[1] }) : t("sync.running")) : other ? t("sync.joinAnyway") : t("sync.now")}</button>
+      <button class="primary" disabled={busy || (!folder && !onDrive)} onclick={sync}>{(busy && !restoring) || syncStatus.phase ? (syncStatus.progress ? t(syncStatus.phase === "backup" ? "sync.backupProgress" : "sync.progress", { done: syncStatus.progress[0], total: syncStatus.progress[1] }) : t("sync.running")) : other ? t("sync.joinAnyway") : t("sync.now")}</button>
     </div>
+
+    {#if folder}
+      <section class="backups">
+        <h3>{t("sync.backups")}</h3>
+        <p class="muted">{t(app.settings.driveBackups === "off" ? "sync.backupsOff" : app.settings.driveBackups === "week" ? "sync.backupsWeek" : "sync.backupsDay", { count: app.settings.driveBackupKeep })}</p>
+        {#if report && syncStatus.backup}<p class="muted">{t("sync.backupMade", { name: syncStatus.backup })}</p>{/if}
+        {#if backups}
+          {#if backups.length === 0}<p class="muted">{t("sync.noBackups")}</p>{/if}
+          <ul class="list">
+            {#each backups as b (b.id)}
+              <li>
+                <span>{b.name}</span>
+                <button disabled={busy} onclick={() => restore(b)}>{restoring === b.id ? (syncStatus.progress ? t("sync.progress", { done: syncStatus.progress[0], total: syncStatus.progress[1] }) : t("drive.bringing")) : t("sync.restore")}</button>
+              </li>
+            {/each}
+          </ul>
+          <p class="muted">{t("sync.restoreHint")}</p>
+        {/if}
+        <div class="actions">
+          {#if !backups}<button class="link" disabled={busy} onclick={showBackups}>{t("sync.showBackups")}</button>{/if}
+          <button disabled={busy} onclick={backupNow}>{t("sync.backupNow")}</button>
+        </div>
+      </section>
+    {/if}
   {/if}
 </Dialog>
 
@@ -232,6 +311,31 @@
   }
   .actions:has(> :only-child) {
     justify-content: flex-end;
+  }
+  .backups {
+    display: grid;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  h3 {
+    font-size: 14px;
+    margin: 0;
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    max-height: 200px;
+    overflow: auto;
+  }
+  .list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
   .link {
     background: none;
