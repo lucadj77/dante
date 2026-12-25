@@ -33,6 +33,8 @@ export function longPress(root: Document | HTMLElement = document): () => void {
       const menu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: start.x, clientY: start.y, button: 2 });
       start.target.dispatchEvent(menu);
       opened = true;
+      // The finger is still down and the menu opens under it: iOS would go on to select a word there.
+      window.getSelection()?.removeAllRanges();
       start = null;
     }, HOLD);
   };
@@ -47,6 +49,11 @@ export function longPress(root: Document | HTMLElement = document): () => void {
     cancel();
     // No click, and no mouse events, on the row under the finger once the menu is open.
     if (opened && event.cancelable) event.preventDefault();
+  };
+
+  /** While the finger that opened a menu is still down, no text gets selected. */
+  const selecting = (event: Event) => {
+    if (opened) event.preventDefault();
   };
 
   const contextmenu = () => {
@@ -67,6 +74,7 @@ export function longPress(root: Document | HTMLElement = document): () => void {
   // On an iPad a long press on a row can also lift it to drag it: then it is a drag, not a menu.
   root.addEventListener("dragstart", cancel);
   root.addEventListener("contextmenu", contextmenu, true);
+  root.addEventListener("selectstart", selecting, true);
   root.addEventListener("click", click as EventListener, true);
   return () => {
     cancel();
@@ -76,6 +84,7 @@ export function longPress(root: Document | HTMLElement = document): () => void {
     root.removeEventListener("touchcancel", cancel);
     root.removeEventListener("dragstart", cancel);
     root.removeEventListener("contextmenu", contextmenu, true);
+    root.removeEventListener("selectstart", selecting, true);
     root.removeEventListener("click", click as EventListener, true);
   };
 }

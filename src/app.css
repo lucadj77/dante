@@ -720,7 +720,9 @@ html:is([data-width="narrow"], [data-width="medium"]) select {
 }
 
 /* A long press opens the menu of a row or a card: no text selection or system callout there. */
-html[data-pointer="touch"] [data-menu] {
+html[data-pointer="touch"] [data-menu],
+html[data-pointer="touch"] [role="menu"],
+html[data-pointer="touch"] .menu-backdrop {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
