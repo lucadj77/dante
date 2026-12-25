@@ -55,10 +55,36 @@ export async function rememberFolder(handle: FileSystemDirectoryHandle): Promise
 }
 
 export async function forgetFolder(path: string): Promise<void> {
+  if (path.startsWith(BROWSER_PREFIX)) return;
   await run("readwrite", (s) => s.delete(path));
 }
 
+/**
+ * Folders kept by the browser are named by path, not remembered as handles: Safari cannot
+ * store a handle in IndexedDB ("The object can not be cloned").
+ */
+const BROWSER_PREFIX = WEB_PREFIX + "opfs:";
+
+async function browserProjects(create = false): Promise<FileSystemDirectoryHandle> {
+  return (await navigator.storage.getDirectory()).getDirectoryHandle("projects", { create });
+}
+
+/** The path of a project folder kept by the browser, among the recent projects. */
+export const browserFolderPath = (handle: FileSystemDirectoryHandle) => BROWSER_PREFIX + handle.name;
+
+/** Deletes a folder kept by the browser, such as one left half-filled by a failed download. */
+export async function removeBrowserFolder(handle: FileSystemDirectoryHandle): Promise<void> {
+  await (await browserProjects()).removeEntry(handle.name, { recursive: true });
+}
+
 export async function folderAt(path: string): Promise<FileSystemDirectoryHandle | null> {
+  if (path.startsWith(BROWSER_PREFIX)) {
+    try {
+      return await (await browserProjects()).getDirectoryHandle(path.slice(BROWSER_PREFIX.length));
+    } catch {
+      return null;
+    }
+  }
   return (await run<FileSystemDirectoryHandle | undefined>("readonly", (s) => s.get(path))) ?? null;
 }
 
@@ -120,7 +146,7 @@ export function browserStorage(): boolean {
  * `name`, with a number when a folder of that name is already there.
  */
 export async function newBrowserFolder(name: string): Promise<FileSystemDirectoryHandle> {
-  const root = await (await navigator.storage.getDirectory()).getDirectoryHandle("projects", { create: true });
+  const root = await browserProjects(true);
   const base = name.replace(/[\\/:*?"<>|]/g, "-").trim() || "Dante";
   for (let n = 1; ; n++) {
     const candidate = n === 1 ? base : `${base} ${n}`;
