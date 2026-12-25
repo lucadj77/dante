@@ -130,3 +130,12 @@ describe("Google Drive", () => {
     expect(asked.slice(0, 2)).toEqual([false, true]);
   });
 });
+
+describe("Google Drive errors", () => {
+  it("says which call failed when the browser gives no detail", async () => {
+    const client = new DriveClient(async () => "ok", async () => {
+      throw new TypeError("Load failed");
+    });
+    await expect(client.projects()).rejects.toThrow("Drive unreachable (GET /files): Load failed");
+  });
+});
