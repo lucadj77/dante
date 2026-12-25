@@ -965,6 +965,8 @@ export const it: Partial<Record<MessageKey, string>> = {
   "sync.signOut": "Scollega Google Drive",
   "sync.signedOut": "L'accesso a Google è scaduto o è stato revocato: collega di nuovo Google Drive.",
   "sync.refused": "Su Drive non c'è nessun file di questo progetto, che invece era già stato sincronizzato. Dante non ha cambiato niente: controlla la cartella DanteSync sul tuo Drive (per esempio nel cestino).",
+  "sync.restart": "Ricomincia da questo dispositivo",
+  "sync.restartHint": "Se hai svuotato tu la cartella su Drive, Ricomincia da questo dispositivo rimanda a Drive il romanzo com'è qui, come la prima volta. Sugli altri dispositivi aprilo di nuovo da Progetti su Drive.",
   "sync.folder": "Cartella su Drive: DanteSync › {name}",
   "sync.chooseFolder": "Cartella su Drive",
   "sync.newFolder": "Nuova cartella «{name}»",

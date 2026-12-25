@@ -5,7 +5,7 @@ import { conflictOf } from "$lib/core/conflicts";
 import { md5 } from "$lib/core/sync/md5";
 import { merge3 } from "$lib/core/sync/merge";
 import { MemoryRemote } from "$lib/core/sync/remote";
-import { SYNC_STATE, SyncRefusedError, conflictCopyName, syncProject } from "$lib/core/sync/engine";
+import { SYNC_STATE, SyncRefusedError, conflictCopyName, restartSync, syncProject } from "$lib/core/sync/engine";
 
 const options = { device: "iPhone", date: "2026-12-24", lang: "it" as const };
 const scene = "Manoscritto/010 Arrivo.md";
@@ -140,5 +140,17 @@ describe("sync", () => {
   it("names conflict copies in English too, and never twice the same", () => {
     const taken = new Set(["a (iPhone's conflicted copy 2026-12-24).md"]);
     expect(conflictCopyName("a.md", { ...options, lang: "en" }, (p) => taken.has(p))).toBe("a (iPhone's conflicted copy 2026-12-24 (2)).md");
+  });
+});
+
+describe("starting again", () => {
+  it("sends this device's copy to an emptied Drive folder after restartSync", async () => {
+    const { fs } = await synced({ [scene]: "mio" });
+    const emptied = new MemoryRemote();
+    await expect(syncProject(fs, emptied, options)).rejects.toBeInstanceOf(SyncRefusedError);
+    await restartSync(fs);
+    await syncProject(fs, emptied, options);
+    expect(emptied.text(scene)).toBe("mio");
+    expect(emptied.text("dante.yaml")).toBe("title: Prova\n");
   });
 });

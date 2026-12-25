@@ -58,6 +58,16 @@ export async function syncInfo(fs: ProjectFs): Promise<{ folder?: string; last?:
   return { folder: state.folder, last: state.last };
 }
 
+/**
+ * Forgets what was synced, keeping the folder's name: the next sync sends this device's copy
+ * as new, as when the folder on Drive was emptied on purpose.
+ */
+export async function restartSync(fs: ProjectFs): Promise<void> {
+  const state = await readState(fs);
+  await fs.writeText(SYNC_STATE, JSON.stringify({ version: 1, files: {}, folder: state.folder }, null, 2) + "\n");
+  if (await fs.exists(SYNC_BASE)) await fs.remove(SYNC_BASE);
+}
+
 /** Links the project to a folder in DanteSync, before its first sync. */
 export async function setSyncFolder(fs: ProjectFs, folder: string): Promise<void> {
   const state = await readState(fs);

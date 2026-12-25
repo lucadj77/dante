@@ -965,6 +965,8 @@ export const en = {
   "sync.signOut": "Disconnect Google Drive",
   "sync.signedOut": "The Google sign-in expired or was revoked: connect Google Drive again.",
   "sync.refused": "Drive has no file of this project, which was synced before. Dante changed nothing: check the DanteSync folder on your Drive (its trash, for example).",
+  "sync.restart": "Start again from this device",
+  "sync.restartHint": "If you emptied the folder on Drive yourself, Start again from this device sends the novel as it is here to Drive, as the first time. On your other devices open it again from Projects on Drive.",
   "sync.folder": "Folder on Drive: DanteSync › {name}",
   "sync.chooseFolder": "Folder on Drive",
   "sync.newFolder": "New folder “{name}”",
