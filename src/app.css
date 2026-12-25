@@ -429,8 +429,60 @@ html[data-width="narrow"] .workspace > nav {
 }
 html[data-width="narrow"] .workspace > nav hr,
 html[data-width="narrow"] .workspace > nav .spacer,
-html[data-width="narrow"] .workspace > nav [data-section="names"] {
+html[data-width="narrow"] .workspace > nav [data-section="names"],
+html[data-width="narrow"] .workspace > nav [data-section="stats"],
+html[data-width="narrow"] .workspace > nav [data-section="export"],
+html[data-width="narrow"] .workspace > nav [data-section="help"],
+html[data-width="narrow"] .workspace > nav [data-section="sync"],
+html[data-width="narrow"] .workspace > nav [data-section="trash"],
+html[data-width="narrow"] .workspace > nav [data-section="settings"],
+html[data-width="narrow"] .workspace > nav [data-section="close"] {
   display: none;
+}
+/* ⋯ is only for the phone, where the bar at the bottom has room for six buttons. */
+.workspace > nav [data-section="more"] {
+  display: none;
+}
+html[data-width="narrow"] .workspace > nav [data-section="more"] {
+  display: flex;
+}
+html[data-width="narrow"] .workspace > nav {
+  justify-content: space-around;
+}
+.more-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.25);
+}
+.more-sheet {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  z-index: 61;
+  display: grid;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.more-sheet button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  text-align: left;
+}
+.more-sheet button:active {
+  background: var(--bg-hover);
 }
 html[data-width="narrow"] .workspace > nav .section {
   flex: none;
