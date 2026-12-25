@@ -14,7 +14,7 @@
   import { app, exportPreferences, forgetProject, num, recent, rememberProject, saveAppSettings, t } from "$lib/state.svelte";
   import { inTauri, TauriFs } from "$lib/tauriFs";
   import { BrowserFs } from "$lib/browserFs";
-  import { addLauncher, folderFs, OpenElsewhere, openProjectAt, openProjectIn } from "$lib/opening";
+  import { addLauncher, folderFs, openProjectAt, openProjectIn, Refusal } from "$lib/opening";
   import { allow, browserFolderPath, browserStorage, chooseFolder, newBrowserFolder, forgetFolder, isWebPath, rememberFolder, webFolders, webFs } from "$lib/webFolders";
   import DriveProjects from "./DriveProjects.svelte";
   import { MemoryFs } from "$lib/core/fs";
@@ -137,7 +137,7 @@
       const folder = await open({ directory: true, multiple: false });
       if (typeof folder === "string") await openPath(folder);
     } catch (e) {
-      error = e instanceof OpenElsewhere ? e.message : failure(e);
+      error = e instanceof Refusal ? e.message : failure(e);
     }
   }
 
@@ -167,7 +167,7 @@
       }
       await openPath(path);
     } catch (e) {
-      error = e instanceof OpenElsewhere ? e.message : failure(e);
+      error = e instanceof Refusal ? e.message : failure(e);
     }
   }
 

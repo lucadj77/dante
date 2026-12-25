@@ -86,6 +86,7 @@ export const en = {
   "welcome.missing": "The folder {path} no longer exists: it has been removed from the list.",
   "welcome.notEmpty": "The folder {path} already exists and is not empty. Choose another title or another place.",
   "welcome.browser": "This browser cannot work on the computer's folders: for your projects, use Chrome, Edge or Brave.",
+  "welcome.inSyncFolder": "This folder is inside DanteSync, the folder Dante uses to sync with Google Drive: opening the novel from here would confuse the sync. Open the copy of the novel you keep on the computer and sync it with the cloud; for a backup use Bring back in the cloud.",
   "welcome.denied": "Dante is not allowed to change the folder. Try again and choose \"Allow\" (or \"Allow on every visit\").",
   "welcome.openElsewhere": "This project is already open in another tab or window of Dante: carry on there, or close it first.",
   "section.manuscript": "Manuscript",

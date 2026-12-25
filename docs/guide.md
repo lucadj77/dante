@@ -897,7 +897,7 @@ Dante can keep a copy of the project in your Google Drive, to find it on your ot
 - **A new novel on the phone**: on the start screen choose **New project**. Dante keeps it in the browser; to have it on your other devices too, sync it with the cloud.
 - If in the cloud you choose a Drive folder whose name differs from the open novel, Dante warns you: joining them mixes the files of the two projects. The example is not synced.
 - If you emptied the novel's folder on Drive yourself (for example because files of another project ended up there), Dante deletes nothing here and says so. **Start again from this device** sends the novel as it is on this device to Drive, as the first time; on your other devices open it again from **Projects on Drive**.
-- Do not open the DanteSync folder with Dante through Drive for desktop: files saved from there escape the sync. Sync from the **Google Drive** window.
+- Do not open the DanteSync folder with Dante through Drive for desktop: files saved from there escape the sync. Dante notices and refuses to open it, saying why. Sync from the **Google Drive** window; for a backup use **Bring back**.
 
 ## 20. Updates
 

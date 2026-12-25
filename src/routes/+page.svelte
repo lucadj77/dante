@@ -4,7 +4,7 @@
   import { onMount } from "svelte";
   import { projectFolder } from "$lib/core/launcher";
   import type { Project } from "$lib/core/project";
-  import { letGo, openProjectAt, openProjectIn } from "$lib/opening";
+  import { letGo, openProjectAt, openProjectIn, Refusal } from "$lib/opening";
   import { BrowserFs } from "$lib/browserFs";
   import { startWeb } from "$lib/web";
   import { allow, chooseFolder, folderHolding, rememberFolder, webFs } from "$lib/webFolders";
@@ -34,7 +34,7 @@
       project = await openProjectAt(folder);
     } catch (e) {
       const { message } = await import("@tauri-apps/plugin-dialog");
-      await message(failure(e), { title: t("app.name"), kind: "error" });
+      await message(e instanceof Refusal ? e.message : failure(e), { title: t("app.name"), kind: "error" });
     }
   }
 

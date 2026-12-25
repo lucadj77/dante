@@ -6,6 +6,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **DanteSync folder protected**: on the computer Dante no longer opens a novel from the DanteSync folder of Google Drive for desktop, which it uses for syncing, and says what to open instead.
 - **Long press menus**: on a phone or tablet, keeping your finger still on a scene, a chapter, a file or a Bible card opens the menu a right click opens on a computer. From there Move up and Move down reorder scenes without dragging.
 - **Sync on iPhone and iPad**: “Sync now” gave “popup_failed_to_open” when Google had to ask for access again, because Safari blocks Google's window unless it opens right after the tap. Now it opens at once.
 - **Automatic sync and backups on Drive**: Dante syncs the projects linked to Google Drive by itself when you open them, after your changes and when you close them or switch to another app, as you choose in Settings › Google Drive. Every day Drive makes a backup of the project in DanteSync › Backups (the last 5 are kept), which you can bring back from the cloud as a project of its own. In the browser there is also **Sign out and erase everything**, for devices that are not yours.

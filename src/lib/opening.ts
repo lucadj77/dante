@@ -3,6 +3,7 @@
 
 import type { ProjectFs } from "./core/fs";
 import { ensureLauncher } from "./core/launcher";
+import { insideSyncFolder } from "./core/sync/guard";
 import { Project } from "./core/project";
 import { SETTINGS_FILE } from "./core/settings";
 import { BrowserFs } from "./browserFs";
@@ -27,13 +28,17 @@ export async function folderFs(path: string): Promise<ProjectFs | null> {
 }
 
 export async function openProjectAt(path: string): Promise<Project> {
+  if (!isWebPath(path) && insideSyncFolder(path)) throw new Refusal(t("welcome.inSyncFolder"));
   const fs = await folderFs(path);
   if (!fs) throw new Error(t("welcome.denied"));
   return openProjectIn(fs, path);
 }
 
-/** A project already open in another tab: its message is for the writer as it is. */
-export class OpenElsewhere extends Error {}
+/** A project Dante will not open: its message is for the writer as it is. */
+export class Refusal extends Error {}
+
+/** A project already open in another tab. */
+export class OpenElsewhere extends Refusal {}
 
 /** The browser folder open in this tab, held so that no other tab opens it too. */
 let held: { key: string; release: () => void } | null = null;
