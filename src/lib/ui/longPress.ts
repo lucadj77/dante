@@ -1,0 +1,81 @@
+// Touch screens have no right click: a long press on an element marked data-menu opens the
+// same menu, as a right click would. iPhone and iPad give no contextmenu event of their own
+// for a long press; Android does, and then nothing more is sent.
+
+/** How long the finger stays still before the menu opens. */
+export const HOLD = 450;
+/** A finger that moves farther than this is scrolling or dragging, not pressing. */
+const SLOP = 10;
+
+export function longPress(root: Document | HTMLElement = document): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let start: { x: number; y: number; target: Element } | null = null;
+  /** The menu opened by this press: the click that follows is not a tap. */
+  let opened = false;
+  /** The system sent its own contextmenu for this press (Android). */
+  let native = false;
+
+  const cancel = () => {
+    clearTimeout(timer);
+    start = null;
+  };
+
+  const down = (event: TouchEvent) => {
+    opened = native = false;
+    if (event.touches.length !== 1) return cancel();
+    const target = (event.target as Element | null)?.closest("[data-menu]");
+    if (!target) return cancel();
+    const touch = event.touches[0];
+    start = { x: touch.clientX, y: touch.clientY, target };
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!start || native) return;
+      const menu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: start.x, clientY: start.y, button: 2 });
+      start.target.dispatchEvent(menu);
+      opened = true;
+      start = null;
+    }, HOLD);
+  };
+
+  const move = (event: TouchEvent) => {
+    if (!start) return;
+    const touch = event.touches[0];
+    if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > SLOP) cancel();
+  };
+
+  const up = (event: TouchEvent) => {
+    cancel();
+    // No click, and no mouse events, on the row under the finger once the menu is open.
+    if (opened && event.cancelable) event.preventDefault();
+  };
+
+  const contextmenu = () => {
+    if (start) native = true;
+  };
+
+  const click = (event: MouseEvent) => {
+    if (!opened) return;
+    opened = false;
+    event.stopPropagation();
+    event.preventDefault();
+  };
+
+  root.addEventListener("touchstart", down as EventListener, { passive: true });
+  root.addEventListener("touchmove", move as EventListener, { passive: true });
+  root.addEventListener("touchend", up as EventListener, { passive: false });
+  root.addEventListener("touchcancel", cancel);
+  // On an iPad a long press on a row can also lift it to drag it: then it is a drag, not a menu.
+  root.addEventListener("dragstart", cancel);
+  root.addEventListener("contextmenu", contextmenu, true);
+  root.addEventListener("click", click as EventListener, true);
+  return () => {
+    cancel();
+    root.removeEventListener("touchstart", down as EventListener);
+    root.removeEventListener("touchmove", move as EventListener);
+    root.removeEventListener("touchend", up as EventListener);
+    root.removeEventListener("touchcancel", cancel);
+    root.removeEventListener("dragstart", cancel);
+    root.removeEventListener("contextmenu", contextmenu, true);
+    root.removeEventListener("click", click as EventListener, true);
+  };
+}

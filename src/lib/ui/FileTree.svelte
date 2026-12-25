@@ -149,6 +149,7 @@
         class:dragging={dragging === node.path}
         style="padding-left: {8 + depth * 14}px"
         draggable={p.renaming !== node.path}
+        data-menu
         role="button"
         tabindex="0"
         onclick={(e) => (node.dir ? toggle(node.path) : e.altKey ? nav?.open(node.path, true) : p.onOpen(node.path))}

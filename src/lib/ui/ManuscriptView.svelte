@@ -45,6 +45,9 @@
   import { gamebookMarks, gamebookOf } from "$lib/core/gamebook/marks";
   import { gameState, stateProperties } from "$lib/core/gamebook/check";
   import type { MessageKey } from "$lib/i18n";
+
+  /** With touch there is no keyboard to press: menus leave out the shortcut in brackets. */
+  const shortcutless = (label: string) => (viewport.touch ? label.replace(/\s*\([^)]*\)$/, "") : label);
   import { defaultBlankLines, defaultRoles, type BlankLines, type HeadingRole, type ImportedBook, type Mark } from "$lib/core/import/structure";
 
   interface Props {
@@ -1009,8 +1012,8 @@
       {/if}
       <button role="menuitem" onclick={() => menuRename(menu!.path)}>{t("tree.rename")}</button>
       {#if !gamebook}
-        <button role="menuitem" onclick={() => moveBy(menu!.path, -1)}>{t("tree.moveUp")}</button>
-        <button role="menuitem" onclick={() => moveBy(menu!.path, 1)}>{t("tree.moveDown")}</button>
+        <button role="menuitem" onclick={() => moveBy(menu!.path, -1)}>{shortcutless(t("tree.moveUp"))}</button>
+        <button role="menuitem" onclick={() => moveBy(menu!.path, 1)}>{shortcutless(t("tree.moveDown"))}</button>
       {:else if node?.kind === "scene" && node.number === undefined}
         <button role="menuitem" onclick={() => placePage(menu!.path, node!.position === "after" ? "before" : "after")}
           >{t(node.position === "after" ? "gamebook.moveBefore" : "gamebook.moveAfter")}</button

@@ -99,6 +99,7 @@
     class:drop-inside={over === "inside"}
     style="padding-left: {8 + p.depth * 14}px"
     draggable={editing || p.game ? undefined : "true"}
+    data-menu
     role="button"
     tabindex="0"
     title={`${t(`kind.${p.node.kind}` as MessageKey)} · ${t("tree.renameHint")}`}

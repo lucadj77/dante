@@ -36,6 +36,7 @@
   import { folderNotePath } from "$lib/core/manuscript";
   import ConflictsDialog from "./ConflictsDialog.svelte";
   import SyncDialog from "./SyncDialog.svelte";
+  import { longPress } from "./longPress";
   import { startAutoSync, syncBeforeClosing, syncStatus } from "./autoSync.svelte";
   import { viewport } from "./viewport.svelte";
   import { startPresence } from "./presence.svelte";
@@ -566,6 +567,7 @@
   }
 
   onMount(() => startPresence(project));
+  onMount(() => longPress());
   onMount(() =>
     startAutoSync(project, async () => {
       await reload();
