@@ -932,4 +932,22 @@
     color: var(--danger);
     padding: 0 24px;
   }
+  /* On a phone the bar above the list wraps: the type's name on its own line, then the filter and the rest. */
+  :global(html[data-width="narrow"]) .list-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px 8px;
+  }
+  :global(html[data-width="narrow"]) .list-bar h2 {
+    flex-basis: 100%;
+  }
+  :global(html[data-width="narrow"]) .list-bar input[type="search"] {
+    flex: 1 1 140px;
+    width: auto;
+    min-width: 0;
+  }
+  :global(html[data-width="narrow"]) .type-tools {
+    flex-wrap: wrap;
+    padding: 0 16px 8px;
+  }
 </style>

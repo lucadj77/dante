@@ -1046,4 +1046,10 @@
     flex: 1 1 180px;
     margin: 0;
   }
+  /* On a phone the formats go two by two and the rows of measures (margins, sizes) two by two too. */
+  :global(html[data-width="narrow"]) .formats,
+  :global(html[data-width="narrow"]) .row,
+  :global(html[data-width="narrow"]) .row.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 </style>
