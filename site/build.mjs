@@ -3,6 +3,7 @@
 // The web version of Dante goes beside it, in app/ and beta/ (.github/workflows/web.yml).
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { channel, playlists, texts, videos } from './texts.mjs'
+import { privacy } from './privacy.mjs'
 
 const here = new URL('.', import.meta.url).pathname
 const out = process.argv[2]
@@ -156,5 +157,44 @@ for (const lang of ['en', 'it']) {
   }
   const html = template.replace(/\{\{([\w.]+)\}\}/g, (_, key) => (raw.has(key) ? get(key) : esc(get(key))))
   writeFileSync(lang === 'en' ? `${out}/index.html` : `${out}/it/index.html`, html)
+}
+// the privacy policy, a plain page in the site's style
+const linked = (s) => esc(s).replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2">$1</a>')
+for (const lang of ['en', 'it']) {
+  const p = privacy[lang]
+  const root = lang === 'en' ? '../' : '../../'
+  const other = lang === 'en' ? `${root}it/privacy/` : `${root}privacy/`
+  const sections = p.sections
+    .map(([h, ps]) => `<h2>${esc(h)}</h2>\n${ps.map((x) => `<p>${linked(x)}</p>`).join('\n')}`)
+    .join('\n')
+  const html = `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${esc(p.title)}</title>
+    <link rel="icon" href="${root}img/dante.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="${root}style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="${lang === 'en' ? root : `${root}it/`}"><img src="${root}img/dante.svg" alt="" /> Dante</a>
+        <nav><a class="lang" href="${other}">${esc(p.other)}</a></nav>
+      </div>
+    </header>
+    <main class="wrap legal">
+      <h1>${esc(p.heading)}</h1>
+      <p class="lead">${esc(p.intro)}</p>
+${sections}
+      <p class="updated">${esc(p.updated)}</p>
+      <p><a href="${lang === 'en' ? root : `${root}it/`}">${esc(p.back)}</a></p>
+    </main>
+  </body>
+</html>
+`
+  const dir = lang === 'en' ? `${out}/privacy` : `${out}/it/privacy`
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(`${dir}/index.html`, html)
 }
 console.log(`site in ${out}`)
