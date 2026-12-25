@@ -35,6 +35,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+- **iPad and narrow windows**: in the settings and the export, Typography no longer runs off the screen; the preview goes under the choices when there is no room beside them, and the drop-down lists no longer grow wider than the page.
 - **Phone, bar at the top**: the ⋯ button and the right panel's button sit on the right edge, no longer beside the section's name.
 
 ## 1.2.1 · November 12, 2026
