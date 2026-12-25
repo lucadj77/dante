@@ -6,6 +6,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Telefono, più spazio per leggere**: in lettura la barra in alto e i conteggi in basso spariscono mentre scorri il testo verso il basso e tornano appena scorri verso l'alto. L'avviso delle copie in conflitto diventa un'icona con il numero.
+- **Telefono, sezioni dentro lo schermo**: la Bibbia, le Statistiche, le Tabelle e bacheche e l'Esportazione si adattano alla larghezza del telefono. L'elenco delle viste diventa una striscia da scorrere sopra la vista e le tabelle larghe scorrono di lato da sole.
 - **Google Drive più veloce**: Dante invia e scarica più file insieme e mostra a che punto è («120 di 340 file»).
 - **Progetti su Drive**: nella schermata iniziale, sul telefono, sul tablet e in Safari o Firefox, apri un romanzo sincronizzato su Google Drive da un altro dispositivo. Dante lo tiene nel browser e lo sincronizza con la nuvola.
 - **Google Drive (in prova)**: il pulsante con la nuvola sincronizza il progetto con la cartella DanteSync del tuo Google Drive. Le modifiche fatte su due dispositivi si fondono; se toccano lo stesso punto, quella di Drive resta in una copia accanto. Dante vede solo i file che crea lui.

@@ -1226,4 +1226,47 @@
     gap: 6px;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
+  /* On a phone the list of views is a strip above the view that scrolls sideways, and a card opens over the view. */
+  :global(html[data-width="narrow"]) .views,
+  :global(html[data-width="narrow"]) .views.inspecting {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  :global(html[data-width="narrow"]) aside {
+    flex-direction: row;
+    align-items: center;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  :global(html[data-width="narrow"]) aside ul {
+    display: flex;
+    gap: 4px;
+  }
+  :global(html[data-width="narrow"]) aside button,
+  :global(html[data-width="narrow"]) .view-link {
+    width: auto;
+    white-space: nowrap;
+  }
+  :global(html[data-width="narrow"]) aside form {
+    display: flex;
+  }
+  :global(html[data-width="narrow"]) main {
+    padding: 10px 12px 0;
+  }
+  :global(html[data-width="narrow"]) .kinds {
+    margin-left: 0;
+  }
+  :global(html[data-width="narrow"]) .views > :global(.inspector) {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    max-height: 70%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.2);
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
 </style>

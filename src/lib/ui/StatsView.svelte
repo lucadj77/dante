@@ -519,11 +519,13 @@
     display: grid;
     gap: 24px;
     align-content: start;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 980px;
   }
   section {
     display: grid;
     gap: 8px;
+    min-width: 0;
   }
   h2 {
     font-size: 16px;
@@ -640,7 +642,7 @@
   .chart {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(30, 1fr);
+    grid-template-columns: repeat(30, minmax(0, 1fr));
     align-items: end;
     height: 140px;
     border-bottom: 1px solid var(--border);
@@ -833,5 +835,26 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  :global(html[data-width="narrow"]) .stats {
+    padding: 12px 16px 48px;
+  }
+  :global(html[data-width="narrow"]) .goals > label {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  :global(html[data-width="narrow"]) .goals > label input {
+    width: 100%;
+    min-width: 0;
+  }
+  /* A table wider than a phone scrolls sideways on its own, so the page stays put. */
+  :global(html[data-width="narrow"]) table {
+    display: block;
+    overflow-x: auto;
+    font-size: 13px;
+  }
+  :global(html[data-width="narrow"]) th,
+  :global(html[data-width="narrow"]) td {
+    padding: 4px 6px;
   }
 </style>
