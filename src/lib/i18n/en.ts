@@ -1040,6 +1040,8 @@ export const en = {
   "toolbar.more": "More",
   "tip.more": "More\nThe formatting bar, the text as written in the file, revision mode and the scene's cards.",
   "more.formatBar": "Formatting bar",
+  "more.lineHighlight": "Highlight the current line",
+  "more.namedNotes": "Underline the Bible's names",
   "more.raw": "Text as in the file (Markdown)",
   "more.revisions": "Track changes as revisions",
   "more.revisionsNoName": "Write your name in Settings to use revisions",
