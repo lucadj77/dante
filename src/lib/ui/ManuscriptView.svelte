@@ -1135,6 +1135,11 @@
   {#if beside && !fullscreen}{@render beside()}{/if}
 
   {#if fullscreen}
+    <!-- Without a mouse or Esc nothing else leaves full screen: a small × does, on every device. -->
+    <button type="button" class="leave-fullscreen" title={t("mode.leaveFullscreen")} aria-label={t("mode.leaveFullscreen")} onclick={toggleFullscreen}>×</button>
+  {/if}
+
+  {#if fullscreen}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="edge-panel right"
@@ -1553,5 +1558,28 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+  }
+  .leave-fullscreen {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    right: calc(env(safe-area-inset-right, 0px) + 10px);
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    min-height: 0;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    opacity: 0.5;
+  }
+  .leave-fullscreen:hover,
+  .leave-fullscreen:focus-visible {
+    opacity: 1;
   }
 </style>

@@ -41,6 +41,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+- **Schermo intero sull'iPad e sul telefono**: senza mouse e senza Esc non si poteva più uscire. Ora in schermo intero c'è un piccolo cerchio con la **×** in alto a destra, su ogni dispositivo.
 - **Versione web, avvio dopo un aggiornamento**: se il sito cambiava mentre il browser scaricava la versione nuova, Dante poteva non avviarsi più («Importing a module script failed»). Ora scarica sempre la pagina dal sito e, se un file manca all'avvio, butta via la copia tenuta dal browser e riparte da sola; la schermata di errore ha anche il pulsante «Scarica di nuovo Dante e riavvia». I romanzi non vengono toccati.
 - **iPad e finestre strette**: nelle impostazioni e nell'esportazione la Tipografia non esce più dallo schermo; l'anteprima va sotto le scelte quando accanto non c'è posto, e gli elenchi a scelta non si allargano oltre la pagina.
 - **Telefono, barra in alto**: i pulsanti ⋯ e del pannello di destra stanno sul bordo destro, non più accanto al nome della sezione.
