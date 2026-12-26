@@ -10,7 +10,12 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+## 1.3.0-beta.2 · 26 dicembre 2026
+
+### Corretto
+
 - **Icona sull'iPhone**: aggiunto alla schermata Home, Dante mostrava una «D» al posto della sua icona. Per vedere quella giusta togli l'icona dalla schermata Home e aggiungila di nuovo.
+
 ## 1.3.0-beta.1 · 25 dicembre 2026
 
 ### Nuovo
