@@ -10,6 +10,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+- **Icon on iPhone**: added to the Home Screen, Dante showed a "D" instead of its icon. To get the right one, remove the icon from the Home Screen and add it again.
 ## 1.3.0-beta.1 · December 25, 2026
 
 ### New
