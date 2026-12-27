@@ -6,11 +6,12 @@
     <title>{{title}}</title>
     <meta name="description" content="{{description}}" />
     <link rel="icon" href="{{root}}img/dante.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="en" href="https://dante.lucadj.eu/" />
-    <link rel="alternate" hreflang="it" href="https://dante.lucadj.eu/it/" />
+    {{seoHead}}
     <meta property="og:title" content="{{title}}" />
     <meta property="og:description" content="{{description}}" />
     <meta property="og:image" content="https://dante.lucadj.eu/img/{{lang}}/editor.png" />
+    <meta property="og:type" content="website" />
+    {{jsonLd}}
     <link rel="stylesheet" href="{{root}}style.css" />
   </head>
   <body>
@@ -144,17 +145,27 @@
 
     <section id="web" class="web">
       <div class="wrap">
-        <div class="section-head" style="margin-bottom: 0">
+        <div class="web-text">
           {{ornament}}
           <h2>{{web.title}}</h2>
           <p>{{web.text}}</p>
+          <ol class="web-steps">
+            {{web.steps}}
+          </ol>
+          <p>{{web.devices}}</p>
           <p class="web-limits">{{web.limits}}</p>
-          <p><a href="{{web.moreHref}}">{{web.more}}</a></p>
+          <p><a href="{{web.moreHref}}">{{web.more}}</a> · <a href="{{web.syncHref}}">{{web.sync}}</a></p>
         </div>
-        <div class="web-actions">
-          <a class="btn primary" href="{{root}}app/">{{web.open}}</a>
-          <a class="btn" href="{{root}}beta/">{{web.beta}}</a>
-          <a class="btn" href="#download">{{web.download}}</a>
+        <div class="web-side">
+          <div class="web-devices">
+            <img class="zoomable tablet" src="{{img}}tablet.png" alt="{{web.tabletShot}}" width="1180" height="820" loading="lazy" />
+            <img class="zoomable phone" src="{{img}}phone.png" alt="{{web.phoneShot}}" width="390" height="844" loading="lazy" />
+          </div>
+          <div class="web-actions">
+            <a class="btn primary" href="{{root}}app/">{{web.open}}</a>
+            <a class="btn" href="{{root}}beta/">{{web.beta}}</a>
+            <a class="btn" href="#download">{{web.download}}</a>
+          </div>
         </div>
       </div>
     </section>

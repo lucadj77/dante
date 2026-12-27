@@ -514,25 +514,63 @@ a:focus-visible {
   color: var(--accent-fg);
 }
 
-/* web */
+/* web: browser, tablet and phone, with a tablet and a phone side by side */
 .web .wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
   align-items: center;
 }
-.web-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: stretch;
+.web-text h2 {
+  margin-bottom: 12px;
 }
-.web p + p {
+.web-text p + p,
+.web-steps + p {
   margin-top: 10px;
+}
+.web-steps {
+  margin: 14px 0 0;
+  padding-left: 1.4em;
+}
+.web-steps li + li {
+  margin-top: 6px;
 }
 .web-limits {
   border-left: 4px solid var(--yellow);
   padding-left: 14px;
+}
+.web-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* the phone overlaps the bottom right corner of the tablet */
+.web-devices {
+  position: relative;
+  padding: 0 0 8% 0;
+}
+.web-devices img {
+  display: block;
+  height: auto;
+  border-radius: 14px;
+  border: 6px solid #1d1b19;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  background: #1d1b19;
+}
+.web-devices .tablet {
+  width: 84%;
+}
+.web-devices .phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26%;
+  border-radius: 18px;
+}
+.web-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 /* tutorial: i video divisi in gruppi; «Inizia qui» in un riquadro, gli altri in fila sotto */
@@ -747,6 +785,20 @@ footer .by img {
   .top nav {
     gap: 2px 14px;
     font-size: 0.95rem;
+  }
+}
+/* on a phone the menu goes on its own row under the name, so the longer items do not crowd it */
+@media (max-width: 600px) {
+  .top .wrap {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+  .top nav {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-start;
   }
 }
 

@@ -111,6 +111,12 @@ jobs:
           manifest = json.loads(path.read_text(encoding="utf-8"))
           manifest["name"] = manifest["short_name"] = "Dante anteprima"
           path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+          # search engines list only the site and the official version, not the beta and the preview
+          for folder in ("beta", "anteprima"):
+              for page in Path("pages", folder).glob("*.html"):
+                  html = page.read_text(encoding="utf-8")
+                  if 'name="robots"' not in html:
+                      page.write_text(html.replace("<head>", '<head>\n\t\t<meta name="robots" content="noindex" />', 1), encoding="utf-8")
           EOF
       - uses: actions/upload-pages-artifact@v3
         with:

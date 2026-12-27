@@ -15,6 +15,47 @@ const esc = (s) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+// public address of the site: for canonical, hreflang, the sitemap and the structured data
+const SITE = 'https://dante.lucadj.eu/'
+// the public pages, with the English and the Italian folder (the English home is the root)
+const PAGES = {
+  home: { en: '', it: 'it/' },
+  privacy: { en: 'privacy/', it: 'it/privacy/' }
+}
+// lines of the <head> for search engines: canonical address, the versions in the two languages
+// (English is also the default) and the address for link previews
+const seoHead = (page, lang) =>
+  [
+    `<link rel="canonical" href="${SITE}${PAGES[page][lang]}" />`,
+    `<link rel="alternate" hreflang="en" href="${SITE}${PAGES[page].en}" />`,
+    `<link rel="alternate" hreflang="it" href="${SITE}${PAGES[page].it}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${SITE}${PAGES[page].en}" />`,
+    `<meta property="og:url" content="${SITE}${PAGES[page][lang]}" />`,
+    `<meta property="og:site_name" content="Dante" />`
+  ].join('\n    ')
+// structured data of the home: the site is called Dante and describes a free writing program
+const jsonLd = (lang, t) =>
+  `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${SITE}#website`, name: 'Dante', url: SITE, inLanguage: ['en', 'it'] },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Dante',
+        description: t.description,
+        url: `${SITE}${PAGES.home[lang]}`,
+        inLanguage: lang,
+        applicationCategory: 'ProductivityApplication',
+        operatingSystem: 'macOS, Windows, Linux, iOS, iPadOS, Android, Web',
+        downloadUrl: 'https://github.com/lucadj77/dante/releases/latest',
+        image: `${SITE}img/${lang}/editor.png`,
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        author: { '@type': 'Person', name: 'Luca Di Gialleonardo' },
+        sameAs: ['https://github.com/lucadj77/dante', 'https://www.youtube.com/@lucadjit']
+      }
+    ]
+  }).replace(/</g, '\\u003c')}</script>`
 // flags in the language button, drawn here so as not to depend on the system's emoji
 const FLAGS = {
   it: '<svg class="flag" viewBox="0 0 3 2" width="21" height="14" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
@@ -103,7 +144,7 @@ function videoGroups(lang, t) {
     .join('\n')
 }
 
-const raw = new Set(['features.items', 'local.items', 'shots.items', 'videos', 'playlist', 'downloadJson', 'flag', 'ornament'])
+const raw = new Set(['seoHead', 'jsonLd', 'web.steps', 'features.items', 'local.items', 'shots.items', 'videos', 'playlist', 'downloadJson', 'flag', 'ornament'])
 for (const lang of ['en', 'it']) {
   const t = texts[lang]
   const data = {
@@ -117,6 +158,9 @@ for (const lang of ['en', 'it']) {
         ? 'https://github.com/lucadj77/dante/blob/main/docs/guida.md#2-installazione-e-primo-avvio'
         : 'https://github.com/lucadj77/dante/blob/main/docs/first-steps.md',
     ornament: ORNAMENT,
+    seoHead: seoHead('home', lang),
+    jsonLd: jsonLd(lang, t),
+    'web.steps': t.web.steps.map(([h, p]) => `<li><strong>${esc(h)}</strong> ${esc(p)}</li>`).join('\n'),
     'features.items': t.features.items
       .map(
         ([h, p], i) =>
@@ -174,6 +218,7 @@ for (const lang of ['en', 'it']) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${esc(p.title)}</title>
     <link rel="icon" href="${root}img/dante.svg" type="image/svg+xml" />
+    ${seoHead('privacy', lang)}
     <link rel="stylesheet" href="${root}style.css" />
   </head>
   <body>
@@ -197,4 +242,28 @@ ${sections}
   mkdirSync(dir, { recursive: true })
   writeFileSync(`${dir}/index.html`, html)
 }
+// map of the site for search engines, with the two languages of each page, and robots.txt that
+// points to it. The hidden pages (dcount, prova) and the beta stay out.
+const today = new Date().toISOString().slice(0, 10)
+writeFileSync(
+  `${out}/sitemap.xml`,
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${Object.values(PAGES)
+  .flatMap((p) =>
+    ['en', 'it'].map(
+      (lang) => `  <url>
+    <loc>${SITE}${p[lang]}</loc>
+    <lastmod>${today}</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${p.en}" />
+    <xhtml:link rel="alternate" hreflang="it" href="${SITE}${p.it}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${p.en}" />
+  </url>`
+    )
+  )
+  .join('\n')}
+</urlset>
+`
+)
+writeFileSync(`${out}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`)
 console.log(`site in ${out}`)

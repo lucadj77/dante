@@ -13,7 +13,14 @@ const L = {
   it: { sample: 'Prova il progetto di esempio', scene: 'L’incontro', bible: 'Bibbia', views: 'Tabelle e bacheche', stats: 'Statistiche', more: 'Altro', sheets: 'Schede della scena, accanto al testo', quiet: 'Perpetua' }
 }
 
-async function start(lang, settings = {}) {
+// a tablet held sideways and a phone, for the section on the browser, tablets and phones
+const IOS = (d) => `Mozilla/5.0 (${d}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1`
+const DEVICES = {
+  tablet: { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: IOS('iPad; CPU OS 18_0 like Mac OS X') },
+  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: IOS('iPhone; CPU iPhone OS 18_0 like Mac OS X') }
+}
+
+async function start(lang, settings = {}, device) {
   const b = await chromium.launch({ args: [`--lang=${lang}`, '--font-render-hinting=none'] })
   const ctx = await b.newContext({
     viewport: { width: 1440, height: 900 },
@@ -22,7 +29,8 @@ async function start(lang, settings = {}) {
     deviceScaleFactor: 2,
     colorScheme: 'light',
     // a Mac, so shortcuts read ⌘
-    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36'
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36',
+    ...DEVICES[device]
   })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('ERR', e.message))
@@ -92,6 +100,14 @@ for (const lang of ['en', 'it']) {
     await page.getByText(t.sheets).first().click()
     await page.waitForTimeout(1200)
     await shot(page, 'sheets')
+    await b.close()
+  }
+  for (const device of ['tablet', 'phone']) {
+    if (!run(device)) continue
+    const { b, page } = await start(lang, {}, device)
+    // on a phone the sample project opens on its first scene, with the tree closed
+    if (device === 'tablet') await open(page, t.scene)
+    await page.screenshot({ path: S + device + '.png' })
     await b.close()
   }
   if (run('stats')) {

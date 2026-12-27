@@ -8,6 +8,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Changed
 
+- **Website**: the section “In the browser, on tablets and phones” of dante.lucadj.eu explains how to add Dante to the Home Screen and connect Google Drive, with screenshots of an iPad and an iPhone. Search engines now find the site more easily.
+
 ### Fixed
 
 ## 1.3.0-beta.2 · December 26, 2026
