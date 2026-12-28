@@ -211,21 +211,21 @@ export const texts = {
     img: 'img/en/',
     title: 'Dante – a writing app for novelists',
     description:
-      'Dante is a free writing app for Mac, Windows, Linux and the browser. Your novel is a folder of plain text files, with scenes, chapters, a Story Bible, boards and statistics, in Markdown, a free standard that any text editor can open.',
+      'Dante is a free writing app for Mac, Windows, Linux and the browser, on tablets and phones too. Your novel is a folder of plain text files, with scenes, chapters, a Story Bible, boards and statistics, in Markdown, a free standard that any text editor can open.',
     nav: {
       download: 'Download',
-      web: 'Try in the browser',
+      web: 'Browser, tablet, phone',
       tutorial: 'Tutorials',
       guide: 'Guide',
       news: 'What’s new'
     },
     hero: {
       claim: 'Write your novel. Keep your files.',
-      text: 'Dante is a quiet place to write a novel: scenes, chapters and parts on the left, the text in the middle, characters and places beside it. Every scene is a plain Markdown file in a folder of yours, a free standard that any text editor can open, so the same novel and travels in Dropbox or Google Drive. Free, for Mac, Windows, Linux and the browser.',
+      text: 'Dante is a quiet place to write a novel: scenes, chapters and parts on the left, the text in the middle, characters and places beside it. Every scene is a plain Markdown file in a folder of yours, a free standard that any text editor can open, so the same novel and travels in Dropbox or Google Drive. Free, for Mac, Windows, Linux and the browser, also on tablets and phones.',
       download: 'Download for',
       downloadGeneric: 'Download',
       version: 'version',
-      web: 'Try in the browser',
+      web: 'Browser, tablet, phone',
       shot: 'Dante with a scene of Pride and Prejudice open, the manuscript on the left and the scene’s properties on the right',
       loading: 'looking for the latest version…',
       install: 'How to install'
@@ -281,7 +281,7 @@ export const texts = {
           'In Dropbox, Google Drive or iCloud to write from more computers or with a co-author, in git to keep the whole history. Dante also keeps zip copies in Documents.'
         ]
       ],
-      note: 'Dante goes online only to check for updates and, when you ask, to download an image from a web address.'
+      note: 'Dante goes online only to check for updates, to sync with your Google Drive if you connect it, and, when you ask, to download an image from a web address.'
     },
     shots: {
       title: 'A look',
@@ -318,15 +318,32 @@ export const texts = {
       failed: 'The latest version could not be read: download it from the releases page.'
     },
     web: {
-      title: 'Try Dante in the browser',
-      text: 'The web version is the same program, with nothing to install: it works in Chrome, Edge or Brave on the folders of your computer, and offline after the first visit. Useful to try Dante, or where an app cannot be installed.',
+      title: 'In the browser, on tablets and phones',
+      text: 'Dante also runs in the browser, with nothing to install: on a computer, a tablet or a phone, and offline after the first visit. Added to the Home Screen, it opens full screen, like an app.',
+      steps: [
+        ['Open the site', 'Go to dante.lucadj.eu/app in the browser of the device.'],
+        [
+          'Add it to the Home Screen',
+          'On an iPhone or an iPad, in Safari: Share › Add to Home Screen. On Android, in Chrome: ⋮ menu › Install app. On a computer, the Install icon in the address bar.'
+        ],
+        [
+          'Connect Google Drive',
+          'On the computer sync the novel with the cloud; on the phone or tablet press Projects on Drive and open it. Dante then keeps it in step by itself.'
+        ]
+      ],
+      devices:
+        'On a tablet Dante is the same as on a computer, by touch. On a phone the sections move to a bar at the bottom, the formatting sits above the keyboard and the panels slide in from the edges: you write, read, reorder scenes with a long press and look up the Story Bible.',
       limits:
-        'Compared with the app it has a few limits: no PDF export yet, moving chapters is slower, changes made by other programs show after a few seconds. Safari and Firefox open only the sample project. If you can, install the app.',
+        'Compared with the app it has a few limits: no PDF export yet, moving chapters is slower, changes made by other programs show after a few seconds. Only Chrome, Edge and Brave on a computer work on the folders of your disk; Safari, Firefox and the browsers of tablets and phones keep the novels in the browser and exchange them through Google Drive. On a computer, if you can, install the app.',
       download: 'Download the app',
       open: 'Open the web version',
       beta: 'beta version',
       more: 'What is different from the app',
-      moreHref: 'https://github.com/lucadj77/dante/blob/main/docs/guide.md#18-dante-in-the-browser'
+      moreHref: 'https://github.com/lucadj77/dante/blob/main/docs/guide.md#21-dante-in-the-browser',
+      sync: 'Syncing with Google Drive',
+      syncHref: 'https://github.com/lucadj77/dante/blob/main/docs/guide.md#syncing-with-google-drive-in-testing',
+      tabletShot: 'Dante on an iPad held sideways, with the manuscript, the text of a scene and its properties',
+      phoneShot: 'Dante on an iPhone, with the text of a scene and the bar of the sections at the bottom'
     },
     tutorial: {
       title: 'Tutorials',
@@ -377,21 +394,21 @@ export const texts = {
     img: '../img/it/',
     title: 'Dante – un programma di scrittura per romanzieri',
     description:
-      'Dante è un programma gratuito per scrivere romanzi, per Mac, Windows, Linux e il browser. Il romanzo è una cartella di semplici file di testo, con scene, capitoli, Bibbia, bacheche e statistiche, in Markdown, uno standard libero che si apre con qualsiasi editor di testo.',
+      'Dante è un programma gratuito per scrivere romanzi, per Mac, Windows, Linux e il browser, anche su tablet e telefono. Il romanzo è una cartella di semplici file di testo, con scene, capitoli, Bibbia, bacheche e statistiche, in Markdown, uno standard libero che si apre con qualsiasi editor di testo.',
     nav: {
       download: 'Scarica',
-      web: 'Prova nel browser',
+      web: 'Browser, tablet e telefono',
       tutorial: 'Tutorial',
       guide: 'Guida',
       news: 'Novità'
     },
     hero: {
       claim: 'Scrivi il tuo romanzo. I file restano tuoi.',
-      text: 'Dante è un posto tranquillo per scrivere un romanzo: scene, capitoli e parti a sinistra, il testo al centro, personaggi e luoghi accanto. Ogni scena è un semplice file Markdown in una tua cartella, uno standard libero che si apre con qualsiasi editor di testo, quindi lo stesso romanzo viaggia in Dropbox o Google Drive. Gratuito, per Mac, Windows, Linux e il browser.',
+      text: 'Dante è un posto tranquillo per scrivere un romanzo: scene, capitoli e parti a sinistra, il testo al centro, personaggi e luoghi accanto. Ogni scena è un semplice file Markdown in una tua cartella, uno standard libero che si apre con qualsiasi editor di testo, quindi lo stesso romanzo viaggia in Dropbox o Google Drive. Gratuito, per Mac, Windows, Linux e il browser, anche su tablet e telefono.',
       download: 'Scarica per',
       downloadGeneric: 'Scarica',
       version: 'versione',
-      web: 'Prova nel browser',
+      web: 'Browser, tablet e telefono',
       shot: 'Dante con una scena dei Promessi sposi aperta, il manoscritto a sinistra e le proprietà della scena a destra',
       loading: 'cerco l’ultima versione…',
       install: 'Come si installa'
@@ -447,7 +464,7 @@ export const texts = {
           'In Dropbox, Google Drive o iCloud per scrivere da più computer o con un coautore, in git per tenere tutta la storia. Dante tiene anche copie zip in Documenti.'
         ]
       ],
-      note: 'Dante si collega a internet solo per controllare gli aggiornamenti e, quando lo chiedi tu, per scaricare un’immagine da un indirizzo web.'
+      note: 'Dante si collega a internet solo per controllare gli aggiornamenti, per sincronizzarsi con il tuo Google Drive se lo colleghi e, quando lo chiedi tu, per scaricare un’immagine da un indirizzo web.'
     },
     shots: {
       title: 'Uno sguardo',
@@ -484,15 +501,32 @@ export const texts = {
       failed: 'Non riesco a leggere l’ultima versione: scaricala dalla pagina delle release.'
     },
     web: {
-      title: 'Provare Dante nel browser',
-      text: 'La versione web è lo stesso programma, senza installare nulla: funziona in Chrome, Edge o Brave sulle cartelle del tuo computer, e senza connessione dopo la prima apertura. Serve a provare Dante, o dove non si può installare un’app.',
+      title: 'Nel browser, su tablet e telefono',
+      text: 'Dante funziona anche nel browser, senza installare nulla: sul computer, sul tablet e sul telefono, e senza connessione dopo la prima apertura. Aggiunto alla schermata Home si apre a tutto schermo, come un’app.',
+      steps: [
+        ['Apri il sito', 'Vai su dante.lucadj.eu/app dal browser del dispositivo.'],
+        [
+          'Aggiungilo alla schermata Home',
+          'Su iPhone e iPad, in Safari: Condividi › Aggiungi alla schermata Home. Su Android, in Chrome: menu ⋮ › Installa app. Sul computer, l’icona Installa nella barra degli indirizzi.'
+        ],
+        [
+          'Collega Google Drive',
+          'Sul computer sincronizza il romanzo con la nuvola; sul telefono o sul tablet premi Progetti su Drive e aprilo. Da lì Dante lo tiene allineato da solo.'
+        ]
+      ],
+      devices:
+        'Sul tablet Dante è lo stesso del computer, con le dita. Sul telefono le sezioni passano in una barra in basso, la formattazione sta sopra la tastiera e i pannelli entrano dai bordi: scrivi, rileggi, riordini le scene con una pressione lunga e consulti la Bibbia.',
       limits:
-        'Rispetto all’app ha qualche limite: per ora niente PDF, spostare i capitoli è più lento, le modifiche fatte da altri programmi compaiono dopo qualche secondo. Safari e Firefox aprono solo il progetto di esempio. Se puoi, installa l’app.',
+        'Rispetto all’app ha qualche limite: per ora niente PDF, spostare i capitoli è più lento, le modifiche fatte da altri programmi compaiono dopo qualche secondo. Solo Chrome, Edge e Brave sul computer lavorano sulle cartelle del disco; Safari, Firefox e i browser di tablet e telefoni tengono i romanzi nel browser e li scambiano attraverso Google Drive. Sul computer, se puoi, installa l’app.',
       download: 'Scarica l’app',
       open: 'Apri la versione web',
       beta: 'versione beta',
       more: 'Cosa cambia rispetto all’app',
-      moreHref: 'https://github.com/lucadj77/dante/blob/main/docs/guida.md#18-dante-nel-browser'
+      moreHref: 'https://github.com/lucadj77/dante/blob/main/docs/guida.md#21-dante-nel-browser',
+      sync: 'Sincronizzare con Google Drive',
+      syncHref: 'https://github.com/lucadj77/dante/blob/main/docs/guida.md#sincronizzare-con-google-drive-in-prova',
+      tabletShot: 'Dante su un iPad in orizzontale, con il manoscritto, il testo di una scena e le sue proprietà',
+      phoneShot: 'Dante su un iPhone, con il testo di una scena e la barra delle sezioni in basso'
     },
     tutorial: {
       title: 'Tutorial',

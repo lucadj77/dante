@@ -8,6 +8,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Cambiato
 
+- **Sito**: la sezione «Nel browser, su tablet e telefono» di dante.lucadj.eu spiega come aggiungere Dante alla schermata Home e collegare Google Drive, con le schermate di iPad e iPhone. Il sito ora si fa trovare meglio dai motori di ricerca.
+
 ### Corretto
 
 ## 1.3.0-beta.2 · 26 dicembre 2026
