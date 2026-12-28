@@ -605,6 +605,10 @@ a:focus-visible {
 .video-group + .video-group {
   margin-top: 12px;
 }
+.video-group.news {
+  border-left: 4px solid var(--accent);
+  margin-bottom: 24px;
+}
 .video-group.start {
   border-left: 4px solid var(--yellow);
 }
