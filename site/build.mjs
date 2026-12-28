@@ -134,9 +134,12 @@ function videoGroups(lang, t) {
           const thumb = id
             ? `<img src="${thumbs[id] ? t.root + thumbs[id] : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}" alt="" loading="lazy">`
             : esc(v[lang])
-          return `<a class="video" href="${esc(v.url[lang])}"><div class="thumb">${thumb}</div><div class="meta"><h4><span class="num">${v.n}</span> ${esc(v[lang])}</h4><span>${v.minutes} min</span></div><p>${esc(v.about[lang])}</p></a>`
+          return `<a class="video" href="${esc(v.url[lang])}"><div class="thumb">${thumb}</div><div class="meta"><h4>${v.n ? `<span class="num">${v.n}</span> ` : ''}${esc(v[lang])}</h4><span>${v.minutes} min</span></div><p>${esc(v.about[lang])}</p></a>`
         })
         .join('\n')
+      // the news group stays open on its own, above the accordion
+      if (key === 'news')
+        return `<details class="video-group news" open><summary><h3>${esc(title)}</h3><p class="group-text">${esc(text)}</p></summary><div class="videos">${cards}</div></details>`
       // an accordion: with the same name one group opens at a time; Start here starts open
       const count = `${items.length} ${lang === 'en' && items.length > 1 ? 'videos' : 'video'}`
       return `<details class="video-group${key === 'start' ? ' start' : ''}" name="video-groups"${key === 'start' ? ' open' : ''}><summary><h3>${esc(title)} <span class="count">(${count})</span></h3><p class="group-text">${esc(text)}</p></summary><div class="videos">${cards}</div></details>`

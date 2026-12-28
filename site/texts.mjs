@@ -2,8 +2,17 @@
 
 // Video tutorials: title and description in each language, minutes, YouTube address in each
 // language. A video appears only once it has an address; until then the section says they are coming.
-// group: one of the keys of tutorial.groups.
+// group: one of the keys of tutorial.groups. n: 0 = no number on the card (the news video).
 export const videos = [
+  {
+    n: 0,
+    group: 'news',
+    minutes: 3,
+    en: 'What’s new in Dante 1.3',
+    it: 'Le novità di Dante 1.3',
+    about: { en: 'Your novel on the computer, the tablet and the phone, with Google Drive', it: 'Il romanzo sul computer, sul tablet e sul telefono, con Google Drive' },
+    url: { en: 'https://www.youtube.com/watch?v=Vpz9lDsrzDM', it: 'https://www.youtube.com/watch?v=igSiXHj2gkU' }
+  },
   {
     n: 1,
     group: 'start',
@@ -354,6 +363,7 @@ export const texts = {
       subscribe: 'Subscribe to the channel',
       // the groups of the section, in the order they appear
       groups: {
+        news: ['What’s new', 'The latest version in a few minutes.'],
         start: ['Start here', 'The suggested path to begin, importing included.'],
         write: ['Writing', 'Scenes, chapters, snapshots and the editor.'],
         bible: ['Story Bible and boards', 'Characters, places, links, tables and boards.'],
@@ -536,6 +546,7 @@ export const texts = {
       news: 'Pubblichiamo nuovi tutorial di continuo. Iscriviti al canale YouTube per essere avvisato ogni volta che esce un nuovo video.',
       subscribe: 'Iscriviti al canale',
       groups: {
+        news: ['Novità', 'L’ultima versione in pochi minuti.'],
         start: ['Inizia qui', 'Il percorso consigliato per cominciare, importazione compresa.'],
         write: ['Scrivere', 'Scene, capitoli, istantanee e l’editor.'],
         bible: ['Bibbia e bacheche', 'Personaggi, luoghi, collegamenti, tabelle e bacheche.'],
