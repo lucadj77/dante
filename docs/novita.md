@@ -8,9 +8,52 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Cambiato
 
+### Corretto
+
+## 1.3.0 · 28 dicembre 2026
+
+### Nuovo
+
+- **Cartella DanteSync protetta**: sul computer Dante non apre più un romanzo dalla cartella DanteSync di Google Drive per desktop, che usa lui per la sincronizzazione, e spiega cosa aprire al suo posto. Nel browser non può accorgersene, perché non vede il percorso della cartella.
+- **Menu con la pressione lunga**: sul telefono e sul tablet, tenendo il dito fermo su una scena, un capitolo, un file o una scheda della Bibbia si apre il menu che sul computer si apre con il clic destro. Da lì Sposta su e Sposta giù riordinano le scene senza trascinare.
+- **Sincronizzazione su iPhone e iPad**: «Sincronizza ora» dava «popup_failed_to_open» quando Google doveva chiedere di nuovo l'accesso, perché Safari blocca la finestra di Google se non si apre subito dopo il tocco. Ora si apre subito.
+- **Sincronizzazione automatica e copie su Drive**: Dante sincronizza da solo i progetti collegati a Google Drive quando li apri, dopo le modifiche e quando li chiudi o passi a un'altra app, come scegli in Impostazioni › Google Drive. Ogni giorno Drive fa una copia di sicurezza del progetto in DanteSync › Backups (si tengono le ultime 5), che dalla nuvola puoi riprendere come progetto a sé. Nel browser c'è anche **Esci e cancella tutto**, per i dispositivi che non sono tuoi.
+- **Pannelli con il dito**: sul telefono e sul tablet in verticale i pannelli laterali si aprono passando il dito dal bordo sinistro o destro verso l'interno, e si chiudono passandolo indietro.
+- **Guida, telefono e tablet**: il capitolo «Dante nel browser» spiega passo per passo come usare Dante su iPhone, iPad e Android: aggiungerlo alla schermata Home, aprire un romanzo da Google Drive, crearne uno nuovo e aggiornare.
+- **Icone della Bibbia**: i tipi di base (personaggio, luogo, oggetto, evento, gruppo, trama) hanno icone al tratto al posto delle emoji, nella Bibbia, nei file e nelle schede accanto al testo. Un'icona che hai scelto tu resta com'è.
+- **Lunghezze nell'albero**: accanto a ogni scena, capitolo e parte del Manoscritto c'è la sua lunghezza. Si spengono da Altro › Lunghezze nell'albero.
+- **Barra sopra il testo più leggera**: restano Scena, Capitolo e Romanzo, Focus, Schermo intero, la grandezza del testo e Altro, con i nomi accanto alle icone. Macchina da scrivere, la riga evidenziata e la sottolineatura dei nomi della Bibbia sono passate nel menu Altro.
+- **Apertura del capitolo come in un libro**: nel Manoscritto, sopra il primo paragrafo di un capitolo o di una parte, il numero sta piccolo e spaziato (CAPITOLO 1) e il titolo sotto, più grande. Un clic sul titolo lo rinomina come prima.
+- **Stile a riquadri**: in Impostazioni › Aspetto scegli tra lo stile sobrio, a pannelli piatti come finora, e quello a riquadri, dove la pagina, la barra degli strumenti e le sezioni del pannello delle proprietà stanno su fogli staccati con gli angoli arrotondati.
+- **Impostazioni dalla schermata iniziale**: il pulsante Impostazioni, accanto all'esempio e all'aiuto, apre le impostazioni di Dante (aspetto, testo, scrittura, scorciatoie, aggiornamenti) anche senza un romanzo aperto.
+- **Telefono, impostazioni a elenco**: come nelle impostazioni del telefono, prima compare l'elenco delle sezioni; toccandone una si apre a tutto schermo, con ‹ Impostazioni per tornare all'elenco.
+- **Nuovo progetto sul telefono e nel browser**: in Safari, Firefox, sul telefono e sul tablet la schermata iniziale offre Nuovo progetto; il romanzo resta nel browser e puoi sincronizzarlo con Google Drive. Anche un libro importato ora resta, invece di sparire alla chiusura della pagina.
+- **Telefono, campi dentro lo schermo**: gli elenchi a scelta, le scorciatoie e le altre righe lunghe delle impostazioni non escono più dallo schermo.
+- **Telefono, barra in basso**: restano Cerca, Manoscritto, Bibbia, Note e Tabelle; Statistiche, Esportazione, Aiuto, Google Drive, Cestino, Impostazioni e Chiudi progetto sono dietro ⋯. I conteggi in basso stanno su una riga e la bacheca mostra una colonna alla volta, con un tocco di lato per la successiva.
+- **Versione web, aggiornamenti dal telefono**: quando torni a Dante dopo qualche minuto, controlla se c'è una versione nuova e mostra l'avviso con Aggiorna, che salva e ricarica una volta sola. Non serve più chiudere e riaprire l'app.
+- **Telefono, schede e note**: la barra di formattazione compare solo con la tastiera aperta, il titolo sta su una riga e i pulsanti Sposta, Copia ed Elimina sono dietro ⋯.
+- **Telefono, più spazio per leggere**: in lettura la barra in alto e i conteggi in basso spariscono mentre scorri il testo verso il basso e tornano appena scorri verso l'alto. L'avviso delle copie in conflitto diventa un'icona con il numero.
+- **Telefono, sezioni dentro lo schermo**: la Bibbia, le Statistiche, le Tabelle e bacheche e l'Esportazione si adattano alla larghezza del telefono. L'elenco delle viste diventa una striscia da scorrere sopra la vista e le tabelle larghe scorrono di lato da sole.
+- **Google Drive più veloce**: Dante invia e scarica più file insieme e mostra a che punto è («120 di 340 file»).
+- **Progetti su Drive**: nella schermata iniziale, sul telefono, sul tablet e in Safari o Firefox, apri un romanzo sincronizzato su Google Drive da un altro dispositivo. Dante lo tiene nel browser e lo sincronizza con la nuvola.
+- **Google Drive (in prova)**: il pulsante con la nuvola sincronizza il progetto con la cartella DanteSync del tuo Google Drive. Le modifiche fatte su due dispositivi si fondono; se toccano lo stesso punto, quella di Drive resta in una copia accanto. Dante vede solo i file che crea lui.
+- **Telefono, lettura e scrittura**: con la tastiera chiusa il Manoscritto mostra solo il testo; le barre degli strumenti escono dal pulsante ⋯ in alto. I pulsanti dei pannelli sono più grandi e colorati.
+- **Tablet e finestre strette**: sotto i 1080 punti di larghezza il testo prende tutta la finestra e i pannelli laterali si aprono sopra il testo, uno alla volta. Con il tocco pulsanti e righe dell'albero sono alti almeno 44 punti. Sul computer non cambia niente.
+- **Telefono**: sotto i 700 punti le sezioni passano in una barra in basso. Con la tastiera aperta il testo resta sopra la tastiera con il cursore in vista, e la barra di formattazione si appoggia sulla tastiera con un pulsante per chiuderla. Il pannello delle proprietà sale dal basso. Niente resta sotto la tacca o la Dynamic Island, e al tocco i pulsanti sono di almeno 44 × 44 punti.
+
+### Cambiato
+
+- **Virgolette dalla tastiera del telefono**: le virgolette e gli apostrofi curvi che iPhone e iPad mettono da soli seguono le regole di dialogo e tipografia del romanzo, come quelli dritti.
+- **Pagine nel repository**: la guida non rimanda più alla pagina per i tester, alla procedura di rilascio e alla skill per agenti IA, che non sono più pubblicate. Sul sito, «Come si installa» porta al capitolo sull'installazione della guida.
 - **Sito**: la sezione «Nel browser, su tablet e telefono» di dante.lucadj.eu spiega come aggiungere Dante alla schermata Home e collegare Google Drive, con le schermate di iPad e iPhone. Il sito ora si fa trovare meglio dai motori di ricerca.
 
 ### Corretto
+
+- **Icona sull'iPhone**: aggiunto alla schermata Home, Dante mostrava una «D» al posto della sua icona. Per vedere quella giusta togli l'icona dalla schermata Home e aggiungila di nuovo.
+- **Schermo intero sull'iPad e sul telefono**: senza mouse e senza Esc non si poteva più uscire. Ora in schermo intero c'è un piccolo cerchio con la **×** in alto a destra, su ogni dispositivo.
+- **Versione web, avvio dopo un aggiornamento**: se il sito cambiava mentre il browser scaricava la versione nuova, Dante poteva non avviarsi più («Importing a module script failed»). Ora scarica sempre la pagina dal sito e, se un file manca all'avvio, butta via la copia tenuta dal browser e riparte da sola; la schermata di errore ha anche il pulsante «Scarica di nuovo Dante e riavvia». I romanzi non vengono toccati.
+- **iPad e finestre strette**: nelle impostazioni e nell'esportazione la Tipografia non esce più dallo schermo; l'anteprima va sotto le scelte quando accanto non c'è posto, e gli elenchi a scelta non si allargano oltre la pagina.
+- **Telefono, barra in alto**: i pulsanti ⋯ e del pannello di destra stanno sul bordo destro, non più accanto al nome della sezione.
 
 ## 1.3.0-beta.2 · 26 dicembre 2026
 

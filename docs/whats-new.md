@@ -8,9 +8,52 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Changed
 
+### Fixed
+
+## 1.3.0 · December 28, 2026
+
+### New
+
+- **DanteSync folder protected**: on the computer Dante no longer opens a novel from the DanteSync folder of Google Drive for desktop, which it uses for syncing, and says what to open instead. A browser cannot notice, as it does not see the folder's path.
+- **Long press menus**: on a phone or tablet, keeping your finger still on a scene, a chapter, a file or a Bible card opens the menu a right click opens on a computer. From there Move up and Move down reorder scenes without dragging.
+- **Sync on iPhone and iPad**: “Sync now” gave “popup_failed_to_open” when Google had to ask for access again, because Safari blocks Google's window unless it opens right after the tap. Now it opens at once.
+- **Automatic sync and backups on Drive**: Dante syncs the projects linked to Google Drive by itself when you open them, after your changes and when you close them or switch to another app, as you choose in Settings › Google Drive. Every day Drive makes a backup of the project in DanteSync › Backups (the last 5 are kept), which you can bring back from the cloud as a project of its own. In the browser there is also **Sign out and erase everything**, for devices that are not yours.
+- **Panels with a finger**: on a phone and on a tablet held upright the side panels open when you slide a finger from the left or right edge inwards, and close when you slide it back.
+- **Guide, phones and tablets**: the chapter “Dante in the browser” explains step by step how to use Dante on an iPhone, an iPad and Android: adding it to the Home Screen, opening a novel from Google Drive, creating a new one and updating.
+- **Bible icons**: the default kinds (character, place, object, event, group, plotline) have line icons instead of emoji, in the Bible, in the files and in the sheets beside the text. An icon you chose yourself stays as it is.
+- **Lengths in the tree**: beside every scene, chapter and part of the Manuscript is its length. Turn them off from More › Lengths in the tree.
+- **Lighter bar above the text**: Scene, Chapter and Novel, Focus, Full screen, the text size and More stay, with their names beside the icons. Typewriter, the highlighted line and the underlining of the Bible's names have moved into the More menu.
+- **Chapter opening as in a book**: in the Manuscript, above the first paragraph of a chapter or a part, the number stands small and spaced (CHAPTER 1) with the title below it, larger. A click on the title renames it as before.
+- **Cards style**: in Settings › Appearance choose between the plain style, with flat panels as so far, and the cards style, where the page, the toolbar and the sections of the properties panel stand on separate sheets with round corners.
+- **Settings from the start screen**: the Settings button, beside the example and the help, opens Dante's settings (appearance, text, writing, shortcuts, updates) with no novel open.
+- **Phone, settings as a list**: as in the phone's own settings, the list of sections comes first; tapping one opens it full screen, with ‹ Settings to go back to the list.
+- **New project on the phone and in the browser**: in Safari, Firefox, on the phone and the tablet the start screen offers New project; the novel stays in the browser and you can sync it with Google Drive. An imported book now stays too, instead of vanishing when the page closes.
+- **Phone, fields within the screen**: drop-down lists, shortcuts and the other long rows of the settings no longer run off the screen.
+- **Phone, bar at the bottom**: Search, Manuscript, Bible, Notes and Tables stay; Statistics, Export, Help, Google Drive, Trash, Settings and Close project wait behind ⋯. The counts at the foot keep to one line and the board shows one column at a time, a swipe away from the next.
+- **Web version, updates on the phone**: coming back to Dante after a few minutes, it checks for a new version and shows the notice with Update, which saves and reloads once. No more closing and reopening the app.
+- **Phone, cards and notes**: the formatting bar shows only with the keyboard open, the title keeps to one line and the Move, Copy and Delete buttons wait behind ⋯.
+- **Phone, more room to read**: while reading, the bar at the top and the counts at the foot slip away as the text scrolls down and come back as soon as it scrolls up. The warning of the conflict copies becomes an icon with the number.
+- **Phone, sections fit the screen**: the Bible, Statistics, Tables and boards and Export fit the phone's width. The list of views becomes a strip above the view that scrolls sideways, and wide tables scroll sideways on their own.
+- **Faster Google Drive**: Dante sends and fetches several files at once and shows how far it got (“120 of 340 files”).
+- **Projects on Drive**: on the start screen, on the phone, the tablet and in Safari or Firefox, open a novel synced to Google Drive from another device. Dante keeps it in the browser and syncs it with the cloud.
+- **Google Drive (in testing)**: the cloud button syncs the project with the DanteSync folder of your Google Drive. Changes made on two devices are merged; when they touch the same place, Drive's stays in a copy beside it. Dante sees only the files it makes.
+- **Phone, reading and writing**: with the keyboard closed the Manuscript shows only the text; the toolbars come out from the ⋯ button at the top. The buttons of the panels are bigger and coloured.
+- **Tablets and narrow windows**: below 1080 points of width the text fills the window and the side panels open over the text, one at a time. With touch, buttons and the rows of the tree are at least 44 points high. Nothing changes on a computer.
+- **Phone**: below 700 points the sections move to a bar along the bottom. With the keyboard open the text stays above it with the cursor in view, and the formatting bar sits on the keyboard with a button that closes it. The properties panel rises from the bottom. Nothing stays under the notch or the Dynamic Island, and with touch buttons are at least 44 × 44 points.
+
+### Changed
+
+- **Quotes from a phone keyboard**: the curly quotes and apostrophes that iPhone and iPad put in by themselves follow the novel's dialogue and typography rules, as straight ones do.
+- **Pages in the repository**: the guide no longer points to the testers' page, the release procedure and the skill for AI agents, which are no longer published. On the Italian site, the installation link leads to the guide's chapter on installing.
 - **Website**: the section “In the browser, on tablets and phones” of dante.lucadj.eu explains how to add Dante to the Home Screen and connect Google Drive, with screenshots of an iPad and an iPhone. Search engines now find the site more easily.
 
 ### Fixed
+
+- **Icon on iPhone**: added to the Home Screen, Dante showed a "D" instead of its icon. To get the right one, remove the icon from the Home Screen and add it again.
+- **Full screen on iPad and phone**: without a mouse or Esc there was no way out. Now in full screen a small circle with an **×** sits at the top right, on every device.
+- **Web version, starting after an update**: if the site changed while the browser was downloading the new version, Dante could stop starting (“Importing a module script failed”). Now it always takes the page from the site and, if a file is missing at the start, it throws away the copy kept by the browser and starts again by itself; the error screen also has a “Download Dante again and restart” button. The novels are not touched.
+- **iPad and narrow windows**: in the settings and the export, Typography no longer runs off the screen; the preview goes under the choices when there is no room beside them, and the drop-down lists no longer grow wider than the page.
+- **Phone, bar at the top**: the ⋯ button and the right panel's button sit on the right edge, no longer beside the section's name.
 
 ## 1.3.0-beta.2 · December 26, 2026
 
