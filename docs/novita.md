@@ -8,6 +8,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Cambiato
 
+- **Guida**: tolto il capitolo sull'apertura del progetto con un altro programma. Il romanzo resta una cartella di file Markdown, che si aprono con qualsiasi editor di testo.
+- **Salvataggio più sicuro**: sul computer ogni file viene scritto fino in fondo sul disco prima di prendere il posto del precedente, così uno spegnimento improvviso non può lasciare una scena vuota.
 - **Licenza**: da questa versione Dante è distribuito con licenza GNU AGPL 3.0 o successiva, al posto della MIT. Per chi scrive non cambia nulla: Dante resta gratuito e il codice resta pubblico. Chi distribuisce una versione modificata, o la offre in rete, deve pubblicarne il codice con la stessa licenza.
 
 ### Corretto

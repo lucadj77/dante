@@ -8,6 +8,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Changed
 
+- **Guide**: the chapter about opening the project with another program is gone. The novel is still a folder of Markdown files, which open in any text editor.
+- **Safer saving**: on the computer each file is written all the way to the disk before it takes the place of the one before, so a sudden shutdown cannot leave a scene empty.
 - **License**: from this version Dante is released under the GNU AGPL 3.0 or later, instead of MIT. Nothing changes for writers: Dante stays free and its code stays public. Anyone who distributes a modified version, or offers it over a network, must publish its code under the same license.
 
 ### Fixed
