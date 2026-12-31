@@ -906,6 +906,7 @@ Dante può tenere una copia del progetto nel tuo Google Drive, per ritrovarlo su
 - Se nella nuvola scegli una cartella di Drive con un nome diverso dal romanzo aperto, Dante avvisa: unendoli, i file dei due progetti si mescolano. L'esempio non si sincronizza.
 - Se hai svuotato tu la cartella del romanzo su Drive (per esempio perché ci erano finiti file di un altro progetto), Dante non cancella niente qui e lo dice. Con **Ricomincia da questo dispositivo** rimanda a Drive il romanzo com'è su questo dispositivo, come la prima volta; sugli altri dispositivi riaprilo da **Progetti su Drive**.
 - Non aprire con Dante la cartella DanteSync attraverso Drive per desktop: i file salvati da lì sfuggono alla sincronizzazione. L'app per computer se ne accorge e rifiuta di aprirla, spiegando perché; nel browser (Chrome, Edge, Brave) Dante non vede il percorso completo della cartella e non può accorgersene, quindi fai attenzione tu. Sincronizza dalla finestra **Google Drive**; per una copia di sicurezza usa **Riprendi**.
+- Dove resta l'accesso a Google: su Windows in Gestione credenziali; su Mac e Linux in un file nella cartella dei dati di Dante, che solo il tuo utente può leggere. Sul Mac non sta nel Portachiavi perché macOS chiederebbe la password a ogni aggiornamento di Dante. **Scollega Google Drive** cancella l'accesso.
 
 ## 20. Aggiornamenti
 
