@@ -5,7 +5,8 @@
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { projectKey } from "$lib/platform";
-  import { tick, type Snippet } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
+  import { lastPlace, rememberPlace, type Level } from "./lastPlace";
   import { enclosing, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
   import { splitNote } from "$lib/core/frontmatter";
   import { StaleUndoError, type Project, type StructureChange } from "$lib/core/project";
@@ -69,9 +70,11 @@
   }
   let { project, rev, diskRev, fullscreen = $bindable(), onReload, onDiskChange, reveal, onShow, beside = null, onGamebookChecks }: Props = $props();
 
-  type Level = "scene" | "chapter" | "part" | "novel";
-  let level = $state<Level>("chapter");
-  let selected = $state<string | null>(null);
+  // The novel opens where it was left on this computer.
+  const placeKey = untrack(() => projectKey(project.fs));
+  const leftAt = placeKey ? lastPlace(placeKey) : null;
+  let level = $state<Level>(leftAt?.level ?? "chapter");
+  let selected = $state<string | null>(leftAt?.selected ?? null);
   /** Scenes chosen together with Cmd/Ctrl+click, to merge them. */
   let chosen = $state<string[]>([]);
   let active = $state<string | null>(null);
@@ -141,6 +144,13 @@
   }
   $effect(() => {
     if (selected) onShow(selected);
+  });
+  $effect(() => {
+    if (placeKey && selected) rememberPlace(placeKey, { selected, level });
+  });
+  // The text scrolls to the scene left last time, unless a link asks for another place.
+  onMount(() => {
+    if (leftAt && !reveal && findIn(tree, leftAt.selected)) void bringIntoView(leftAt.selected);
   });
   // The scene sheets and the views beside follow the scene picked or written.
   $effect(() => {

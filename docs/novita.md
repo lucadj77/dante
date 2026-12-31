@@ -6,6 +6,10 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Riprendi da dove eri**: riaprendo un romanzo, Dante torna alla scena e alla vista (scena, capitolo o romanzo) in cui l'avevi lasciato su quel computer, invece di ripartire dalla prima scena.
+- **Copie di sicurezza mentre scrivi**: sul computer, oltre che alla chiusura, Dante può fare una copia ogni tot minuti mentre il progetto è aperto, solo se qualcosa è cambiato. Si accende in Impostazioni › Copie di sicurezza scegliendo l'intervallo; all'inizio è spento.
+- **Appunto veloce**: un comando crea al volo una nota con data e ora nella cartella «Appunti veloci» del Laboratorio e la apre. Sul telefono è nel menu Altro; sul computer scrivi `> appunto` nella ricerca.
+
 ### Cambiato
 
 - **Guida**: tolto il capitolo sull'apertura del progetto con un altro programma. Il romanzo resta una cartella di file Markdown, che si aprono con qualsiasi editor di testo.
