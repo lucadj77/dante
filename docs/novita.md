@@ -6,6 +6,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Scaletta e Bibbia esportabili**: in **Esportazione**, **Cosa esportare** crea anche la scaletta (capitoli e scene con sinossi, stato e lunghezza) e la Bibbia (le schede per tipo, con proprietà e testo), in Word, PDF, EPUB o Markdown.
+
 ### Cambiato
 
 ### Corretto

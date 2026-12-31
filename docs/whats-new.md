@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Outline and Story Bible to export**: in **Export**, **What to export** also makes the outline (chapters and scenes with synopsis, status and length) and the Story Bible (the cards by type, with properties and text), in Word, PDF, EPUB or Markdown.
+
 ### Changed
 
 ### Fixed

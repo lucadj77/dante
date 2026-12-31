@@ -73,6 +73,21 @@ test("exports the novel to Word", async ({ page }) => {
   expect(xml).toContain("Capitolo");
 });
 
+test("exports the outline of the novel as a document of its own", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="export"]').click();
+  await page.getByRole("radio", { name: /Word/ }).check();
+  await page.getByLabel("Cosa esportare").selectOption("outline");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Esporta DOCX" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/_Scaletta\.docx$/);
+  const zip = unzipSync(new Uint8Array(await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks))));
+  const xml = strFromU8(zip["word/document.xml"]);
+  expect(xml).toContain("Due bravi fermano don Abbondio");
+  expect(xml).not.toContain("Quel ramo del lago di Como");
+});
+
 test("shows the scenes on a board, with a card to change them", async ({ page }) => {
   await openSample(page);
   await page.locator('nav button[data-section="views"]').click();
