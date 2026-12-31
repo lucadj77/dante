@@ -116,7 +116,7 @@ function defaults(): AppSettings {
     backupFolder: "",
     backupOnClose: true,
     backupKeep: 10,
-    backupEvery: 30,
+    backupEvery: 0,
     statusBar: true,
     sprintMinutes: 25,
     sprintWords: 0,
