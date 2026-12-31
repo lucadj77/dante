@@ -9,6 +9,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Riprendi da dove eri**: riaprendo un romanzo, Dante torna alla scena e alla vista (scena, capitolo o romanzo) in cui l'avevi lasciato su quel computer, invece di ripartire dalla prima scena.
 - **Copie di sicurezza mentre scrivi**: sul computer, oltre che alla chiusura, Dante può fare una copia ogni tot minuti mentre il progetto è aperto, solo se qualcosa è cambiato. Si accende in Impostazioni › Copie di sicurezza scegliendo l'intervallo; all'inizio è spento.
 - **Appunto veloce**: un comando crea al volo una nota con data e ora nella cartella «Appunti veloci» del Laboratorio e la apre. Sul telefono è nel menu Altro; sul computer scrivi `> appunto` nella ricerca.
+- **Word con revisioni e commenti veri**: nell'esportazione in Word puoi tenere le revisioni in sospeso e i commenti. Chi apre il file in Word li trova come revisioni da accettare o rifiutare e come commenti a margine, con il nome di chi li ha scritti.
+- **Riportare un file corretto in Word**: quando il file esportato torna corretto, **Esportazione** > **Riporta un file corretto in Word…** scrive le differenze nelle scene come revisioni da accettare o rifiutare, con i commenti di chi ha corretto. Funziona anche se chi corregge non ha usato le revisioni di Word.
 
 ### Cambiato
 

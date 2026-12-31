@@ -129,6 +129,7 @@
     list.push({ label: t("help.title"), run: () => openHelp() });
     list.push({ label: t("trash.title"), run: () => (showTrash = true) });
     list.push({ label: t("sync.title"), run: () => (showSync = true) });
+    list.push({ label: t("corrected.open"), run: () => (showCorrected = true) });
     const flag = (on: boolean, name: string, run: () => void) => list.push({ label: t(on ? "command.hide" : "command.show", { name }), run });
     const setting = (key: "formatBar" | "statusBar" | "lineHighlight" | "namedNotes", name: string) =>
       flag(app.settings[key], name, () => saveAppSettings({ ...app.settings, [key]: !app.settings[key] }));
@@ -666,6 +667,7 @@
     return project.conflicts;
   });
   let showConflicts = $state(false);
+  let showCorrected = $state(false);
   let showSync = $state(false);
   /** A dot on the cloud: a sync running, or one that needs the writer. */
   const syncMark = $derived(syncStatus.phase ? "running" : syncStatus.error ? "error" : syncStatus.needsTap ? "tap" : undefined);
@@ -790,6 +792,19 @@
     }}
     {onOpenProject}
   />
+{/if}
+
+{#if showCorrected}
+  {#await import("./CorrectedDialog.svelte") then { default: CorrectedDialog }}
+    <CorrectedDialog
+      {project}
+      onClose={() => (showCorrected = false)}
+      onDone={async () => {
+        await reload();
+        diskRev++;
+      }}
+    />
+  {/await}
 {/if}
 
 {#if showConflicts && conflicts.length}
@@ -994,7 +1009,7 @@
         />
       {/key}
     {:else if section === "export"}
-      {#await import("./ExportView.svelte") then { default: ExportView }}<ExportView {project} onSaved={reload} />{/await}
+      {#await import("./ExportView.svelte") then { default: ExportView }}<ExportView {project} onSaved={reload} onBringBack={() => (showCorrected = true)} />{/await}
     {:else if section === "settings"}
       {#await import("./SettingsView.svelte") then { default: SettingsView }}<SettingsView {project} onSaved={reload} onGo={go} {onOpenProject} />{/await}
     {:else if section === "gamebook"}
