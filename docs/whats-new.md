@@ -9,6 +9,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Pick up where you were**: when you open a novel again, Dante goes back to the scene and the view (scene, chapter or novel) you left it in on that computer, instead of starting from the first scene.
 - **Backups while you write**: on the computer, besides at closing, Dante can make a backup every so many minutes while the project is open, only if something changed. It is turned on in Settings › Backups by choosing the interval; at first it is off.
 - **Quick note**: a command makes at once a note with date and time in the "Quick notes" folder of the Laboratory and opens it. On a phone it is in the More menu; on the computer write `> quick` in the search.
+- **Word with real revisions and comments**: in the Word export you can keep the pending revisions and the comments. Whoever opens the file in Word finds them as tracked changes to accept or reject and as comments in the margin, with the name of who wrote them.
+- **Bringing back a file corrected in Word**: when the exported file comes back corrected, **Export** > **Bring back a file corrected in Word…** writes the differences into the scenes as revisions to accept or reject, with the comments of who corrected. It works even if whoever corrects did not use Word's tracked changes.
 
 ### Changed
 

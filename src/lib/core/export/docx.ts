@@ -3,11 +3,18 @@ import {
   AlignmentType,
   BorderStyle,
   Bookmark,
+  BookmarkEnd,
+  BookmarkStart,
   Document,
   Footer,
   Header,
   HeadingLevel,
+  CommentRangeEnd,
+  CommentRangeStart,
+  CommentReference,
+  DeletedTextRun,
   FootnoteReferenceRun,
+  InsertedTextRun,
   ImageRun,
   InternalHyperlink,
   LineRuleType,
@@ -32,6 +39,7 @@ import {
 } from "docx";
 import { HEADING_KINDS, PAGE_SIZES, separatorParts, surnames, type DocxSettings, type GamebookExportSettings, type HeadingStyle, type Separator } from "../settings";
 import type { Block, Book, BookEntry, BookImage, Run } from "./book";
+import type { RunComment } from "./revisions";
 import type { CellAlign } from "../tables";
 
 /** The colour mixed with white, `amount` of it kept: the background of a gamebook's box. */
@@ -132,22 +140,82 @@ function footnote(items: Run[]): TextRun {
   return new FootnoteReferenceRun(id) as unknown as TextRun;
 }
 
+/** Changes and comments kept in the document being written (see revisions.ts). */
+let changes = 0;
+let comments: { id: number; author: string; date: Date; children: Paragraph[]; parentId?: number }[] = [];
+/** The numbers Word knows the comments of each thread by. */
+let threadIds = new Map<RunComment[], number[]>();
+/** The name Word shows for a change or a comment nobody signed. */
+const UNSIGNED = "Dante";
+
+/** Where the novel ends and the pages after it begin. */
+export const END_MARK = "dante_end";
+
+/**
+ * The name of the invisible bookmark at the start of a scene: from it a copy of the file
+ * corrected in Word finds the scene it belongs to, whatever was changed around it.
+ */
+export function sceneMark(path: string): string {
+  const hash = (seed: number) => {
+    let h = seed;
+    for (let i = 0; i < path.length; i++) h = Math.imul(h ^ path.charCodeAt(i), 0x01000193) >>> 0;
+    return h.toString(16).padStart(8, "0");
+  };
+  return `dante_${hash(0x811c9dc5)}${hash(0x9747b28c)}`;
+}
+
+let marks = 0;
+/** Puts the bookmark at the start of the first paragraph among these. */
+function placeMark(pushed: readonly unknown[], name: string) {
+  const first = pushed.find((b): b is Paragraph => b instanceof Paragraph);
+  if (!first) return;
+  const id = 1_000_000 + marks++;
+  first.addRunToFront(new BookmarkEnd(id) as unknown as TextRun);
+  first.addRunToFront(new BookmarkStart(name, id) as unknown as TextRun);
+}
+
+/** A day as Word writes dates; a change without a date takes today's. */
+function stamp(date: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00Z` : new Date().toISOString().slice(0, 19) + "Z";
+}
+
+/** Where the comments of a thread start, or where they end and Word hangs them in the margin. */
+function commentMarks(mark: NonNullable<Run["comment"]>): (CommentRangeStart | CommentRangeEnd | TextRun)[] {
+  let ids = threadIds.get(mark.thread);
+  if (!ids) {
+    // As Word does: a reply is a comment of its own on the same words, tied to the first.
+    const first = comments.length;
+    ids = mark.thread.map((said, i) => {
+      const id = comments.length;
+      comments.push({ id, author: said.author || UNSIGNED, date: new Date(stamp(said.date)), children: [new Paragraph({ children: [new TextRun(said.text)] })], ...(i ? { parentId: first } : {}) });
+      return id;
+    });
+    threadIds.set(mark.thread, ids);
+  }
+  if (mark.at === "start") return ids.map((id) => new CommentRangeStart(id));
+  return ids.flatMap((id) => [new CommentRangeEnd(id), new TextRun({ children: [new CommentReference(id)] })]);
+}
+
 /**
  * The runs of a paragraph; its images fit `maxWidth` pixels and sit in lines of `fontSize`
  * points. A gamebook's references lead to the bookmark of their paragraph.
  */
 function paragraphRuns(items: Run[], maxWidth = 600, fontSize = 12): (TextRun | ImageRun | InternalHyperlink)[] {
-  const one = (r: Run) =>
-    r.footnote
-      ? footnote(r.footnote)
-      : r.image
-      ? imageRun(r.image, maxWidth, fontSize)
-      : r.lineBreak
-      ? new TextRun({ break: 1 })
-      : new TextRun({ text: r.text, italics: r.italic, bold: r.bold, strike: r.strike, font: r.code ? "Courier New" : undefined, size: r.size ? r.size * 2 : undefined });
+  const text = (r: Run): TextRun => {
+    const look = { text: r.text, italics: r.italic, bold: r.bold, strike: r.strike, font: r.code ? "Courier New" : undefined, size: r.size ? r.size * 2 : undefined };
+    if (!r.rev) return new TextRun(look);
+    // A change kept for Word, which shows it as its own and lets the reader accept or reject it.
+    const by = { id: ++changes, author: r.rev.author || UNSIGNED, date: stamp(r.rev.date) };
+    return (r.rev.kind === "ins" ? new InsertedTextRun({ ...look, ...by }) : new DeletedTextRun({ ...look, ...by })) as unknown as TextRun;
+  };
+  const one = (r: Run) => (r.footnote ? footnote(r.footnote) : r.image ? imageRun(r.image, maxWidth, fontSize) : r.lineBreak ? new TextRun({ break: 1 }) : text(r));
   const out: (TextRun | ImageRun | InternalHyperlink)[] = [];
   for (let i = 0; i < items.length; i++) {
     const link = items[i].link;
+    if (items[i].comment) {
+      out.push(...(commentMarks(items[i].comment!) as unknown as TextRun[]));
+      continue;
+    }
     if (!link) {
       out.push(one(items[i]));
       continue;
@@ -257,6 +325,10 @@ function headingStyles(opts: DocxSettings, typeset: boolean, levels: HeadingLeve
 /** Renders the book as a Word document; `coverPng`, a 2:3 image, fills the first page. */
 export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: string; length?: string }, coverPng?: Uint8Array): Document {
   footnotes = {};
+  changes = 0;
+  marks = 0;
+  comments = [];
+  threadIds = new Map();
   const typeset = opts.profile === "typeset";
   const title = book.title || "Untitled";
   const hasParts = book.entries.some((e) => e.kind === "part");
@@ -372,6 +444,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
         if (separate(i > 0 ? opts.sceneBreak : opts.chapterBreak)) body.push(new Paragraph({ style: "SceneBreak", pageBreakBefore: true, children: [] }));
       }
       started = true;
+      const from = body.length;
       if (scene.heading && book.gamebook) {
         // A gamebook's number: bookmarked, so that the references lead here.
         const gx = book.gamebook;
@@ -383,6 +456,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
         }));
       } else if (scene.heading) body.push(new Paragraph({ heading: HEADINGS[sceneLevel], children: plain(scene.heading) }));
       blocks(scene.blocks, sceneLevel);
+      if (scene.path) placeMark(body.slice(from), sceneMark(scene.path));
     });
   };
   book.entries.forEach(entry);
@@ -415,6 +489,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
   backPage(paratextLabels.authorNote, paratext.authorNote);
   backPage(paratextLabels.acknowledgements, paratext.acknowledgements);
   if (paratext.colophon.trim()) back.push(textParagraphs(paratext.colophon, "Colophon"));
+  placeMark(back.flat(), END_MARK);
 
   const titlePage: (Paragraph | Table)[] = [];
   if (opts.titlePage) {
@@ -527,6 +602,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
     // Word asks to update the table of contents on opening: that is when it gets its page numbers.
     features: contents ? { updateFields: true } : undefined,
     footnotes,
+    comments: comments.length ? { children: comments } : undefined,
     styles: {
       default: {
         document: { run: { font: opts.font, size: opts.fontSize * 2 } },
