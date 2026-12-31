@@ -76,7 +76,7 @@ const WORD = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
 const count = (text: string) => text.match(WORD)?.length ?? 0;
 
 /** Sentences of a paragraph, with where each starts: up to a full stop, question or exclamation mark, or ellipsis. */
-function sentences(paragraph: string): { text: string; at: number }[] {
+export function sentences(paragraph: string): { text: string; at: number }[] {
   const out: { text: string; at: number }[] = [];
   for (const m of paragraph.matchAll(/[^.!?…]+(?:[.!?…]+["'»”’)\]]*|$)/g)) {
     const text = m[0].trim();
@@ -127,18 +127,33 @@ const ADVERBS: Record<string, { test: (word: string) => boolean; not: string }> 
   },
 };
 
-/** The words of a dialogue in a paragraph: between quotes, or after a dialogue dash. */
-function spoken(paragraph: string): number {
+/** Where the characters speak in a paragraph: between quotes, or after a dialogue dash. */
+export function spokenRanges(paragraph: string): { from: number; to: number }[] {
+  const shift = paragraph.length - paragraph.trimStart().length;
   const line = paragraph.trim();
+  const out: { from: number; to: number }[] = [];
   // "— Come, — said Renzo, — it is late.": the dashes take turns between speech and narration.
   if (/^[—–]/.test(line) || /^-\s/.test(line)) {
-    return line
-      .split(/^[—–-]\s?|\s[—–]\s?/)
-      .reduce((n, segment, i) => n + (i % 2 === 1 ? count(segment) : 0), 0);
+    let from = 0;
+    let n = 0;
+    const turn = (to: number) => {
+      if (n % 2 === 1 && to > from) out.push({ from: shift + from, to: shift + to });
+      n++;
+    };
+    for (const m of line.matchAll(/^[—–-]\s?|\s[—–]\s?/g)) {
+      turn(m.index!);
+      from = m.index! + m[0].length;
+    }
+    turn(line.length);
+    return out;
   }
-  let n = 0;
-  for (const m of line.matchAll(/«([^»]*)»|“([^”]*)”|"([^"]*)"/g)) n += count(m[1] ?? m[2] ?? m[3] ?? "");
-  return n;
+  for (const m of line.matchAll(/«[^»]*»|“[^”]*”|"[^"]*"/g)) out.push({ from: shift + m.index! + 1, to: shift + m.index! + m[0].length - 1 });
+  return out;
+}
+
+/** The words of a dialogue in a paragraph. */
+function spoken(paragraph: string): number {
+  return spokenRanges(paragraph).reduce((n, r) => n + count(paragraph.slice(r.from, r.to)), 0);
 }
 
 /** How the text reads, from its sentences, adverbs, dialogue and repeated words. */
@@ -183,7 +198,7 @@ export function styleReport(scenes: StyleScene[], language: string, options: Sty
     const last = new Map<string, number>();
     tokens.forEach((match, i) => {
       // Elided articles and prepositions: "l’amico" is "amico".
-      const word = match[0].toLocaleLowerCase(language).replace(/^\p{L}{1,3}['’]/u, "");
+      const word = match[0].toLocaleLowerCase(language).replace(/^\p{L}{1,5}['’]/u, "");
       if (adverb.test(word) && !notAdverb.has(word)) adverbs.set(word, (adverbs.get(word) ?? 0) + 1);
       if ([...word].length < 4 || stop.has(word) || /^\p{N}+$/u.test(word)) return;
       const before = last.get(word);

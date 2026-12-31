@@ -106,6 +106,35 @@ test("brings back a Word file corrected by someone else as revisions in its scen
   await expect(page.locator(".cm-content").first()).toContainText("ramo");
 });
 
+test("rereads a scene with a lens that marks the dialogue, then the long sentences", async ({ page }) => {
+  await openSample(page);
+  await page.getByRole("treeitem", { name: "L’incontro" }).click();
+  await expect(page.locator(".cm-lens")).toHaveCount(0);
+  await page.getByRole("button", { name: "Altro" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "I dialoghi" }).click();
+  await expect(page.locator(".cm-lens-dialogue").first()).toContainText("Signor");
+  // One lens at a time: choosing another takes the first away.
+  await page.getByRole("button", { name: "Altro" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Le frasi lunghe" }).click();
+  await expect(page.locator(".cm-lens-long").first()).toBeVisible();
+  await expect(page.locator(".cm-lens-dialogue")).toHaveCount(0);
+  // The label on the bar says a lens is on, and turns it off.
+  await page.getByTitle("Una lente di revisione è accesa: clic per spegnerla").click();
+  await expect(page.locator(".cm-lens")).toHaveCount(0);
+});
+
+test("lists what to look at before handing the novel in, and opens the scene", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="stats"]').click();
+  const checks = page.getByTestId("checks");
+  await expect(checks.getByRole("heading", { name: "Controlli prima di consegnare" })).toBeVisible();
+  await checks.getByText("Commenti e revisioni ancora aperti").click();
+  await expect(checks).toContainText("revisioni: 2 · commenti: 1");
+  await checks.getByRole("button", { name: "L’incontro" }).click();
+  await expect(page.locator(".cm-content").first()).toBeVisible();
+  await expect(page.getByRole("treeitem", { name: "L’incontro" })).toHaveAttribute("aria-selected", "true");
+});
+
 test("shows the scenes on a board, with a card to change them", async ({ page }) => {
   await openSample(page);
   await page.locator('nav button[data-section="views"]').click();
