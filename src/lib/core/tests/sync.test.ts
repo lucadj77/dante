@@ -207,3 +207,65 @@ describe("starting again", () => {
     });
   });
 });
+
+describe("files the system says are as they were", () => {
+  /** A disk that tells when each file was written, and notes which ones are read. */
+  class DiskFs extends MemoryFs {
+    read: string[] = [];
+    private clock = 0;
+    private times = new Map<string, number>();
+    async writeText(path: string, content: string) {
+      this.times.set(path, ++this.clock);
+      await super.writeText(path, content);
+    }
+    async rename(from: string, to: string) {
+      await super.rename(from, to);
+      this.times.set(to, this.times.get(from) ?? 0);
+    }
+    async readBytes(path: string) {
+      this.read.push(path);
+      return super.readBytes(path);
+    }
+    async signatures(skip: string[]) {
+      return new Map([...this.files].filter(([p]) => !skip.includes(p.split("/")[0])).map(([p, text]) => [p, `${text.length}:${this.times.get(p) ?? 0}`]));
+    }
+  }
+
+  it("reads again only what changed, and still sends, fetches and deletes the right files", async () => {
+    const fs = new DiskFs({ "dante.yaml": "title: A\n", "Manuscript/010 A.md": "Uno.", "Manuscript/020 B.md": "Due.", "Manuscript/030 C.md": "Tre." });
+    const remote = new MemoryRemote();
+    await syncProject(fs, remote, options);
+    fs.read = [];
+    expect((await syncProject(fs, remote, options)).uploaded).toEqual([]);
+    expect(fs.read).toEqual([]);
+
+    // Same length: only the time tells.
+    await fs.writeText("Manuscript/010 A.md", "Sei.");
+    fs.read = [];
+    expect((await syncProject(fs, remote, options)).uploaded).toEqual(["Manuscript/010 A.md"]);
+    expect(new Set(fs.read)).toEqual(new Set(["Manuscript/010 A.md"]));
+
+    // Changed there: what is here is read once more before it is replaced.
+    const b = (await remote.list()).find((f) => f.path === "Manuscript/020 B.md")!;
+    await remote.upload(b.path, new TextEncoder().encode("Due e mezzo."), b.id);
+    const c = (await remote.list()).find((f) => f.path === "Manuscript/030 C.md")!;
+    await remote.remove(c.id);
+    const report = await syncProject(fs, remote, options);
+    expect(report.downloaded).toEqual(["Manuscript/020 B.md"]);
+    expect(report.trashedHere).toEqual(["Manuscript/030 C.md"]);
+    expect(await fs.readText("Manuscript/020 B.md")).toBe("Due e mezzo.");
+    fs.read = [];
+    await syncProject(fs, remote, options);
+    expect(await syncProject(fs, remote, options)).toMatchObject({ uploaded: [], downloaded: [], conflicts: [] });
+  });
+
+  it("follows a file renamed here without reading it", async () => {
+    const fs = new DiskFs({ "dante.yaml": "title: A\n", "Manuscript/010 A.md": "Uno." });
+    const remote = new MemoryRemote();
+    await syncProject(fs, remote, options);
+    await fs.rename("Manuscript/010 A.md", "Manuscript/020 A.md");
+    const report = await syncProject(fs, remote, options);
+    expect(report.renamed).toEqual([{ from: "Manuscript/010 A.md", to: "Manuscript/020 A.md" }]);
+    expect((await remote.list()).map((f) => f.path).sort()).toEqual(["Manuscript/020 A.md", "dante.yaml"]);
+  });
+});

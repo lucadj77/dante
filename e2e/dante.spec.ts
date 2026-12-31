@@ -545,10 +545,14 @@ test("brings the bars out at the top edge in full screen and hides them again", 
   const bars = page.locator(".bars.edge-top");
   await expect(bars).toBeVisible();
   await expect(bars).not.toHaveClass(/shown/);
+  // The browser goes to full screen after Dante does, and a move made meanwhile can be lost.
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
   // The mouse rests on the top edge: the bars come out, and stay while it is over them.
-  await page.mouse.move(400, 300);
-  await page.mouse.move(400, 1);
-  await expect(bars).toHaveClass(/shown/);
+  await expect(async () => {
+    await page.mouse.move(400, 300);
+    await page.mouse.move(400, 1);
+    await expect(bars).toHaveClass(/shown/, { timeout: 1000 });
+  }).toPass();
   await page.mouse.move(400, 20);
   await page.waitForTimeout(500);
   await expect(bars).toHaveClass(/shown/);
@@ -587,4 +591,25 @@ test("jots a quick note down from the commands", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Note" })).toBeVisible();
   await expect(page.getByText(/^Appunto \d{4}-\d{2}-\d{2} \d{2}\.\d{2}$/).first()).toBeVisible();
   await expect(page.getByText("Appunti veloci").first()).toBeVisible();
+});
+
+test("draws a diagram, formulas included, also where regular expressions cannot look behind", async ({ page }) => {
+  // The Mac window on macOS 10.15 is Safari 15.6: a library that builds such an expression fails there.
+  await page.addInitScript(() => {
+    const refuse = (source: unknown) => {
+      if (/\(\?<[=!]/.test(String(source instanceof Object && "source" in source ? source.source : source))) throw new SyntaxError("Invalid regular expression: invalid group specifier name");
+    };
+    window.RegExp = new Proxy(RegExp, {
+      construct: (target, args) => (refuse(args[0]), new target(...(args as [string, string?]))),
+      apply: (target, _self, args) => (refuse(args[0]), target(...(args as [string, string?]))),
+    });
+  });
+  await openSample(page);
+  await page.locator(".cm-content").first().click();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.insertText('```mermaid\nflowchart TD\n  a["1 · Inizio"] --> b["$$x^2$$"]\n```\n\n');
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator(".md-mermaid-box svg .node")).toHaveCount(2);
+  await expect(page.locator(".md-mermaid-box .katex, .md-mermaid-box math").first()).toBeAttached();
+  await expect(page.locator(".md-mermaid-error")).toHaveCount(0);
 });

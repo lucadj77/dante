@@ -8,6 +8,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Cambiato
 
+- **Sincronizzazione più leggera**: sul computer Dante rilegge solo i file cambiati dall'ultima sincronizzazione con Google Drive, non più tutto il romanzo ogni volta.
+
 ### Corretto
 
 ## 1.4.0-beta.2 · 31 dicembre 2026

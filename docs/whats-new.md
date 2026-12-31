@@ -8,6 +8,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Changed
 
+- **Lighter sync**: on a computer Dante reads again only the files changed since the last sync with Google Drive, no longer the whole novel every time.
+
 ### Fixed
 
 ## 1.4.0-beta.2 · December 31, 2026

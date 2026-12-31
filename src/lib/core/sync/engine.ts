@@ -7,6 +7,9 @@
 //
 //   .dante/sync.json   { "version": 1, "files": { "Manuscript/010 Arrival.md": { "id": "1AbC…", "md5": "9e10…" } } }
 //
+// Where the system tells the size and modification time of the files, the registry also keeps
+// them with each file's checksum ("seen"): a file still as it was is not read again.
+//
 // Files deleted on one side go on the other side to the trash: Dante's here, Drive's there.
 // Of Dante's own data only the writing logs are synced: the same person writing on the
 // phone and on the computer has one log, and the two are added up.
@@ -48,6 +51,8 @@ interface SyncState {
   files: Record<string, SyncRecord>;
   /** The project's folder in DanteSync, chosen at the first sync. */
   folder?: string;
+  /** The files as they were read last here: their signature (see ProjectFs) and checksum. */
+  seen?: Record<string, { sig: string; md5: string }>;
   /** When the last sync ended, as an ISO date. */
   last?: string;
   /** When this device last made (or found) a backup on Drive, as an ISO date. */
@@ -201,12 +206,31 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
 
   const local = new Map<string, string>();
   const bytesOf = new Map<string, Uint8Array>();
+  // Taken before the files are read: one that changes in between has an older signature
+  // noted here, so the next sync reads it again.
+  let signatures: Map<string, string> | null = null;
+  try {
+    signatures = (await fs.signatures?.(SKIPPED.filter((name) => name !== ".dante"))) ?? null;
+  } catch {
+    // Without them every file is read.
+  }
+  const seen: NonNullable<SyncState["seen"]> = {};
   const logs = (await fs.exists(SESSIONS_DIR)) ? (await fs.list(SESSIONS_DIR)).filter((e) => !e.isDir).map((e) => e.path) : [];
   for (const path of [...(await listLocal(fs)), ...logs]) {
-    const bytes = await fs.readBytes(path);
-    bytesOf.set(path, bytes);
-    local.set(path, md5(bytes));
+    const sig = signatures?.get(path);
+    const before = state.seen?.[path];
+    let sum: string;
+    if (sig !== undefined && before?.sig === sig) sum = before.md5;
+    else {
+      const bytes = await fs.readBytes(path);
+      bytesOf.set(path, bytes);
+      sum = md5(bytes);
+    }
+    local.set(path, sum);
+    if (sig !== undefined) seen[path] = { sig, md5: sum };
   }
+  /** What a file holds, read now if it did not need reading to be compared. */
+  const contentOf = async (path: string) => bytesOf.get(path) ?? (await fs.readBytes(path));
   const there = new Map<string, RemoteFile>(remoteFiles.map((f) => [f.path, f]));
   const byId = new Map<string, RemoteFile>(remoteFiles.map((f) => [f.id, f]));
 
@@ -258,7 +282,8 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
       await fs.mkdir(dirname(file.path));
       await fs.rename(path, file.path);
       local.set(file.path, local.get(path)!);
-      bytesOf.set(file.path, bytesOf.get(path)!);
+      const bytes = bytesOf.get(path);
+      if (bytes) bytesOf.set(file.path, bytes);
       local.delete(path);
       await moveRecord(path, file.path);
       report.renamed.push({ from: path, to: file.path });
@@ -284,7 +309,7 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     const base = state.files[path]?.md5;
 
     if (mine !== undefined && theirs && mine === theirs.md5) {
-      if (base !== mine) await settle(path, theirs, bytesOf.get(path)!);
+      if (base !== mine) await settle(path, theirs, await contentOf(path));
       return;
     }
     if (mine === undefined && !theirs) {
@@ -309,7 +334,6 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
       }
       return;
     }
-    const bytes = bytesOf.get(path)!;
     if (!theirs) {
       if (base === mine) {
         // Deleted there, unchanged here.
@@ -321,6 +345,7 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
         await forget(path);
         report.trashedHere.push(path);
       } else {
+        const bytes = await contentOf(path);
         const sent = await remote.upload(path, bytes);
         await settle(path, sent, bytes);
         report.uploaded.push(path);
@@ -339,6 +364,7 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
       report.downloaded.push(path);
       return;
     }
+    const bytes = await contentOf(path);
     if (base === theirs.md5) {
       const sent = await remote.upload(path, bytes, theirs.id);
       await settle(path, sent, bytes);
@@ -386,6 +412,8 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
   };
   await Promise.all(Array.from({ length: Math.min(PARALLEL, paths.length) }, worker));
 
+  if (signatures) state.seen = seen;
+  else delete state.seen;
   state.last = new Date().toISOString();
   await fs.writeText(SYNC_STATE, JSON.stringify(state, null, 2) + "\n");
   return report;
