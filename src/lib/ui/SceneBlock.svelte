@@ -22,6 +22,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { ManuscriptNode } from "$lib/core/manuscript";
+  import type { Lens } from "$lib/core/lenses";
   import type { Project } from "$lib/core/project";
   import { createSceneEditor, type SceneEditor } from "$lib/editor/sceneEditor";
   import { gamebookPreview, insertBox } from "$lib/editor/gamebook";
@@ -43,6 +44,7 @@
     raw: boolean;
     typewriter: boolean;
     focusMode: boolean;
+    lens?: Lens | null;
     diskRev: number;
     register: (path: string, handle: SceneHandle | null) => void;
     onSplitScene: (path: string, before: string, after: string) => void;
@@ -195,6 +197,14 @@
   $effect(() => {
     const modes = { typewriter: props.typewriter, focus: props.focusMode, line: app.settings.lineHighlight };
     editor?.setModes(modes);
+  });
+
+  $effect(() => {
+    const lens = props.lens ?? null;
+    const { language, style } = props.project.settings;
+    const options = { language, longSentence: style.longSentence, window: style.repetitionWindow };
+    // Read here too, so that the effect runs again once the editor is there.
+    if (ready) editor?.setLens(lens, options);
   });
 
   $effect(() => {

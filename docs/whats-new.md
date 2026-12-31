@@ -6,6 +6,9 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Lenses for rereading**: from the **More** menu of the manuscript, **Reread highlighting** colours the dialogue, the close repetitions or the long sentences in the text, one thing at a time.
+- **Checks before handing in**: in the Statistics, a list of things to look at before sending the novel: empty scenes or scenes without a synopsis, open comments and revisions, chapters out of scale, names written two ways, characters who go missing for long, cards never used. Each line opens the right place.
+
 ### Changed
 
 ### Fixed

@@ -8,6 +8,7 @@
   import { tick, type Snippet } from "svelte";
   import { enclosing, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
   import { splitNote } from "$lib/core/frontmatter";
+  import type { Lens } from "$lib/core/lenses";
   import { StaleUndoError, type Project, type StructureChange } from "$lib/core/project";
   import { app, appearance, t } from "$lib/state.svelte";
   import Icon from "./Icon.svelte";
@@ -81,6 +82,7 @@
   let raw = $state(false);
   let typewriter = $state(false);
   let focusMode = $state(false);
+  let lens = $state<Lens | null>(null);
   let dragging = $state<string | null>(null);
   let error = $state("");
   let texts = $state<Record<string, string>>({});
@@ -1042,6 +1044,7 @@
       bind:level
       bind:focusMode
       bind:typewriter
+      bind:lens
       bind:moreOpen
       parts={project.settings.structure.parts}
       {fullscreen}
@@ -1101,6 +1104,7 @@
               {raw}
               {typewriter}
               {focusMode}
+              {lens}
               {diskRev}
               {register}
               onSplitScene={splitScene}
