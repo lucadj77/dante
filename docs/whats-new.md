@@ -10,6 +10,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+- **Underlined names**: in a scene with a comment or a revision in the middle of a line, the underlining of the Story Bible's names and their exclusion from the spelling checker could stop working. They now stay on.
+
 ## 1.3.0 · December 28, 2026
 
 ### New

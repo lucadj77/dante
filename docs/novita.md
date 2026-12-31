@@ -10,6 +10,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+- **Nomi sottolineati**: in una scena con un commento o una revisione a metà riga, la sottolineatura dei nomi della Bibbia e la loro esclusione dal controllo ortografico potevano smettere di funzionare. Ora restano attive.
+
 ## 1.3.0 · 28 dicembre 2026
 
 ### Nuovo
