@@ -161,7 +161,13 @@ export const CLOSE_WAIT = 20_000;
  */
 export function startAutoSync(project: Project, onChanged: () => Promise<void>): () => void {
   if (!syncable(project)) return () => {};
-  const auto = () => void runSync(project, { onChanged }).catch(() => {});
+  const auto = () =>
+    void runSync(project, { onChanged })
+      // A file written while the sync ran was left as it is: it is compared again soon.
+      .then((report) => {
+        if (report?.postponed.length && app.settings.syncAfterSave) afterSave();
+      })
+      .catch(() => {});
   const cleanups: (() => void)[] = [];
   syncStatus.error = "";
   syncStatus.needsTap = false;
@@ -173,14 +179,14 @@ export function startAutoSync(project: Project, onChanged: () => Promise<void>):
   }
 
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  const afterSave = () => {
+  function afterSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function fire() {
       // Still typing: wait for the text to be saved.
       if (unsaved(project)) saveTimer = setTimeout(fire, AFTER_SAVE);
       else auto();
     }, AFTER_SAVE);
-  };
+  }
   cleanups.push(
     onWrites(project.fs, () => {
       if (app.settings.syncAfterSave) afterSave();
