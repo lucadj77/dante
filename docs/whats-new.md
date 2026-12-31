@@ -10,6 +10,10 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+## 1.3.1 · December 31, 2026
+
+### Fixed
+
 - **Sync with Google Drive**: if you were writing in a scene just as Dante was syncing it, and that scene had also changed on another device, the text you had just written could be replaced by the version on Drive. Dante now checks the file again before touching it: if it changed, it is left as it is and compared at the next sync.
 
 ## 1.3.0 · December 28, 2026

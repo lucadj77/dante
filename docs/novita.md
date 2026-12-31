@@ -10,6 +10,10 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+## 1.3.1 · 31 dicembre 2026
+
+### Corretto
+
 - **Sincronizzazione con Google Drive**: se scrivevi in una scena proprio mentre Dante la stava sincronizzando, e quella scena era cambiata anche su un altro dispositivo, il testo appena scritto poteva essere sostituito dalla versione di Drive. Ora Dante controlla di nuovo il file prima di toccarlo: se è cambiato lo lascia com'è e lo confronta alla sincronizzazione successiva.
 
 ## 1.3.0 · 28 dicembre 2026
