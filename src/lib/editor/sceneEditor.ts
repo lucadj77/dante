@@ -9,6 +9,7 @@ import { formatting, type FormattingLabels } from "./formatting";
 import { cursorLine, focusMode, typewriterMode } from "./modes";
 import { lensMarks } from "./lenses";
 import type { Lens, LensOptions } from "$lib/core/lenses";
+import { readingMark } from "./readAloud";
 import { livePreview } from "./livePreview";
 import { textLayout } from "./layout";
 import { tableLabels, type TableLabels } from "./tables";
@@ -168,6 +169,7 @@ export function createSceneEditor(options: SceneEditorOptions): SceneEditor {
     options.language ? EditorView.contentAttributes.of({ lang: options.language }) : [],
     modes.of([]),
     lensMode.of([]),
+    readingMark,
     revisions.of([]),
     locked.of([]),
     paragraphMode.of([]),

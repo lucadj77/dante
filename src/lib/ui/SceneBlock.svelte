@@ -12,6 +12,8 @@
     format(action: Action): void;
     /** Splits the scene at the cursor into a new scene or chapter. */
     split(kind: "scene" | "chapter"): void;
+    /** Reads the scene aloud from the cursor, or the selection alone. */
+    readAloud(): void;
     /** In a gamebook, puts a box at the cursor. */
     insertBox(type: BoxType, value: string): void;
     /** In a gamebook, asks for a new paragraph and puts the reference to it at the cursor. */
@@ -23,6 +25,7 @@
   import { onMount } from "svelte";
   import type { ManuscriptNode } from "$lib/core/manuscript";
   import type { Lens } from "$lib/core/lenses";
+  import { readAloud, stopReadingIn } from "./readAloud.svelte";
   import type { Project } from "$lib/core/project";
   import { createSceneEditor, type SceneEditor } from "$lib/editor/sceneEditor";
   import { gamebookPreview, insertBox } from "$lib/editor/gamebook";
@@ -111,6 +114,9 @@
     split(kind) {
       editor?.split(kind);
     },
+    readAloud() {
+      if (editor) readAloud(editor.view, props.project.settings.language);
+    },
     insertBox(type, value) {
       if (editor) insertBox(editor.view, type, value);
     },
@@ -189,6 +195,7 @@
       props.register(path, null);
       collab.destroy();
       shared.detach();
+      if (editor) stopReadingIn(editor.view);
       editor?.destroy();
     };
   });
