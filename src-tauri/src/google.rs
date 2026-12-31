@@ -1,6 +1,6 @@
 //! Signing in to Google for the sync with Drive, in the app: the person signs in in their
 //! browser, Google sends the code back to a port on 127.0.0.1 (loopback with PKCE), and the
-//! refresh token stays in the system's keychain (a file in Dante's data folder on Linux).
+//! refresh token stays in the Windows keychain, or in a file in Dante's data folder on macOS and Linux.
 //! The client secret of a desktop app is not secret for Google; it comes from CI at build time.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
@@ -37,8 +37,11 @@ fn secret() -> Result<&'static str, String> {
     CLIENT_SECRET.filter(|s| !s.is_empty()).ok_or_else(|| "This build of Dante cannot sign in to Google".to_string())
 }
 
-// The refresh token: the keychain on macOS and Windows, a file only Dante reads on Linux.
-#[cfg(not(target_os = "linux"))]
+// The refresh token: Credential Manager on Windows, a file only Dante reads on macOS and Linux.
+// Not the keychain on macOS: Dante is not signed with an Apple Developer ID, so macOS ties the
+// keychain permission to the fingerprint of each build and asked for the password after every
+// update, even after "Always Allow".
+#[cfg(target_os = "windows")]
 mod store {
     fn entry() -> Result<keyring::Entry, String> {
         keyring::Entry::new(super::KEYRING_SERVICE, super::KEYRING_USER).map_err(|e| e.to_string())
@@ -56,14 +59,20 @@ mod store {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(not(target_os = "windows"))]
 mod store {
     use tauri::Manager;
+    fn dir(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+        app.path().app_data_dir().ok()
+    }
     fn path(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
-        Some(app.path().app_data_dir().ok()?.join("google-token"))
+        Some(dir(app)?.join("google-token"))
+    }
+    fn read(app: &tauri::AppHandle) -> Option<String> {
+        std::fs::read_to_string(path(app)?).ok().filter(|s| !s.is_empty())
     }
     pub fn get(app: &tauri::AppHandle) -> Option<String> {
-        std::fs::read_to_string(path(app)?).ok().filter(|s| !s.is_empty())
+        read(app).or_else(|| migrate(app))
     }
     pub fn set(app: &tauri::AppHandle, token: &str) -> Result<(), String> {
         use std::os::unix::fs::OpenOptionsExt;
@@ -82,6 +91,37 @@ mod store {
         if let Some(p) = path(app) {
             let _ = std::fs::remove_file(p);
         }
+        #[cfg(target_os = "macos")]
+        if let Ok(e) = keychain() {
+            let _ = e.delete_credential();
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn keychain() -> Result<keyring::Entry, keyring::Error> {
+        keyring::Entry::new(super::KEYRING_SERVICE, super::KEYRING_USER)
+    }
+
+    /// Up to Dante 1.4.0-beta.1 the token was in the macOS keychain: read it there one last
+    /// time (macOS asks for the password once more) and move it to the file. Tried only once,
+    /// so a Mac without the old entry never touches the keychain again.
+    #[cfg(target_os = "macos")]
+    fn migrate(app: &tauri::AppHandle) -> Option<String> {
+        let marker = dir(app)?.join("google-token-moved");
+        if marker.exists() {
+            return None;
+        }
+        let token = keychain().ok()?.get_password().ok().filter(|s| !s.is_empty());
+        if let Some(t) = &token {
+            set(app, t).ok()?;
+        }
+        let _ = std::fs::write(&marker, b"");
+        token
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    fn migrate(_app: &tauri::AppHandle) -> Option<String> {
+        None
     }
 }
 

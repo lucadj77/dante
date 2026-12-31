@@ -10,6 +10,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+- **Mac, no more Keychain password after every update**: the Google Drive sign-in now stays in a file in Dante's data folder that only your user can read. On the first start of this version macOS asks for the password one last time, to move the sign-in; if you refuse, just connect Google Drive again.
+
 ## 1.4.0-beta.1 · December 31, 2026
 
 ### New

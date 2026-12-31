@@ -906,6 +906,7 @@ Dante can keep a copy of the project in your Google Drive, to find it on your ot
 - If in the cloud you choose a Drive folder whose name differs from the open novel, Dante warns you: joining them mixes the files of the two projects. The example is not synced.
 - If you emptied the novel's folder on Drive yourself (for example because files of another project ended up there), Dante deletes nothing here and says so. **Start again from this device** sends the novel as it is on this device to Drive, as the first time; on your other devices open it again from **Projects on Drive**.
 - Do not open the DanteSync folder with Dante through Drive for desktop: files saved from there escape the sync. The desktop app notices and refuses to open it, saying why; in a browser (Chrome, Edge, Brave) Dante does not see the folder's full path and cannot notice, so take care yourself. Sync from the **Google Drive** window; for a backup use **Bring back**.
+- Where the Google sign-in is kept: on Windows in Credential Manager; on Mac and Linux in a file in Dante's data folder that only your user can read. On the Mac it is not in the Keychain, because macOS would ask for the password after every update of Dante. **Disconnect Google Drive** erases the sign-in.
 
 ## 20. Updates
 
