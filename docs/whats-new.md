@@ -25,6 +25,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 ### Fixed
 
 - **Sync with Google Drive**: if you were writing in a scene just as Dante was syncing it, and that scene had also changed on another device, the text you had just written could be replaced by the version on Drive. Dante now checks the file again before touching it: if it changed, it is left as it is and compared at the next sync.
+- **Underlined names**: in a scene with a comment or a revision in the middle of a line, the underlining of the Story Bible's names and their exclusion from the spelling checker could stop working. They now stay on.
 
 ## 1.3.0 · December 28, 2026
 

@@ -25,6 +25,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 ### Corretto
 
 - **Sincronizzazione con Google Drive**: se scrivevi in una scena proprio mentre Dante la stava sincronizzando, e quella scena era cambiata anche su un altro dispositivo, il testo appena scritto poteva essere sostituito dalla versione di Drive. Ora Dante controlla di nuovo il file prima di toccarlo: se è cambiato lo lascia com'è e lo confronta alla sincronizzazione successiva.
+- **Nomi sottolineati**: in una scena con un commento o una revisione a metà riga, la sottolineatura dei nomi della Bibbia e la loro esclusione dal controllo ortografico potevano smettere di funzionare. Ora restano attive.
 
 ## 1.3.0 · 28 dicembre 2026
 

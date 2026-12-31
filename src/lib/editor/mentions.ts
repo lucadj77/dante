@@ -1,4 +1,4 @@
-import { RangeSetBuilder, StateEffect } from "@codemirror/state";
+import { RangeSetBuilder, StateEffect, type Line, type Text } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { findKnownWords, type NameFound } from "$lib/core/mentions";
 import { linkHandler } from "./links";
@@ -8,21 +8,32 @@ export const NAMES_EVENT = "dante-names";
 
 const refresh = StateEffect.define<null>();
 
+/**
+ * The lines shown, each one once and in order. A line with something hidden inside it, such
+ * as a comment, is shown in two stretches: read twice, its marks would come out of order,
+ * which the editor does not take.
+ */
+export function visibleLines(doc: Text, ranges: readonly { from: number; to: number }[]): Line[] {
+  const out: Line[] = [];
+  let last = 0;
+  for (const { from, to } of ranges) {
+    const end = doc.lineAt(to).number;
+    for (let n = Math.max(doc.lineAt(from).number, last + 1); n <= end; n++) out.push(doc.line(n));
+    last = Math.max(last, end);
+  }
+  return out;
+}
+
 /** The names of the Story Bible in the visible text, dotted underlined. */
 function build(view: EditorView): DecorationSet {
   const handler = view.state.facet(linkHandler);
   const names = handler?.names?.();
   const builder = new RangeSetBuilder<Decoration>();
   if (!names || names.matcher.empty) return builder.finish();
-  for (const { from, to } of view.visibleRanges) {
-    const start = view.state.doc.lineAt(from);
-    const end = view.state.doc.lineAt(to);
-    for (let n = start.number; n <= end.number; n++) {
-      const line = view.state.doc.line(n);
-      for (const found of names.matcher.find(line.text)) {
-        if (found.path === names.own) continue;
-        builder.add(line.from + found.from, line.from + found.to, Decoration.mark({ class: "md-named", attributes: { "data-named": found.path } }));
-      }
+  for (const line of visibleLines(view.state.doc, view.visibleRanges)) {
+    for (const found of names.matcher.find(line.text)) {
+      if (found.path === names.own) continue;
+      builder.add(line.from + found.from, line.from + found.to, Decoration.mark({ class: "md-named", attributes: { "data-named": found.path } }));
     }
   }
   return builder.finish();
@@ -86,13 +97,8 @@ function buildKnown(view: EditorView): DecorationSet {
   const words = view.state.facet(linkHandler)?.knownWords?.();
   const builder = new RangeSetBuilder<Decoration>();
   if (!words?.size) return builder.finish();
-  for (const { from, to } of view.visibleRanges) {
-    const start = view.state.doc.lineAt(from);
-    const end = view.state.doc.lineAt(to);
-    for (let n = start.number; n <= end.number; n++) {
-      const line = view.state.doc.line(n);
-      for (const found of findKnownWords(line.text, words)) builder.add(line.from + found.from, line.from + found.to, known);
-    }
+  for (const line of visibleLines(view.state.doc, view.visibleRanges)) {
+    for (const found of findKnownWords(line.text, words)) builder.add(line.from + found.from, line.from + found.to, known);
   }
   return builder.finish();
 }
