@@ -9,6 +9,9 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **A typeface for readers with dyslexia**: OpenDyslexic is among the editor fonts, already inside Dante (Settings > The text in the editor).
 - **Invented calendars**: a novel can have a calendar of its own, with months, days of the week and eras. The notes' dates, the timeline and sorting follow it (Settings > Calendar).
 - **Dates that do not add up**: the checks before handing in point at dates that do not exist, at what ends before it starts, and at scenes set before the one that precedes them.
+- **Presences**: a new view shows in which scenes, chapters or parts characters, places and objects appear, and how many times.
+- **Graph of relationships**: the cards of the Story Bible joined by their links, with the name of the relationship on the line.
+- **Story outlines**: three acts, hero's journey, seven points or Save the Cat. A view shows which moments have a scene, which are missing and where in the novel they fall.
 
 ### Changed
 

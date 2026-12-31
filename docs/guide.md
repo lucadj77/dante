@@ -597,10 +597,10 @@ Renaming a property rewrites only its name at the top of the files, leaving valu
 
 ### How to
 
-A view shows scenes, chapters or cards of the Story Bible at a glance, as a **Table**, a **List**, **Cards**, a **Board** or a **Timeline**.
+A view shows scenes, chapters or cards of the Story Bible at a glance, as a **Table**, a **List**, **Cards**, a **Board**, a **Timeline**, **Presences**, a **Graph** or the **Structure**.
 
-1. In the section **Tables and boards** a new project already has a board of the scenes by status and a table of the scenes. In a project that has none, press **Create the starting views**; for another view press **New view** and give it a name. Under the name you can choose **what to start from**: a table to set up, the board of the scenes by status, the table of the characters, the timeline of the scenes or the cards of the chapters; then you change it as you like from the view's settings.
-2. At the top choose how to show it (table, list, cards, board, timeline).
+1. In the section **Tables and boards** a new project already has a board of the scenes by status and a table of the scenes. In a project that has none, press **Create the starting views**; for another view press **New view** and give it a name. Under the name you can choose **what to start from**: a table to set up, the board of the scenes by status, the table of the characters, the timeline of the scenes, the cards of the chapters, the presences of the characters, the graph of relationships or the moments of the story; then you change it as you like from the view's settings.
+2. At the top choose how to show it (table, list, cards, board, timeline, presences, graph, structure).
 3. With **⚙ Settings** choose what to list (scenes, chapters and parts, all the notes or a type of the Story Bible), from which folders, with which conditions (**Only when**), how to sort, how to group and which fields to show. At the bottom is **Delete this view**.
 
 The sample project already has four views. The **Board** puts the scenes in columns according to the status:
@@ -617,6 +617,14 @@ The table **Scenes** lists chapter, status, point of view, date and length of ea
 
 *Example:* you want to see only the scenes told by Renzo. Open the table **Scenes**, press **⚙ Settings**, then **+ Add condition**, choose "pov" and write "Renzo". The three scenes of chapter 2 where the point of view is his are left.
 
+Three views look at the novel as a whole:
+
+- **Presences**: the cards of the Story Bible in rows, the chapters in columns. Each coloured box says how many times that person, place or object is named; the colour is stronger where the name returns often. A dot means that the card is linked from a property, for example as the point of view, without ever being named. A click on a box opens the first scene with that name, a click on a title opens the chapter. In the view's **⚙ Settings** you choose which cards to show and whether the columns are scenes, chapters or parts.
+- **Graph**: the cards as names joined by lines. A line is a link from one card to another: if it comes from a property, its name is on the line; if it comes from the text of the card, it is dashed. Drag a name to move it: it stays where you leave it. **Arrange again** lays everything out afresh. Moving over a name leaves only its ties in evidence.
+
+  *Example:* in Elizabeth's card add the property "loves" with the value `[[Mr. Darcy]]`, and in Lady Catherine's "opposes" with `[[Elizabeth Bennet]]`. Two lines appear in the graph, with "loves" and "opposes" written on them.
+- **Structure**: the moments of a story outline (**three acts**, **hero's journey**, **seven points**, **Save the Cat**) and the scenes that hold them. The first time you choose the outline, here or in **Settings** > **Structure**: its moments become the values of a property of the scenes, "beat". Then, for each moment, choose a scene from the menu, or give the moment from the scene's properties. The strip runs from the first to the last page of the novel: the coloured stretch is where that moment usually falls, the dot is where it falls in yours. It is red, with "early" or "late" beside it, when it is more than eight percentage points away.
+
 From the view you can also change the notes:
 
 - **Table**: click a header to sort; click a cell to change the value in the note. Drag the right edge of a header to widen or narrow the column; double click the edge to go back to the automatic widths.
@@ -628,7 +636,7 @@ From the view you can also change the notes:
 Each view is a YAML file in the folder `Views/`, so it syncs with the project and can be written by hand:
 
 ```yaml
-type: kanban            # table, list, cards, kanban, timeline
+type: kanban            # table, list, cards, kanban, timeline, presence, graph, structure
 items: scene            # scene, chapter, note, or a type such as character
 source: Manuscript      # folders to take the notes from; empty = the whole project
 filter:
@@ -639,6 +647,10 @@ groups: [idea, draft, revised, done]   # in this order, even if empty
 fields: [pov, words]    # fields shown; also name, folder, type, words, characters, chapter
 date: date              # timeline only: the property with the date
 end: until              # timeline only: end, optional
+level: scene            # presences only: scene, chapter or part
+counts: false           # presences only: boxes without a number
+relations: [loves]      # graph only: the properties to show; empty = all
+text_links: false       # graph only: without the links in the text
 widths: {name: 320, pov: 140, lane: 260}   # widths in pixels chosen by dragging; lane = columns of the timeline
 ```
 
@@ -646,6 +658,9 @@ widths: {name: 320, pov: 140, lane: 260}   # widths in pixels chosen by dragging
 - The rows of the chapters read and write the properties of the folder note and count the words and the characters of their scenes. In a board grouped by chapter, moving a scene really moves it into that chapter.
 - If a grouping uses a property with allowed values, the columns are those values.
 - Dates allowed in the timeline: `1987`, `1987-03`, `1987-03-12`, negative years, or plain numbers such as the day of the story. With a calendar of the novel (chapter 11), its dates count.
+- **Presences**: a name counts if it is written as in the card or in its aliases, as a whole word, as in the Statistics.
+- **Graph**: two cards that point at each other with the same property are joined by a single line without an arrow. The places chosen by dragging are in the view's file, under `places`. Cards without ties are listed below.
+- **Structure**: the place is the middle of the scene, in percent of the length of the novel in the project's measure (words or characters with spaces). Until the novel is complete the percentages change as you write. If you change the outline, scenes keep the moments they had: those of the outline before are at the end of the list. Outlines are habits, not rules.
 - Each item shows the synopsis under the name, unless the file of the view says `synopsis: false`.
 - Conflict copies, templates and the views themselves never appear.
 

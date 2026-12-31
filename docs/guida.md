@@ -597,10 +597,10 @@ Rinominare una proprietà riscrive solo il suo nome in testa ai file, lasciando 
 
 ### Come si fa
 
-Una vista mostra scene, capitoli o schede della Bibbia in un colpo d'occhio, come **Tabella**, **Lista**, **Schede**, **Bacheca** o **Linea del tempo**.
+Una vista mostra scene, capitoli o schede della Bibbia in un colpo d'occhio, come **Tabella**, **Lista**, **Schede**, **Bacheca**, **Linea del tempo**, **Presenze**, **Grafo** o **Struttura**.
 
-1. Nella sezione **Tabelle e bacheche** un progetto nuovo ha già una bacheca delle scene per stato e una tabella delle scene. In un progetto che non ne ha, premi **Crea le viste di partenza**; per un'altra vista premi **Nuova vista** e dalle un nome. Sotto il nome puoi scegliere **da che cosa partire**: una tabella da impostare, la bacheca delle scene per stato, la tabella dei personaggi, la linea del tempo delle scene o le schede dei capitoli; poi la cambi come vuoi dalle impostazioni della vista.
-2. In alto scegli come mostrarla (tabella, lista, schede, bacheca, linea del tempo).
+1. Nella sezione **Tabelle e bacheche** un progetto nuovo ha già una bacheca delle scene per stato e una tabella delle scene. In un progetto che non ne ha, premi **Crea le viste di partenza**; per un'altra vista premi **Nuova vista** e dalle un nome. Sotto il nome puoi scegliere **da che cosa partire**: una tabella da impostare, la bacheca delle scene per stato, la tabella dei personaggi, la linea del tempo delle scene, le schede dei capitoli, le presenze dei personaggi, il grafo delle relazioni o i momenti della storia; poi la cambi come vuoi dalle impostazioni della vista.
+2. In alto scegli come mostrarla (tabella, lista, schede, bacheca, linea del tempo, presenze, grafo, struttura).
 3. Con **⚙ Impostazioni** scegli cosa elencare (scene, capitoli e parti, tutte le note o un tipo della Bibbia), da quali cartelle, con quali condizioni (**Solo se**), come ordinare, come raggruppare e quali campi mostrare. In fondo c'è **Elimina questa vista**.
 
 Il progetto di esempio ha già quattro viste. La **Bacheca** mette le scene in colonne secondo lo stato:
@@ -617,6 +617,14 @@ Il **Tempo della storia** mette le scene sulla linea del tempo secondo la propri
 
 *Esempio:* vuoi vedere solo le scene raccontate da Renzo. Apri la tabella **Scene**, premi **⚙ Impostazioni**, poi **+ Aggiungi condizione**, scegli «pov» e scrivi «Renzo». Restano le tre scene del capitolo 2 in cui il punto di vista è il suo.
 
+Tre viste guardano il romanzo nel suo insieme:
+
+- **Presenze**: le schede della Bibbia in righe, i capitoli in colonne. Ogni casella colorata dice quante volte quella persona, quel luogo o quell'oggetto è nominato; il colore è più forte dove il nome torna spesso. Un puntino vuol dire che la scheda è collegata da una proprietà, per esempio come punto di vista, senza essere mai nominata. Un clic su una casella apre la prima scena con quel nome, un clic su un titolo apre il capitolo. Nelle **⚙ Impostazioni** della vista scegli quali schede mostrare e se le colonne sono scene, capitoli o parti.
+- **Grafo**: le schede come nomi uniti da linee. Una linea è un collegamento da una scheda all'altra: se viene da una proprietà, sulla linea c'è il suo nome; se viene dal testo della scheda, è tratteggiata. Trascina un nome per spostarlo: resta dove lo lasci. **Riordina da capo** ridispone tutto. Passando sopra un nome restano in evidenza solo i suoi legami.
+
+  *Esempio:* nella scheda di Renzo aggiungi la proprietà «ama» con il valore `[[Lucia Mondella]]`, e in quella di don Rodrigo «ostacola» con `[[Renzo Tramaglino]]`. Nel grafo compaiono due linee con scritto «ama» e «ostacola».
+- **Struttura**: i momenti di un modello di storia (**tre atti**, **viaggio dell'eroe**, **sette punti**, **Save the Cat**) e le scene che li contengono. La prima volta scegli il modello, qui o in **Impostazioni** > **Struttura**: i suoi momenti diventano i valori di una proprietà delle scene, «momento». Poi, per ogni momento, scegli una scena dal menu, oppure indica il momento dalle proprietà della scena. La striscia va dalla prima all'ultima pagina del romanzo: la parte colorata è dove quel momento cade di solito, il pallino è dove cade nel tuo. È rosso, con scritto «presto» o «tardi», quando è lontano più di otto punti percentuali.
+
 Dalla vista puoi anche modificare le note:
 
 - **Tabella**: clic su un'intestazione per ordinare; clic su una cella per cambiare il valore nella nota. Trascina il bordo destro di un'intestazione per allargare o stringere la colonna; doppio clic sul bordo per tornare alle larghezze automatiche.
@@ -628,7 +636,7 @@ Dalla vista puoi anche modificare le note:
 Ogni vista è un file YAML nella cartella `Viste/`, quindi si sincronizza con il progetto e si può scrivere a mano:
 
 ```yaml
-type: kanban            # table, list, cards, kanban, timeline
+type: kanban            # table, list, cards, kanban, timeline, presence, graph, structure
 items: scene            # scene, chapter, note, o un tipo come character
 source: Manoscritto     # cartelle da cui prendere le note; vuoto = tutto il progetto
 filter:
@@ -639,6 +647,10 @@ groups: [idea, bozza, rivista, finita]   # in quest'ordine, anche se vuoti
 fields: [pov, words]    # campi mostrati; anche name, folder, type, words, characters, chapter
 date: data              # solo linea del tempo: la proprietà con la data
 end: fino_a             # solo linea del tempo: fine, facoltativa
+level: scene            # solo presenze: scene, chapter o part
+counts: false           # solo presenze: caselle senza numero
+relations: [ama]        # solo grafo: le proprietà da mostrare; vuoto = tutte
+text_links: false       # solo grafo: senza i collegamenti nel testo
 widths: {name: 320, pov: 140, lane: 260}   # larghezze in pixel scelte trascinando; lane = colonne della linea del tempo
 ```
 
@@ -646,6 +658,9 @@ widths: {name: 320, pov: 140, lane: 260}   # larghezze in pixel scelte trascinan
 - Le righe dei capitoli leggono e scrivono le proprietà della nota cartella e contano le parole e i caratteri delle loro scene. In una bacheca raggruppata per capitolo, spostare una scena la sposta davvero in quel capitolo.
 - Se un raggruppamento usa una proprietà con valori ammessi, le colonne sono quei valori.
 - Date ammesse nella linea del tempo: `1987`, `1987-03`, `1987-03-12`, anni negativi, oppure numeri semplici come il giorno della storia. Con un calendario del romanzo (capitolo 11) valgono le sue date.
+- **Presenze**: un nome conta se è scritto come nella scheda o nei suoi alias, a parola intera, come nelle Statistiche.
+- **Grafo**: due schede che si indicano a vicenda con la stessa proprietà sono unite da una sola linea senza freccia. Le posizioni scelte trascinando stanno nel file della vista, sotto `places`. Le schede senza legami sono elencate sotto.
+- **Struttura**: la posizione è la metà della scena, in percentuale sulla lunghezza del romanzo nella misura del progetto (parole o caratteri spazi inclusi). Finché il romanzo non è completo le percentuali cambiano mentre scrivi. Se cambi modello, le scene tengono i momenti che avevano: quelli del modello di prima sono in fondo all'elenco. I modelli sono abitudini, non regole.
 - Ogni elemento mostra la sinossi sotto il nome, a meno che il file della vista dica `synopsis: false`.
 - Copie in conflitto, modelli e le viste stesse non compaiono mai.
 

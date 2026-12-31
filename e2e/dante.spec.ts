@@ -636,3 +636,47 @@ test("gives the novel a calendar of its own, and a scene a date in it", async ({
   await page.getByRole("button", { name: "Tempo della storia" }).click();
   await expect(page.locator(".when").first()).toHaveText("7 Brumaio 1628 TE");
 });
+
+test("shows who is in which chapter, and what ties the characters", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="views"]').click();
+  await page.getByRole("button", { name: "Nuova vista" }).click();
+  await page.getByLabel("Nome della nuova vista").fill("Presenze");
+  await page.getByLabel("Da che cosa partire").selectOption("presence");
+  await page.getByRole("button", { name: "Crea", exact: true }).click();
+  const grid = page.locator("table.presence");
+  await expect(grid.getByRole("rowheader", { name: "Don Abbondio" })).toBeVisible();
+  await expect(grid.getByRole("button", { name: /^Don Abbondio · .*nominato \d+ volte/ }).first()).toBeVisible();
+  // The same cards as a graph: untied ones are listed below.
+  await page.getByRole("button", { name: "Grafo" }).click();
+  await expect(page.locator("svg .node").first()).toBeVisible();
+  await expect(page.locator("svg .tie").first()).toBeVisible();
+  // A name dragged keeps its place in the view.
+  const node = page.locator("svg .node").first();
+  const box = (await node.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 30, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Riordina da capo" })).toBeVisible();
+  // A click on a mark opens the scene that names the card.
+  await page.getByRole("button", { name: "Presenze" }).last().click();
+  await grid.getByRole("button", { name: /^Perpetua · .*nominato/ }).first().click();
+  await expect(page.locator(".cm-content").filter({ hasText: "Perpetua" }).first()).toBeVisible();
+});
+
+test("takes a story outline and gives its moments a scene", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="settings"]').click();
+  await page.locator('[data-settings="structure"]').click();
+  await page.getByLabel("Modello", { exact: true }).selectOption("seven");
+  await page.getByRole("button", { name: "Usa questo modello" }).click();
+  // The view that follows the moments opens at once.
+  await expect(page.getByText("0 momenti su 7 hanno una scena")).toBeVisible();
+  await page.getByLabel("Scena per «Gancio»").selectOption({ label: "La passeggiata" });
+  await expect(page.getByText("1 momenti su 7 hanno una scena")).toBeVisible();
+  await expect(page.getByRole("listitem", { name: "Gancio" })).toContainText("qui al");
+  await page.getByRole("listitem", { name: "Gancio" }).getByRole("button", { name: "La passeggiata", exact: true }).click();
+  // The scene has the moment among its properties, with the others to choose from.
+  await expect(page.getByRole("button", { name: "Gancio", pressed: true })).toBeVisible();
+});

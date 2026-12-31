@@ -41,6 +41,11 @@
   import { calendarOf } from "$lib/core/calendar";
   import { coerce, propertyDef } from "$lib/core/properties";
   import { readableLinks } from "$lib/core/wikilinks";
+  import { outlineProperty } from "$lib/core/moments";
+  import StructureView from "./StructureView.svelte";
+  import PresenceGrid from "./PresenceGrid.svelte";
+  import RelationGraph from "./RelationGraph.svelte";
+  import { relationNames } from "$lib/core/relations";
   import ViewInspector from "./ViewInspector.svelte";
   import ViewSettings from "./ViewSettings.svelte";
   import { panes } from "./panes.svelte";
@@ -60,7 +65,7 @@
   let p: Props = $props();
   const nav = navigator();
 
-  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶" };
+  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶", presence: "▚", graph: "⚭", structure: "◔" };
 
   const views = $derived.by(() => {
     void p.rev;
@@ -242,7 +247,7 @@
     if (!name) return;
     creating = false;
     newName = "";
-    const view = viewTemplate(template, p.project.settings, projectStatus(p.project.settings));
+    const view = viewTemplate(template, p.project.settings, projectStatus(p.project.settings), p.project.settings.language);
     // An empty table opens its settings, where everything is still to choose.
     if ((await create(name, view)) && template === "empty") settingsOpen = true;
     template = "empty";
@@ -495,6 +500,14 @@
     void save({ groups: [...new Set([...spec.groups, ...shown, name])] });
   }
 
+  /** Shows the view another way; presences and ties are of cards, never of scenes. */
+  function show(kind: ViewKind) {
+    if (kind === "structure") return save({ type: kind, items: "scene", group_by: outlineProperty(p.project.settings) });
+    const cards = kind === "presence" || kind === "graph";
+    if (!cards || !["scene", "chapter"].includes(spec.items)) return save({ type: kind });
+    return save({ ...viewTemplate(kind as "presence" | "graph", p.project.settings, projectStatus(p.project.settings)) });
+  }
+
   const count = (n: number) => (n === 1 ? t("views.countOne") : t("views.count", { count: n }));
   const typeIds = $derived(Object.keys(p.project.settings.types));
 </script>
@@ -568,7 +581,7 @@
             <button
               aria-pressed={spec.type === kind}
               data-tip={t("tip.views.kind", { kind: t(`views.kind.${kind}`).toLowerCase() })}
-              onclick={() => save({ type: kind })}><span aria-hidden="true">{ICONS[kind]}</span> {t(`views.kind.${kind}`)}</button
+              onclick={() => show(kind)}><span aria-hidden="true">{ICONS[kind]}</span> {t(`views.kind.${kind}`)}</button
             >
           {/each}
         </div>
@@ -579,7 +592,7 @@
 
       {#if settingsOpen && !p.embedded}
         <div class="settings">
-          <ViewSettings {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} />
+          <ViewSettings {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} ties={index && spec.type === "graph" ? relationNames(rows.map((r) => r.path), index) : []} lists={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "list" && d.values.length).map(([n]) => n)} parts={p.project.settings.structure.parts} />
           <p class="remove"><button class="danger" onclick={remove}>{t("views.deleteThis")}</button></p>
         </div>
       {/if}
@@ -591,8 +604,14 @@
           {@render need(t("views.needGroup"), "group_by")}
         {:else if spec.type === "timeline" && !spec.date}
           {@render need(t("views.needDate"), "date")}
+        {:else if spec.type === "structure"}
+          <StructureView {spec} project={p.project} {index} onError={fail} onReload={p.onReload} {save} />
         {:else if rows.length === 0 && spec.type !== "kanban"}
           <p class="muted">{t("views.empty")}</p>
+        {:else if spec.type === "presence"}
+          <PresenceGrid {spec} {rows} project={p.project} {index} onInspect={inspect} />
+        {:else if spec.type === "graph"}
+          <RelationGraph {spec} {rows} project={p.project} {index} onInspect={inspect} {save} />
         {:else if spec.type === "table"}
           <table class:fixed={tableWidth > 0} style:width={tableWidth ? `${tableWidth}px` : undefined}>
             <thead>

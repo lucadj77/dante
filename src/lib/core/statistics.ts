@@ -200,7 +200,7 @@ function escape(text: string): string {
 }
 
 /** The notes of the Story Bible (any typed note outside the manuscript and the templates). */
-function bible(index: NoteIndex, settings: NovelSettings): { note: NoteInfo; type: string; title: string; pattern: RegExp }[] {
+export function bible(index: NoteIndex, settings: NovelSettings): { note: NoteInfo; type: string; title: string; pattern: RegExp }[] {
   const out: { note: NoteInfo; type: string; title: string; pattern: RegExp }[] = [];
   for (const note of index.notes.values()) {
     if (isWithin(note.path, settings.folders.manuscript) || isWithin(note.path, settings.folders.templates)) continue;

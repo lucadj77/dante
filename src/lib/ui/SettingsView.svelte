@@ -10,6 +10,9 @@
   import HeadingLevel from "./HeadingLevel.svelte";
   import PropertyDefEditor from "./PropertyDefEditor.svelte";
   import CalendarEditor from "./CalendarEditor.svelte";
+  import OutlinePicker from "./OutlinePicker.svelte";
+  import { outlineOf, outlineProperty, type OutlineId } from "$lib/core/moments";
+  import { defaultView, parseView } from "$lib/core/views";
   import CoverPicker from "./CoverPicker.svelte";
   import ThemePicker from "./ThemePicker.svelte";
   import EditorTextSettings from "./EditorTextSettings.svelte";
@@ -87,7 +90,7 @@
   const SECTIONS: SectionDef[] = [
     { id: "book", group: "novel", title: "settings.sec.book", keys: ["settings.title", "settings.subtitle", "settings.authors", "settings.language"] },
     { id: "cover", group: "novel", title: "cover.title", keys: ["cover.hint", "cover.imageChoose", "cover.template", "cover.palette", "cover.texts", "cover.textColor", "cover.outline"] },
-    { id: "structure", group: "novel", title: "settings.structure", keys: ["settings.parts", "settings.numbering", "settings.label", "heading.separator", "settings.restart", "kind.part", "kind.chapter"] },
+    { id: "structure", group: "novel", title: "settings.structure", keys: ["settings.parts", "settings.numbering", "settings.label", "heading.separator", "settings.restart", "outline.title", "outline.acts", "outline.hero", "outline.seven", "outline.cat", "kind.part", "kind.chapter"] },
     { id: "scenes", group: "novel", title: "settings.sec.scenes", keys: ["settings.sceneTemplate", "settings.sceneTemplateEdit", "property.defined", "property.definedHint", "settings.tree", "settings.treeDot"] },
     { id: "calendar", group: "novel", title: "calendar.title", keys: ["calendar.enable", "calendar.months", "calendar.weekdays", "calendar.eras"] },
     { id: "measures", group: "novel", title: "settings.sec.measures", keys: ["settings.pages", "settings.pageUnit", "settings.pageCharacters", "settings.pageWords", "settings.style", "settings.longSentence", "settings.repetitionWindow", "settings.readingSpeed", "statsView.goals", "statsView.goalWords", "statsView.deadline", "statsView.daily", "statsView.writingDays"] },
@@ -146,6 +149,33 @@
     if (look.own) saveLook(look.id, { ...look.own, ...patch });
   }
   const ownLook = $derived(look.own ? ({ ...lookOf(app.settings), ...look.own } as Look) : null);
+
+  // The moments of the story: a property for the scenes, and a view that follows them.
+  const outline = $derived(outlineOf(propertyDef(novel.properties, outlineProperty(novel))?.values ?? [], novel.language));
+  let outlining = $state(false);
+  async function useOutline(id: OutlineId) {
+    error = "";
+    outlining = true;
+    try {
+      // What was changed on the page goes to the file first.
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        await save(JSON.stringify($state.snapshot(novel)));
+      }
+      const name = await project.useOutline(id);
+      let path = "";
+      for (const view of project.views) if (parseView(await project.fs.readText(view)).type === "structure") path = view;
+      if (!path) path = await project.createView(t("outline.viewName"), { ...defaultView("structure"), items: "scene", group_by: name });
+      novel = structuredClone(project.settings);
+      written = JSON.stringify($state.snapshot(novel));
+      await onSaved();
+      nav?.open(path);
+    } catch (e) {
+      error = failure(e);
+    } finally {
+      outlining = false;
+    }
+  }
 
   // What the previews draw.
   const headings = $derived.by(() => {
@@ -493,6 +523,11 @@
           <label class="check"
             ><input type="checkbox" bind:checked={novel.structure.chapter.restartEachPart} /> {t("settings.restart")}</label
           >
+        {/if}
+        {#if !novel.gamebook.enabled}
+          <h3>{t("outline.title")}</h3>
+          <p class="hint">{t("outline.settingsHint")}</p>
+          <OutlinePicker language={novel.language} current={outline} busy={outlining} onUse={useOutline} />
         {/if}
       </div>
       <aside class="preview" aria-label={t("settings.previewStructure")}>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import HelpLink from "./HelpLink.svelte";
   import type { ViewSpec } from "$lib/core/views";
+  import { PRESENCE_LEVELS } from "$lib/core/presenceLevels";
   import { SYNOPSIS, TITLE } from "$lib/core/manuscript";
   import { t } from "$lib/state.svelte";
   import ChipsInput from "./ChipsInput.svelte";
@@ -21,9 +22,17 @@
     itemsLabel: (items: string) => string;
     /** The values the items have for a property, offered where values are chosen. */
     valuesOf?: (field: string) => string[];
+    /** The properties that tie the cards, for the graph. */
+    ties?: string[];
+    /** The list properties, for the moments of the story. */
+    lists?: string[];
+    /** The novel has parts. */
+    parts?: boolean;
     save: (changes: Partial<ViewSpec>) => Promise<void>;
   }
-  let { spec, choices, fields, typeIds, folders, label, itemsLabel, valuesOf = () => [], save }: Props = $props();
+  let { spec, choices, fields, typeIds, folders, label, itemsLabel, valuesOf = () => [], ties = [], lists = [], parts = false, save }: Props = $props();
+  /** Views of cards alone, with nothing to group nor fields to show. */
+  const cards = $derived(spec.type === "presence" || spec.type === "graph");
 
   function setFilter(i: number, field: string, accepted: string[]) {
     const entries = Object.entries(spec.filter);
@@ -47,10 +56,18 @@
 </script>
 
 <section class="settings" aria-label={t("views.settings")}>
+  {#if spec.type === "structure"}
+    <label>
+      <span>{t("outline.property")}</span>
+      <select value={spec.group_by} onchange={(e) => save({ group_by: e.currentTarget.value })}>
+        {#each [...new Set([spec.group_by, ...lists])].filter(Boolean) as c (c)}<option value={c}>{c}</option>{/each}
+      </select>
+    </label>
+  {:else}
   <label>
     <span>{t("views.items")}</span>
     <select value={spec.items} onchange={(e) => save({ items: e.currentTarget.value })}>
-      {#each ["scene", "chapter", "note", ...typeIds] as id (id)}
+      {#each [...(cards ? [] : ["scene", "chapter"]), "note", ...typeIds] as id (id)}
         <option value={id}>{itemsLabel(id)}</option>
       {/each}
       {#if !["scene", "chapter", "note", ...typeIds].includes(spec.items)}<option value={spec.items}>{spec.items}</option>{/if}
@@ -92,6 +109,7 @@
       </span>
     {/if}
   </label>
+  {#if !cards}
   <label>
     <span>{spec.type === "kanban" ? t("views.columnsBy") : t("views.groupBy")}</span>
     <select value={spec.group_by} onchange={(e) => save({ group_by: e.currentTarget.value, groups: [] })}>
@@ -104,6 +122,7 @@
       <span>{t("views.groups")}</span>
       <ChipsInput values={spec.groups} suggestions={valuesOf(spec.group_by)} label={t("views.groups")} placeholder={t("views.groupsHint")} onChange={(groups) => save({ groups })} />
     </div>
+  {/if}
   {/if}
   {#if spec.type === "timeline"}
     <label>
@@ -121,6 +140,23 @@
       </select>
     </label>
   {/if}
+  {#if spec.type === "presence"}
+    <label>
+      <span>{t("presence.columns")}</span>
+      <select value={spec.level} onchange={(e) => save({ level: e.currentTarget.value as ViewSpec["level"] })}>
+        {#each PRESENCE_LEVELS.filter((l) => l !== "part" || parts || spec.level === "part") as level (level)}<option value={level}>{t(`presence.level.${level}`)}</option>{/each}
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" checked={spec.counts} onchange={(e) => save({ counts: e.currentTarget.checked })} /> {t("presence.counts")}</label>
+  {/if}
+  {#if spec.type === "graph"}
+    <div class="row">
+      <span>{t("graph.relations")}</span>
+      <ChipsInput values={spec.relations} suggestions={ties} label={t("graph.relations")} placeholder={t("graph.relationsHint")} onChange={(relations) => save({ relations })} />
+    </div>
+    <label class="check"><input type="checkbox" checked={spec.text_links} onchange={(e) => save({ text_links: e.currentTarget.checked })} /> {t("graph.text")}</label>
+  {/if}
+  {#if !cards}
   <fieldset>
     <legend>{t("views.fields")}</legend>
     <label class="check"><input type="checkbox" checked={spec.synopsis} onchange={(e) => save({ synopsis: e.currentTarget.checked })} /> {t("views.synopsis")}</label>
@@ -128,6 +164,8 @@
       <label class="check"><input type="checkbox" checked={fields.includes(c)} onchange={(e) => toggleField(c, e.currentTarget.checked)} /> {label(c)}</label>
     {/each}
   </fieldset>
+  {/if}
+  {/if}
   <span class="guide"><HelpLink chapter="views" /></span>
 </section>
 

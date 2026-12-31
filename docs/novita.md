@@ -9,6 +9,9 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Un carattere per chi è dislessico**: tra i font dell'editor c'è OpenDyslexic, già dentro Dante (Impostazioni > Il testo nell'editor).
 - **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana ed ere. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
 - **Date che non tornano**: i controlli prima di consegnare segnalano le date che non esistono, ciò che finisce prima di cominciare e le scene ambientate prima di quella che le precede.
+- **Presenze**: una nuova vista mostra in quali scene, capitoli o parti compaiono personaggi, luoghi e oggetti, e quante volte.
+- **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea.
+- **Modelli di struttura**: tre atti, viaggio dell'eroe, sette punti o Save the Cat. Una vista mostra quali momenti hanno una scena, quali mancano e a che punto del romanzo cadono.
 
 ### Cambiato
 

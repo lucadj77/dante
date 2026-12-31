@@ -1,16 +1,18 @@
 import { parse, stringify } from "yaml";
 import { addDays, calendarKey, daysBetween, readDate, writeDate, type CalendarSettings } from "./calendar";
+import { outlineProperty } from "./moments";
 import { conflictOf } from "./conflicts";
 import type { Properties } from "./frontmatter";
 import { flatten, folderNotePath, headings, type ManuscriptNode } from "./manuscript";
 import { noteTitle, noteType, type NoteIndex } from "./notes";
 import { basename, dirname, isMarkdown, isWithin, join } from "./path";
+import { PRESENCE_LEVELS, type PresenceLevel } from "./presenceLevels";
 import type { NovelSettings } from "./settings";
 import { textStats } from "./stats";
 
 /**
  * A view is a YAML file in the Views folder that lists notes as a table, a list, cards,
- * a kanban board or a timeline:
+ * a kanban board, a timeline, a grid of who is in which scene, a graph of ties, or the moments of the story:
  *
  *   type: kanban
  *   source: Manuscript
@@ -19,8 +21,8 @@ import { textStats } from "./stats";
  *   groups: [idea, draft, revised, done]
  *   fields: [pov, words]
  */
-export type ViewKind = "table" | "list" | "cards" | "kanban" | "timeline";
-export const VIEW_KINDS: ViewKind[] = ["table", "list", "cards", "kanban", "timeline"];
+export type ViewKind = "table" | "list" | "cards" | "kanban" | "timeline" | "presence" | "graph" | "structure";
+export const VIEW_KINDS: ViewKind[] = ["table", "list", "cards", "kanban", "timeline", "presence", "graph", "structure"];
 
 export interface ViewSpec {
   type: ViewKind;
@@ -45,6 +47,16 @@ export interface ViewSpec {
   synopsis: boolean;
   /** Items put in order by dragging them, used when there is no sort; the others follow. */
   order: string[];
+  /** The columns of the presences: scenes, chapters or parts. */
+  level: PresenceLevel;
+  /** The presences show how many times a card is named, not only where. */
+  counts: boolean;
+  /** Properties whose links the graph draws; none means all. */
+  relations: string[];
+  /** The graph draws the links in the text of the cards too. */
+  text_links: boolean;
+  /** Where cards were dragged on the graph, by path. */
+  places: Record<string, [number, number]>;
   /** Widths in pixels set by dragging: the table's columns by field ("name" first), "lane" for the timeline's lanes. */
   widths: Record<string, number>;
 }
@@ -54,11 +66,11 @@ export const BUILT_IN = ["name", "folder", "type", "words", "characters", "chapt
 export const VIEW_EXT = ".yaml";
 
 export function defaultView(type: ViewKind = "table"): ViewSpec {
-  return { type, source: [], items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], widths: {} };
+  return { type, source: [], items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, relations: [], text_links: true, places: {}, widths: {} };
 }
 
-export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters";
-export const VIEW_TEMPLATES: ViewTemplate[] = ["empty", "board", "characters", "timeline", "chapters"];
+export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters" | "presence" | "graph" | "structure";
+export const VIEW_TEMPLATES: ViewTemplate[] = ["empty", "board", "characters", "timeline", "chapters", "presence", "graph", "structure"];
 
 /**
  * A new view already set up for a common use, with the properties this novel has: the board
@@ -69,11 +81,15 @@ export function viewTemplate(
   template: ViewTemplate,
   settings: Pick<NovelSettings, "properties" | "types" | "goals">,
   status: { name: string; values: string[] },
+  language = "en",
 ): ViewSpec {
   const date = Object.entries(settings.properties).find(([, def]) => def.kind === "date")?.[0] ?? "date";
   if (template === "board") return { ...defaultView("kanban"), items: "scene", group_by: status.name, groups: [...status.values], fields: ["pov"] };
+  const type = "character" in settings.types ? "character" : (Object.keys(settings.types)[0] ?? "note");
+  if (template === "presence") return { ...defaultView("presence"), items: type };
+  if (template === "structure") return { ...defaultView("structure"), items: "scene", group_by: outlineProperty({ properties: settings.properties, language }) };
+  if (template === "graph") return { ...defaultView("graph"), items: type };
   if (template === "characters") {
-    const type = "character" in settings.types ? "character" : (Object.keys(settings.types)[0] ?? "note");
     return { ...defaultView("table"), items: type, fields: [...(settings.types[type]?.properties ?? [])] };
   }
   if (template === "timeline") return { ...defaultView("timeline"), items: "scene", date, fields: ["pov"] };
@@ -124,6 +140,16 @@ export function parseView(yaml: string): ViewSpec {
   view.end = text(raw.end);
   view.synopsis = raw.synopsis !== false;
   view.order = list(raw.order);
+  const level = text(raw.level).toLowerCase();
+  if ((PRESENCE_LEVELS as readonly string[]).includes(level)) view.level = level as PresenceLevel;
+  view.counts = raw.counts !== false;
+  view.relations = list(raw.relations);
+  view.text_links = raw.text_links !== false;
+  if (raw.places && typeof raw.places === "object" && !Array.isArray(raw.places)) {
+    for (const [path, at] of Object.entries(raw.places)) {
+      if (Array.isArray(at) && at.length === 2 && at.every((n) => Number.isFinite(Number(n)))) view.places[path] = [Math.round(Number(at[0])), Math.round(Number(at[1]))];
+    }
+  }
   if (raw.widths && typeof raw.widths === "object" && !Array.isArray(raw.widths)) {
     for (const [key, value] of Object.entries(raw.widths)) {
       const n = Number(value);
@@ -147,6 +173,11 @@ export function serializeView(view: ViewSpec): string {
   if (view.end) out.end = view.end;
   if (!view.synopsis) out.synopsis = false;
   if (view.order.length) out.order = view.order;
+  if (view.level !== "chapter") out.level = view.level;
+  if (!view.counts) out.counts = false;
+  if (view.relations.length) out.relations = view.relations;
+  if (!view.text_links) out.text_links = false;
+  if (Object.keys(view.places).length) out.places = view.places;
   if (Object.keys(view.widths).length) out.widths = view.widths;
   return stringify(out, { lineWidth: 0 });
 }

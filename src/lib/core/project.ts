@@ -1,4 +1,6 @@
 import type { ProjectFs } from "./fs";
+import { outlineDef, outlineProperty, type OutlineId } from "./moments";
+import { withDef } from "./properties";
 import { renamer } from "./calendar";
 import { readProperties, renameProperty, replaceBody, splitNote, writeProperties, type Properties } from "./frontmatter";
 import {
@@ -614,6 +616,20 @@ export class Project {
   async addSceneProperty(name: string, value: unknown): Promise<void> {
     const path = await this.ensureSceneTemplate();
     await this.setProperties(path, { [name]: value });
+  }
+
+  /**
+   * Takes a story outline: its moments become the values of a list property every scene is
+   * offered, and scenes keep the moments they had. Returns the property's name.
+   */
+  async useOutline(id: OutlineId): Promise<string> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    const name = outlineProperty(settings);
+    settings.properties = withDef(settings.properties, name, outlineDef(id, settings.language));
+    await this.saveSettings(settings);
+    if (!Object.keys(await this.sceneProperties()).some((k) => k.toLowerCase() === name.toLowerCase())) await this.addSceneProperty(name, []);
+    await this.reload();
+    return name;
   }
 
   /** View files in the Views folder, by name. */
