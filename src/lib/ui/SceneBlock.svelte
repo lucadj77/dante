@@ -12,6 +12,8 @@
     format(action: Action): void;
     /** Splits the scene at the cursor into a new scene or chapter. */
     split(kind: "scene" | "chapter"): void;
+    /** Reads the scene aloud from the cursor, or the selection alone. */
+    readAloud(): void;
     /** In a gamebook, puts a box at the cursor. */
     insertBox(type: BoxType, value: string): void;
     /** In a gamebook, asks for a new paragraph and puts the reference to it at the cursor. */
@@ -22,6 +24,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { ManuscriptNode } from "$lib/core/manuscript";
+  import type { Lens } from "$lib/core/lenses";
+  import { readAloud, stopReadingIn } from "./readAloud.svelte";
   import type { Project } from "$lib/core/project";
   import { createSceneEditor, type SceneEditor } from "$lib/editor/sceneEditor";
   import { gamebookPreview, insertBox } from "$lib/editor/gamebook";
@@ -43,6 +47,7 @@
     raw: boolean;
     typewriter: boolean;
     focusMode: boolean;
+    lens?: Lens | null;
     diskRev: number;
     register: (path: string, handle: SceneHandle | null) => void;
     onSplitScene: (path: string, before: string, after: string) => void;
@@ -108,6 +113,9 @@
     },
     split(kind) {
       editor?.split(kind);
+    },
+    readAloud() {
+      if (editor) readAloud(editor.view, props.project.settings.language);
     },
     insertBox(type, value) {
       if (editor) insertBox(editor.view, type, value);
@@ -187,6 +195,7 @@
       props.register(path, null);
       collab.destroy();
       shared.detach();
+      if (editor) stopReadingIn(editor.view);
       editor?.destroy();
     };
   });
@@ -195,6 +204,14 @@
   $effect(() => {
     const modes = { typewriter: props.typewriter, focus: props.focusMode, line: app.settings.lineHighlight };
     editor?.setModes(modes);
+  });
+
+  $effect(() => {
+    const lens = props.lens ?? null;
+    const { language, style } = props.project.settings;
+    const options = { language, longSentence: style.longSentence, window: style.repetitionWindow };
+    // Read here too, so that the effect runs again once the editor is there.
+    if (ready) editor?.setLens(lens, options);
   });
 
   $effect(() => {

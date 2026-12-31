@@ -9,6 +9,7 @@
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { buildBook } from "$lib/core/export/book";
+  import { buildBible, buildOutline } from "$lib/core/export/documents";
   import { pageCount } from "$lib/core/statistics";
   import { approxWords, bookToDocx, docxBytes } from "$lib/core/export/docx";
   import { bookToEpub, EPUB_CSS } from "$lib/core/export/epub";
@@ -53,7 +54,7 @@
   import { navigator } from "./navigation";
   import { exportSaver, type Saved } from "./exportSave";
 
-  let { project, onSaved }: { project: Project; onSaved: () => Promise<void> } = $props();
+  let { project, onSaved, onBringBack }: { project: Project; onSaved: () => Promise<void>; onBringBack: () => void } = $props();
   const nav = navigator();
 
   // A gamebook: what is wrong in it that the printed book would show.
@@ -141,7 +142,7 @@
     });
   });
   // svelte-ignore state_referenced_locally
-  let revisions = $state<"accept" | "reject">(project.settings.export.revisions);
+  let revisions = $state<"accept" | "reject" | "keep">(project.settings.export.revisions);
   // svelte-ignore state_referenced_locally
   // A browser makes no PDF yet: a project that last made one starts from Word there.
   // svelte-ignore state_referenced_locally
@@ -299,9 +300,11 @@
     { key: "sceneBreak" as const, label: "export.sceneBreak" as const },
   ]);
 
+  /** The novel, or one of the documents made from the project: its outline, its Story Bible. */
+  let what = $state<"novel" | "outline" | "bible">("novel");
   // Where the files go: the export folder, a place chosen in a dialog, or a download.
   // svelte-ignore state_referenced_locally
-  const { fileName, destination, save, root } = exportSaver(project, () => FORMATS[format]);
+  const { fileName, destination, save, root } = exportSaver(project, () => FORMATS[format], () => (what === "novel" ? "" : `_${t(`export.what.${what}Name`)}`));
 
   let saved = $state<Saved | null>(null);
 
@@ -350,15 +353,28 @@
     try {
       if (format === "epub" && !epubId) epubId = crypto.randomUUID();
       await persist();
-      const book = await buildBook(project, { revisions, convert: imageToPng });
+      // Only Word has revisions and comments of its own: the other formats read them as accepted.
+      const unitLength = (words: number, characters: number) => (project.settings.goals.unit === "characters" ? `${num(characters)} ${t("export.characters")}` : `${num(words)} ${t("export.words")}`);
+      const book =
+        what === "outline"
+          ? await buildOutline(project, { title: t("export.what.outlineName"), noSynopsis: t("export.what.noSynopsis"), length: unitLength })
+          : what === "bible"
+            ? await buildBible(project, { title: t("export.what.bibleName") }, { convert: imageToPng })
+            : await buildBook(project, { revisions: revisions === "keep" && format !== "docx" ? "accept" : revisions, convert: imageToPng });
       // In a gamebook what parts the paragraphs is chosen in its own section.
       const gx = project.settings.gamebook.export;
-      const layout = gamebook ? { ...project.settings.export.docx, sceneBreak: gx.separator, sceneSeparator: gx.symbol, lineSign: "\\n" } : project.settings.export.docx;
+      // A document about the novel is a plain list: nothing between its entries, no contents page.
+      const layout: DocxSettings =
+        what !== "novel"
+          ? { ...project.settings.export.docx, sceneBreak: "none", toc: false }
+          : gamebook
+            ? { ...project.settings.export.docx, sceneBreak: gx.separator, sceneSeparator: gx.symbol, lineSign: "\\n" }
+            : project.settings.export.docx;
       // The title page and the summary give the length in the unit the project measures in.
       const inCharacters = project.settings.goals.unit === "characters";
       const labels = { words: t("export.words"), length: inCharacters ? `${approxWords(book.characters, book.language)} ${t("export.characters")}` : undefined };
       const pages = num(pageCount(book, project.settings.pages), 1);
-      const withCover = useCover && format !== "md";
+      const withCover = useCover && format !== "md" && what === "novel";
       const photo = withCover ? await coverPicture(project.fs, project.settings.cover) : "";
       // With a picture the texts are drawn apart and laid over it, as a PNG or by Typst.
       const cover = withCover ? coverSvg(project.settings, project.settings.cover, photo ? { url: photo, textOnly: true } : undefined) : "";
@@ -426,6 +442,15 @@
       <span class="scope">{t("export.title")} · {t(`export.format.${format}`)}</span>
     </header>
     {#if shown === "format"}
+    <label
+      >{t("export.what")}
+      <select bind:value={what}>
+        <option value="novel">{t("export.what.novel")}</option>
+        <option value="outline">{t("export.what.outline")}</option>
+        <option value="bible">{t("export.what.bible")}</option>
+      </select>
+    </label>
+    {#if what !== "novel"}<p class="hint">{t(`export.what.${what}Hint`)}</p>{/if}
     <div class="formats" role="radiogroup" aria-label={t("export.format")}>
       {#each EXPORT_FORMATS.filter((f) => !(web && f === "pdf")) as f (f)}
         <label class="format" class:chosen={format === f}>
@@ -453,8 +478,14 @@
       <select bind:value={revisions}>
         <option value="accept">{t("export.accept")}</option>
         <option value="reject">{t("export.reject")}</option>
+        <option value="keep">{t("export.keep")}</option>
       </select>
     </label>
+    {#if revisions === "keep"}<p class="hint">{t(format === "docx" ? "export.keepHint" : "export.keepOther")}</p>{/if}
+    {#if format === "docx"}
+      <button class="back" onclick={onBringBack}>{t("corrected.open")}</button>
+      <p class="hint">{t("corrected.openHint")}</p>
+    {/if}
     <h4>{t("export.savedTitle")}</h4>
     <div class="profiles">
       <label
@@ -970,6 +1001,11 @@
   textarea.code {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 12px;
+  }
+  /* Stands apart from the choice above it, with its own line of explanation close below. */
+  .back {
+    align-self: flex-start;
+    margin: 18px 0 10px;
   }
   .hint {
     color: var(--text-muted);

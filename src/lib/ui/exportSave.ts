@@ -20,7 +20,7 @@ export interface FileKind {
 }
 
 /** What saves the exports of `project`; `kind` gives the format chosen at the moment of saving. */
-export function exportSaver(project: Project, kind: () => FileKind) {
+export function exportSaver(project: Project, kind: () => FileKind, suffix: () => string = () => "") {
   const desktop = inTauri();
   const web = project.fs instanceof BrowserFs;
   // The folder of the last export, on this computer, for the save dialog.
@@ -28,7 +28,7 @@ export function exportSaver(project: Project, kind: () => FileKind) {
 
   /** "Author_Title_2026-10-16-11-30.ext": each export gets its own name, so none replaces another. */
   function fileName(ext = kind().ext, date = new Date()) {
-    return `${exportBaseName(project.settings, date)}.${ext}`;
+    return `${exportBaseName(project.settings, date)}${suffix()}.${ext}`;
   }
 
   /** A path in the export folder not taken yet, relative to the project. */

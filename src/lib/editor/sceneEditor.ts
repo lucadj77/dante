@@ -7,6 +7,9 @@ import { Decoration, EditorView, keymap, ViewPlugin, WidgetType, type Decoration
 import { openSearchPanel, search, searchKeymap, SearchQuery, setSearchQuery } from "@codemirror/search";
 import { formatting, type FormattingLabels } from "./formatting";
 import { cursorLine, focusMode, typewriterMode } from "./modes";
+import { lensMarks } from "./lenses";
+import type { Lens, LensOptions } from "$lib/core/lenses";
+import { readingMark } from "./readAloud";
 import { livePreview } from "./livePreview";
 import { textLayout } from "./layout";
 import { tableLabels, type TableLabels } from "./tables";
@@ -94,6 +97,8 @@ export interface SceneEditor {
   view: EditorView;
   setText(text: string): void;
   setModes(modes: { typewriter: boolean; focus: boolean; line?: boolean }): void;
+  /** Marks what a revision lens looks for, or nothing with null. */
+  setLens(lens: Lens | null, options?: LensOptions): void;
   /** Revision mode signed by `author`, or off with null. */
   setRevisions(author: string | null): void;
   /** Read-only while someone else is editing the same file. */
@@ -112,6 +117,7 @@ export interface SceneEditor {
 
 export function createSceneEditor(options: SceneEditorOptions): SceneEditor {
   const modes = new Compartment();
+  const lensMode = new Compartment();
   const spelling = new Compartment();
   const revisions = new Compartment();
   const locked = new Compartment();
@@ -162,6 +168,8 @@ export function createSceneEditor(options: SceneEditorOptions): SceneEditor {
     spelling.of(spellingAttributes(true)),
     options.language ? EditorView.contentAttributes.of({ lang: options.language }) : [],
     modes.of([]),
+    lensMode.of([]),
+    readingMark,
     revisions.of([]),
     locked.of([]),
     paragraphMode.of([]),
@@ -189,6 +197,9 @@ export function createSceneEditor(options: SceneEditorOptions): SceneEditor {
     },
     setModes({ typewriter, focus, line = false }) {
       view.dispatch({ effects: modes.reconfigure([typewriter ? typewriterMode : [], focus ? focusMode : [], line ? cursorLine : []]) });
+    },
+    setLens(lens, options) {
+      view.dispatch({ effects: lensMode.reconfigure(lens && options ? lensMarks(lens, options) : []) });
     },
     setRevisions(author) {
       view.dispatch({ effects: revisions.reconfigure(author ? trackChanges(author) : []) });

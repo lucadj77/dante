@@ -442,8 +442,11 @@ export interface NovelSettings {
     /** Applied to the exported text only; the files keep what was typed. */
     typography: TypographySettings;
     paratext: ParatextSettings;
-    /** Revisions in CriticMarkup are accepted or rejected in the exported text. */
-    revisions: "accept" | "reject";
+    /**
+     * Revisions in CriticMarkup are accepted or rejected in the exported text, or kept: Word
+     * then shows them as its own revisions and comments; the other formats accept them.
+     */
+    revisions: "accept" | "reject" | "keep";
     /** Export choices saved under a name, to go back to without setting them again. */
     profiles: Record<string, ExportProfile>;
   };
