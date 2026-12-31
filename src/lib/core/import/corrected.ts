@@ -176,27 +176,46 @@ export function bringBack(
   const words = hidden.match(HIDDEN) ?? [];
   let dressed = (typeset(hidden).match(HIDDEN) ?? []) as string[];
   if (dressed.length !== words.length) dressed = words;
-  const written = new Map<number, number>();
+  // Where each word begins, as it reads and as it is written.
+  const reads: number[] = [];
+  const writes: number[] = [];
   {
     let d = 0;
     let w = 0;
     words.forEach((word, n) => {
-      written.set(d, w);
+      reads.push(d);
+      writes.push(w);
       d += dressed[n].length;
       w += word.length;
     });
-    written.set(d, w);
+    reads.push(d);
+    writes.push(w);
   }
+  /** A place in the text as it reads, in the hidden one: null inside a word the export changed. */
+  const written = (at: number): number | undefined => {
+    let lo = 0;
+    let hi = reads.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (reads[mid] <= at) lo = mid;
+      else hi = mid - 1;
+    }
+    if (reads[lo] === at) return writes[lo];
+    const word = words[lo];
+    // Inside a word: the same place when the export left its length alone, and never inside
+    // a comment or a revision of the scene.
+    if (word === undefined || word.includes(OPEN) || dressed[lo].length !== word.length) return undefined;
+    return writes[lo] + at - reads[lo];
+  };
   const mine = compare(here, dressed.join(""), HIDDEN);
   const edits = compare(here, there.text, WORDS);
   /** A stretch of the exported text, in the scene as written: null where the two differ. */
   const place = (from: number, to: number): { from: number; to: number } | null => {
     for (const s of mine.shared) {
       if (s.a <= from && to <= s.a + s.length) {
-        const start = written.get(s.b + from - s.a);
-        const end = written.get(s.b + to - s.a);
-        // Only whole words have a place in the scene as written.
-        return start === undefined || end === undefined ? null : { from: real(start), to: real(end) };
+        const start = written(s.b + from - s.a);
+        const end = written(s.b + to - s.a);
+                return start === undefined || end === undefined ? null : { from: real(start), to: real(end) };
       }
     }
     // Nothing to compare: an empty scene takes what was written in it.
@@ -260,8 +279,8 @@ export function bringBack(
     let spot: number | null = null;
     for (const s of edits.shared) {
       if (s.b + s.length < thread.to) continue;
-      const a = s.a + Math.max(0, thread.to - s.b);
-      spot = place(a, a)?.from ?? null;
+      // A place inside a word the export changed has none in the scene: the end of that word has.
+      for (let a = s.a + Math.max(0, thread.to - s.b); a <= s.a + s.length && spot === null; a++) spot = place(a, a)?.from ?? null;
       if (spot !== null) break;
     }
     const at = spot ?? original.length;

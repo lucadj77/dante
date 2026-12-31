@@ -100,4 +100,19 @@ describe("bringBack", () => {
     const got = bringBack("Uno due tre.", "Uno due tre.", "Uno {==dua==}{>>@elena 2026-11-03: refuso?<<} tre.", "Editor", "2026-12-31");
     expect(got.after).toBe("Uno {--due --}{>>@Editor 2026-12-31<<}{++dua ++}{>>@Editor 2026-12-31<<}{>>@elena 2026-11-03: refuso?<<}tre.");
   });
+
+  it("marks the words a comment is about where they are, also when they end inside a word", () => {
+    const got = bringBack("Uno due tre. Quattro cinque.", "Uno due tre. Quattro cinque.", "Uno {==due==}{>>@elena 2026-11-03: perché?<<} tre. Quattro cinque.", "Editor", "2026-12-31");
+    expect(got.after).toBe("Uno {==due==}{>>@elena 2026-11-03: perché?<<} tre. Quattro cinque.");
+    expect([got.changes, got.comments]).toEqual([0, 1]);
+    const part = bringBack("Uno due tre.", "Uno due tre.", "Uno d{==ue t==}{>>@elena 2026-11-03: qui<<}re.", "Editor", "2026-12-31");
+    expect(part.after).toBe("Uno d{==ue t==}{>>@elena 2026-11-03: qui<<}re.");
+  });
+
+  it("puts a comment on words the export wrote another way right after them, not at the end of the scene", () => {
+    const typeset = (t: string) => t.replace(/--/g, "—");
+    const original = "Uno -- due tre. Quattro cinque.";
+    const got = bringBack(original, typeset(original), "Uno {==—==}{>>@elena 2026-11-03: trattino?<<} due tre. Quattro cinque.", "Editor", "2026-12-31", typeset);
+    expect(got.after).toBe("Uno -- {>>@elena 2026-11-03: trattino?<<}due tre. Quattro cinque.");
+  });
 });
