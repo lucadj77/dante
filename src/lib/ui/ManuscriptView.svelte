@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { EpubError } from "$lib/core/import/epub";
   import { edgeReveal } from "./edgeReveal.svelte";
   import { withShortcut } from "./formatLabels";
   import { keepInView } from "./keepInView";
@@ -502,7 +503,7 @@
       wordError = "";
       word = { content, fileName: file.name };
     } catch (e) {
-      error = t("import.failed", { name: picked || t("import.documents"), message: e instanceof Error ? e.message : String(e) });
+      error = t("import.failed", { name: picked || t("import.documents"), message: e instanceof EpubError ? t(`epub.${e.reason}`) : e instanceof Error ? e.message : String(e) });
     }
   }
 

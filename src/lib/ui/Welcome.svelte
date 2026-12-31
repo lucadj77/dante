@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { EpubError } from "$lib/core/import/epub";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { open } from "@tauri-apps/plugin-dialog";
@@ -196,7 +197,7 @@
     try {
       preview(await readDocumentFile(bytes, fileName, { note: t("import.note") }), fileName);
     } catch (e) {
-      error = t("import.failed", { name: fileName, message: e instanceof Error ? e.message : String(e) });
+      error = t("import.failed", { name: fileName, message: e instanceof EpubError ? t(`epub.${e.reason}`) : e instanceof Error ? e.message : String(e) });
     }
   }
 

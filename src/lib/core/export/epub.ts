@@ -226,7 +226,7 @@ export function bookToEpub(book: Book, opts: DocxSettings, id: string, now = new
   const front: string[] = [];
   if (opts.titlePage) {
     front.push(
-      page(title, language, `<div class="title"><h1>${lines(title)}</h1>${book.subtitle ? `<p class="subtitle">${lines(book.subtitle)}</p>` : ""}<p class="author">${escapeXml(book.author)}</p></div>`),
+      page(title, language, `<div class="title" epub:type="titlepage"><h1>${lines(title)}</h1>${book.subtitle ? `<p class="subtitle">${lines(book.subtitle)}</p>` : ""}<p class="author">${escapeXml(book.author)}</p></div>`),
     );
   }
   if (book.paratext.dedication.trim()) front.push(page(title, language, `<div class="dedication">${paragraphs(book.paratext.dedication)}</div>`));
