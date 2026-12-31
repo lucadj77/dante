@@ -10,6 +10,10 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+## 1.4.0-beta.2 · 31 dicembre 2026
+
+### Corretto
+
 - **Mac, niente più password del Portachiavi a ogni aggiornamento**: l'accesso a Google Drive ora sta in un file nella cartella dei dati di Dante, leggibile solo dal tuo utente. Al primo avvio di questa versione macOS chiede la password un'ultima volta, per spostare l'accesso; se la rifiuti, basta ricollegare Google Drive.
 
 ## 1.4.0-beta.1 · 31 dicembre 2026
