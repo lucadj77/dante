@@ -58,6 +58,8 @@ export interface AppSettings {
   backupOnClose: boolean;
   /** How many backups of each project are kept. */
   backupKeep: number;
+  /** A backup every so many minutes while a project is open, if something changed; 0 for never. */
+  backupEvery: number;
   /** The bar under the text with the words of the scene and of today. */
   statusBar: boolean;
   /** The last writing session chosen: its minutes and the words to reach (0 for none). */
@@ -114,6 +116,7 @@ function defaults(): AppSettings {
     backupFolder: "",
     backupOnClose: true,
     backupKeep: 10,
+    backupEvery: 0,
     statusBar: true,
     sprintMinutes: 25,
     sprintWords: 0,

@@ -6,12 +6,21 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Riprendi da dove eri**: riaprendo un romanzo, Dante torna alla scena e alla vista (scena, capitolo o romanzo) in cui l'avevi lasciato su quel computer, invece di ripartire dalla prima scena.
+- **Copie di sicurezza mentre scrivi**: sul computer, oltre che alla chiusura, Dante può fare una copia ogni tot minuti mentre il progetto è aperto, solo se qualcosa è cambiato. Si accende in Impostazioni › Copie di sicurezza scegliendo l'intervallo; all'inizio è spento.
+- **Appunto veloce**: un comando crea al volo una nota con data e ora nella cartella «Appunti veloci» del Laboratorio e la apre. Sul telefono è nel menu Altro; sul computer scrivi `> appunto` nella ricerca.
 - **Word con revisioni e commenti veri**: nell'esportazione in Word puoi tenere le revisioni in sospeso e i commenti. Chi apre il file in Word li trova come revisioni da accettare o rifiutare e come commenti a margine, con il nome di chi li ha scritti.
 - **Riportare un file corretto in Word**: quando il file esportato torna corretto, **Esportazione** > **Riporta un file corretto in Word…** scrive le differenze nelle scene come revisioni da accettare o rifiutare, con i commenti di chi ha corretto. Funziona anche se chi corregge non ha usato le revisioni di Word.
 
 ### Cambiato
 
+- **Guida**: tolto il capitolo sull'apertura del progetto con un altro programma. Il romanzo resta una cartella di file Markdown, che si aprono con qualsiasi editor di testo.
+- **Salvataggio più sicuro**: sul computer ogni file viene scritto fino in fondo sul disco prima di prendere il posto del precedente, così uno spegnimento improvviso non può lasciare una scena vuota.
+- **Licenza**: da questa versione Dante è distribuito con licenza GNU AGPL 3.0 o successiva, al posto della MIT. Per chi scrive non cambia nulla: Dante resta gratuito e il codice resta pubblico. Chi distribuisce una versione modificata, o la offre in rete, deve pubblicarne il codice con la stessa licenza.
+
 ### Corretto
+
+- **Sincronizzazione con Google Drive**: se scrivevi in una scena proprio mentre Dante la stava sincronizzando, e quella scena era cambiata anche su un altro dispositivo, il testo appena scritto poteva essere sostituito dalla versione di Drive. Ora Dante controlla di nuovo il file prima di toccarlo: se è cambiato lo lascia com'è e lo confronta alla sincronizzazione successiva.
 
 ## 1.3.0 · 28 dicembre 2026
 
