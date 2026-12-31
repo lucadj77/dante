@@ -261,6 +261,10 @@ export interface DocxSettings {
   toc: boolean;
   /** Page header: author, title and page number, or the title in a typeset book. */
   header: boolean;
+  /** Printed on both sides: `left` is the inner margin and `right` the outer one, on both pages. */
+  facing: boolean;
+  /** With facing pages, parts and chapters that open a page always open a right-hand one. */
+  rightPage: boolean;
   partBreak: Separator;
   chapterBreak: Separator;
   sceneBreak: Separator;
@@ -686,6 +690,8 @@ export function defaultSettings(language = "en"): NovelSettings {
         titlePage: true,
         toc: false,
         header: true,
+        facing: false,
+        rightPage: true,
         partBreak: "pageBreak",
         chapterBreak: "pageBreak",
         sceneBreak: "characters",

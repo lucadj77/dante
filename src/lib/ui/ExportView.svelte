@@ -116,7 +116,7 @@
   // Margins left as the page gives them follow the size of the page.
   const usualMargins = $derived(defaultMargins(options));
   const SIDES = ["top", "bottom", "left", "right"] as const;
-  const SIDE_LABELS = { top: "export.marginTop", bottom: "export.marginBottom", left: "export.marginLeft", right: "export.marginRight" } as const;
+  const SIDE_LABELS = $derived({ top: "export.marginTop", bottom: "export.marginBottom", left: options.facing ? "export.marginInner" : "export.marginLeft", right: options.facing ? "export.marginOuter" : "export.marginRight" } as const);
   const marginsChanged = $derived(SIDES.some((side) => options.margins[side] !== usualMargins[side]));
   // svelte-ignore state_referenced_locally
   let followedMargins = usualMargins;
@@ -544,6 +544,11 @@
       </div>
       {#if marginsChanged}<button type="button" class="link" onclick={() => (options.margins = { ...usualMargins })}>{t("export.marginsReset")}</button>{/if}
     </fieldset>
+    <label class="check"><input type="checkbox" bind:checked={options.facing} /> {t("export.facing")}</label>
+    {#if options.facing}
+      <p class="hint">{t("export.facingHint")}</p>
+      <label class="check"><input type="checkbox" bind:checked={options.rightPage} /> {t("export.rightPage")}</label>
+    {/if}
     <label class="check"><input type="checkbox" bind:checked={options.header} /> {t("export.header")}</label>
     {/if}
     <label class="check"><input type="checkbox" bind:checked={options.titlePage} /> {t("export.titlePage")}</label>

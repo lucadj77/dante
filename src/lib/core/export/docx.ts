@@ -32,6 +32,7 @@ import {
   TableRow,
   TextRun,
   WidthType,
+  XmlComponent,
   type IParagraphStyleOptions,
   type IStylesOptions,
   type IRunOptions,
@@ -41,6 +42,21 @@ import { HEADING_KINDS, PAGE_SIZES, separatorParts, surnames, type DocxSettings,
 import type { Block, Book, BookEntry, BookImage, Run } from "./book";
 import type { RunComment } from "./revisions";
 import type { CellAlign } from "../tables";
+
+/** An empty element: a setting of the document that is on. */
+class Flag extends XmlComponent {
+  constructor(name: string) {
+    super(name);
+  }
+}
+
+/** Margins that mirror each other on facing pages: a setting the library does not offer. */
+function mirrorMargins(document: Document): Document {
+  const { root } = document.Settings as unknown as { root: unknown[] };
+  // Word wants its settings in order: this one comes after the attributes and the background.
+  root.splice(2, 0, new Flag("w:mirrorMargins"));
+  return document;
+}
 
 /** The colour mixed with white, `amount` of it kept: the background of a gamebook's box. */
 export function pale(color: string, amount = 0.12): string {
@@ -367,6 +383,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
    * section, and drops it after a plain page break: so no empty line is needed above the heading.
    */
   const splits: number[] = [];
+  const toRight = opts.facing && opts.rightPage;
   const sink = (kind: "part" | "chapter") => {
     const h = opts.headings[kind];
     return { spacing: { before: Math.round((h.top / 2.54) * 1440 + h.before * 20) } };
@@ -441,7 +458,10 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
     }
     e.scenes.forEach((scene, i) => {
       if (started && (i > 0 || !e.heading)) {
-        if (separate(i > 0 ? opts.sceneBreak : opts.chapterBreak)) body.push(new Paragraph({ style: "SceneBreak", pageBreakBefore: true, children: [] }));
+        const opens = separate(i > 0 ? opts.sceneBreak : opts.chapterBreak);
+        // A chapter without a heading still opens a right-hand page: a section of its own.
+        if (opens && i === 0 && toRight) splits.push(body.length);
+        else if (opens) body.push(new Paragraph({ style: "SceneBreak", pageBreakBefore: true, children: [] }));
       }
       started = true;
       const from = body.length;
@@ -539,6 +559,26 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
   // A typeset book numbers its pages at the foot; a manuscript has the number in the header.
   const footer = typeset ? new Footer({ children: [new Paragraph({ style: "Colophon", children: [new TextRun({ children: [PageNumber.CURRENT] })] })] }) : undefined;
 
+  // On facing pages the left one mirrors the right one; a typeset book has the author there.
+  const evenHeader = !opts.facing || !header
+    ? undefined
+    : typeset
+      ? new Header({ children: [new Paragraph({ style: "Colophon", children: plain(book.author || title, { italics: true }) })] })
+      : new Header({
+          children: [
+            new Paragraph({
+              style: "FirstParagraph",
+              alignment: AlignmentType.LEFT,
+              children: [new TextRun({ children: [PageNumber.CURRENT] }), new TextRun(` / ${surname} / ${title.toUpperCase()}`)],
+            }),
+          ],
+        });
+  const headers = header && (evenHeader ? { default: header, even: evenHeader } : { default: header });
+  const footers = footer && (opts.facing ? { default: footer, even: footer } : { default: footer });
+  /** Front matter and the text open on a right-hand page; chapters too, unless the writer said no. */
+  const right = opts.facing ? SectionType.ODD_PAGE : SectionType.NEXT_PAGE;
+  const next = toRight ? SectionType.ODD_PAGE : SectionType.NEXT_PAGE;
+
   const sections: ISectionOptions[] = [];
   if (coverPng) {
     // The cover on a page of its own without margins, as large as the page allows.
@@ -573,12 +613,12 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
   const frontPages = [titlePage, ...front].filter((piece) => piece.length);
   if (typeset) {
     // Title page and front matter have no header and no page number; the text starts at page 1.
-    for (const children of frontPages) sections.push({ properties: { page }, children });
+    for (const children of frontPages) sections.push({ properties: opts.facing ? { page, type: right } : { page }, children });
     text.forEach((children, i) =>
       sections.push({
-        properties: { page: i === 0 ? { ...page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } : page, type: SectionType.NEXT_PAGE },
-        headers: header ? { default: header } : undefined,
-        footers: footer ? { default: footer } : undefined,
+        properties: { page: i === 0 ? { ...page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } : page, type: i === 0 ? right : next },
+        headers,
+        footers,
         children,
       }),
     );
@@ -586,8 +626,8 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
     // A manuscript counts its pages from the title page, which alone has no header.
     [...frontPages, ...text].forEach((children, i) =>
       sections.push({
-        properties: i === 0 ? { titlePage: opts.titlePage, page } : { page, type: SectionType.NEXT_PAGE },
-        headers: !header ? undefined : i === 0 ? { default: header, first: new Header({ children: [] }) } : { default: header },
+        properties: i === 0 ? { titlePage: opts.titlePage, page, type: opts.facing ? right : undefined } : { page, type: i <= frontPages.length ? right : next },
+        headers: headers && (i === 0 ? { ...headers, first: new Header({ children: [] }) } : headers),
         children,
       }),
     );
@@ -596,7 +636,8 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
   // A book without text is still a document.
   if (!sections.length) sections.push({ properties: { page }, children: [] });
 
-  return new Document({
+  const document = new Document({
+    evenAndOddHeaderAndFooters: opts.facing,
     creator: book.author,
     title,
     // Word asks to update the table of contents on opening: that is when it gets its page numbers.
@@ -612,6 +653,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
     },
     sections,
   });
+  return opts.facing ? mirrorMargins(document) : document;
 }
 
 export async function docxBytes(document: Document): Promise<Uint8Array> {
