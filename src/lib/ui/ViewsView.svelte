@@ -2,13 +2,15 @@
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { writeProperties } from "$lib/core/frontmatter";
-  import { findNode, folderNotePath } from "$lib/core/manuscript";
+  import { booksOf, findNode, folderNotePath } from "$lib/core/manuscript";
   import type { NoteIndex } from "$lib/core/notes";
   import { basename, stripExt } from "$lib/core/path";
   import type { Project } from "$lib/core/project";
   import {
     arrange,
+    BOOK_FIELD,
     BUILT_IN,
+    viewRoot,
     collect,
     defaultView,
     display,
@@ -114,10 +116,16 @@
   });
   const rows = $derived(arrange(spec, all, spec.sort, calendar));
 
+  const series = $derived.by(() => {
+    void p.rev;
+    return p.project.settings.structure.books;
+  });
+  const builtIns = $derived<readonly string[]>(series ? [...BUILT_IN, BOOK_FIELD] : BUILT_IN);
+
   /** Fields offered in the settings: the built-in ones, the type's, and those the notes use. */
   const choices = $derived.by(() => {
     const type = p.project.settings.types[spec.items];
-    const names = new Set<string>([...BUILT_IN, ...(type?.properties ?? []), ...propertyNames(all)]);
+    const names = new Set<string>([...BUILT_IN, ...(series ? [BOOK_FIELD] : []), ...(type?.properties ?? []), ...propertyNames(all)]);
     for (const f of [...spec.fields, spec.group_by, spec.date, spec.end, spec.sort.replace(/^-/, ""), ...Object.keys(spec.filter)]) if (f) names.add(f);
     names.delete("aliases");
     return [...names];
@@ -144,7 +152,7 @@
   const groupDef = $derived(spec.group_by ? propertyDef(p.project.settings.properties, spec.group_by) : null);
   const chapters = $derived.by(() => {
     void rows;
-    return chapterPaths(p.project.manuscript, p.project.settings);
+    return chapterPaths(viewRoot(spec, p.project.manuscript), p.project.settings);
   });
   /** The groups the view lists, else the property's allowed values, else every chapter. */
   const defaultGroups = $derived(groupDef?.values.length ? groupDef.values : spec.group_by === "chapter" ? [...chapters.keys()] : []);
@@ -153,13 +161,13 @@
   const groupOf = $derived(new Map(groups.map((g) => g.rows.map((r) => [r.path, g.key] as const)).flat()));
 
   function label(field: string): string {
-    return (BUILT_IN as readonly string[]).includes(field) ? t(`views.field.${field}` as MessageKey) : field;
+    return builtIns.includes(field) ? t(`views.field.${field}` as MessageKey) : field;
   }
 
   /** A field as shown: types by their names, the rest as written. */
   function shown(row: ViewRow, field: string): string {
     if (field === "type" && row.type) {
-      if (["part", "chapter", "prologue", "epilogue", "scene"].includes(row.type)) return t(`kind.${row.type}` as MessageKey);
+      if (["book", "part", "chapter", "prologue", "epilogue", "scene"].includes(row.type)) return t(`kind.${row.type}` as MessageKey);
       return p.project.settings.types[row.type]?.name ?? row.type;
     }
     if (field === "words") return num(row.words);
@@ -350,7 +358,7 @@
   const sortMark = (field: string) => (spec.sort === field ? " ▲" : spec.sort === `-${field}` ? " ▼" : "");
 
   let editing = $state<{ path: string; field: string; text: string } | null>(null);
-  const editable = (field: string) => !(BUILT_IN as readonly string[]).includes(field);
+  const editable = (field: string) => !builtIns.includes(field);
 
   function startEdit(row: ViewRow, field: string) {
     editing = { path: row.path, field, text: displayValue(row.properties[field]) };
@@ -392,7 +400,7 @@
   let target = $state<Target | null>(null);
   let newColumn = $state("");
 
-  const builtIn = (field: string) => (BUILT_IN as readonly string[]).includes(field);
+  const builtIn = (field: string) => builtIns.includes(field);
   const byChapter = $derived(spec.group_by === "chapter" && spec.items === "scene");
   const canRegroup = $derived(!!spec.group_by && (!builtIn(spec.group_by) || byChapter));
   /** Whether dragging means something in this view. */
@@ -592,7 +600,7 @@
 
       {#if settingsOpen && !p.embedded}
         <div class="settings">
-          <ViewSettings {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} ties={index && spec.type === "graph" ? relationNames(rows.map((r) => r.path), index) : []} lists={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "list" && d.values.length).map(([n]) => n)} parts={p.project.settings.structure.parts} />
+          <ViewSettings {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} ties={index && spec.type === "graph" ? relationNames(rows.map((r) => r.path), index) : []} lists={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "list" && d.values.length).map(([n]) => n)} parts={p.project.settings.structure.parts} books={series ? booksOf(p.project.manuscript).map((b) => b.title) : []} />
           <p class="remove"><button class="danger" onclick={remove}>{t("views.deleteThis")}</button></p>
         </div>
       {/if}

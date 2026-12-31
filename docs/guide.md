@@ -29,6 +29,7 @@ The pictures and the examples come from the **sample project** of the Italian in
 19. [Backup copies](#19-backup-copies)
 20. [Updates](#20-updates)
 21. [Dante in the browser](#21-dante-in-the-browser)
+22. [Series of novels](#22-series-of-novels)
 
 ## 1. What Dante is
 
@@ -1043,3 +1044,55 @@ Instead of a right click, keep your finger still for half a second on a scene or
 - **macOS Catalina**: the last version of Chrome, Edge and Brave for macOS 10.15 is based on Chromium 128 (2024) and no longer receives security updates. Dante works there, but it is good to know, because the same browser is also used to browse. On Catalina Brave still publishes its last version; a Chrome already installed stays at 128.
 - **Two versions**: in `/app/` there is the latest official version, in `/beta/` the latest trial version, the same as the beta of the app. Installed from the browser they are two separate apps (the second is called *Dante beta*), but they share the settings and the list of recent projects; a novel open in one does not open in the other until you close it.
 - **Address**: Dante is on a domain of its own, `dante.lucadj.eu`, so no other page published with GitHub Pages can read its data in the browser. Until October 2026 the address was `lucadj77.github.io/dante/`, which now leads to the site: for the browser it is another site, so those who used it find their novels in the folders but must reopen them and redo the settings.
+
+## 22. Series of novels
+
+If you write several novels with the same characters you can keep them in **one project**: a series. The books share the Story Bible, the notes, the views and the settings; each has its own chapters, numbered from the start, its own goals, cover and export.
+
+### Turning a novel into a series
+
+1. Open **Settings** > **Series**.
+2. Write the **Title of the series** and check the **Title of the first book**, which is the novel's.
+3. Press **Turn into a series**. The manuscript goes into the folder of the first book; snapshots, comments and links follow the scenes.
+
+The first book takes what belonged to the novel: subtitle, cover, goal, deadline, dedication, epigraph and the other pages. As long as there is only one book, at the bottom of the same page you find **Back to a single novel**, which puts everything back as it was.
+
+### Adding books
+
+- **A new book**: in **Settings** > **Series** write the title and press **Add**, or press **Book** above the tree of the manuscript. The book is made at the end of the series, with a chapter and a scene.
+- **A novel that is already in another project**: press **Among recent projects** or **Choose a folder…** and choose the project. Dante shows how many scenes and cards will come, and **the cards with a name the series already has**, even if it is another name (an alias). For each one choose **It is the same: merge** or **There are two: keep them apart**. Then press **Add to the series**.
+
+When you merge two cards, the series' card keeps what it has: it gets the properties it lacks, the other names and the text of the other card, under the title of the new book. When you keep them apart, the new one takes the title of its novel in brackets, such as `Anna (The return)`. Notes and pictures go into a folder with the title of the book, inside Research or Laboratory, and links still lead where they led. The other project is not touched.
+
+### Working with several books
+
+- **Manuscript**: the books are at the top of the tree; drag them to change their order. The **Book** button above the text shows the whole book of the chosen scene. Only books can be at the top: parts, chapters and scenes always go inside one of them.
+- **Book details…**: title, subtitle, language and cover of each book. The button is in **Settings** > **Series** and in the **Properties** panel when you choose a book in the tree.
+- **Views**: in the settings of a view choose the **Book**, or **The whole series**. With a book chosen, the table of the characters shows only those its scenes name. **Book** is also a field to show or to group by, and the presences can have a column for each book.
+- **Statistics**: at the top choose the book or the whole series. The length to reach and the deadline belong to each book; the characters a day and the writing days are the same for all.
+- **Export**: choose the **Book** under **What to export**. The dedication, the epigraph, the acknowledgements and the other pages of **Front and back matter** are that book's. Format, page and typography are the same for the whole series. With **The whole series** you get a single volume, where each book opens as a part.
+
+### The limits
+
+- **The folder grows with the series**: a sync or a backup is always about all the books.
+- **Who writes with you sees the whole series**: a project is shared whole, not a book at a time.
+- **One calendar only**: an invented calendar is the same for all the books.
+- **From the other project do not come** snapshots, views and templates: they stay there, so keep it.
+- **A book cannot be taken out of the series** with a command. To do it, copy the project's folder and remove the other books from the copy: when one is left, **Back to a single novel**.
+- **Gamebooks** cannot be part of a series.
+
+### In depth
+
+A series is the usual folder of Markdown files. In `dante.yaml` there is `books: true` under `structure`; each book is a folder at the top of the manuscript, with a note that has the folder's name:
+
+```
+Manuscript/
+  010 The lake/
+    010 The lake.md       ← the details of the book
+    010 Prologue/
+    020 The arrival/
+  020 The return/
+    020 The return.md
+```
+
+In the note the properties `kind: book`, `subtitle`, `language`, `cover`, `goal`, `deadline`, `dedication`, `epigraph`, `epigraph_source`, `author_note`, `acknowledgements` and `colophon` say what belongs to the book. If one is missing, the book does not have it: it is not taken from the series. In views, `book: The lake` keeps the view to that book.

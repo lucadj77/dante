@@ -1,14 +1,20 @@
+<script lang="ts" module>
+  /** In a series, the book whose numbers are shown, kept while the app is open; "" for all. */
+  const last = { book: "" };
+</script>
+
 <script lang="ts">
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import type { Project } from "$lib/core/project";
-  import { GOAL } from "$lib/core/manuscript";
+  import { booksOf, GOAL } from "$lib/core/manuscript";
   import { parseSettings, SETTINGS_FILE, type NovelSettings, type PageUnit } from "$lib/core/settings";
   import { dayKey, isWritingDay, netOf, readLogs, streak, wordsByDay, type WritingLog } from "$lib/core/sessions";
   import { frequentWords, goalProgress, lengthAnalysis, manuscriptStats, mentions, pageCount, type LengthLevel, type LengthUnit, type ManuscriptStats, type Mention, type WordCount } from "$lib/core/statistics";
   import { readingMinutes } from "$lib/core/stats";
   import { gamebookMarks, gamebookOf } from "$lib/core/gamebook/marks";
   import { styleReport, type Place, type StyleReport } from "$lib/core/style";
+  import { DEADLINE, settingsOfBook } from "$lib/core/series";
   import { parseView } from "$lib/core/views";
   import { novelChecks, type Check, type CheckItem, type CheckKind, type DateSpan } from "$lib/core/checks";
   import { projectStatus } from "$lib/core/settings";
@@ -25,6 +31,19 @@
   }
   let p: Props = $props();
   const nav = navigator();
+
+  let bookPath = $state(last.book);
+  const books = $derived.by(() => {
+    void p.rev;
+    void p.diskRev;
+    return booksOf(p.project.manuscript);
+  });
+  const book = $derived(books.find((b) => b.path === bookPath) ?? null);
+  $effect(() => {
+    last.book = bookPath;
+  });
+  /** The settings the numbers follow: the project's, or those of the book shown. */
+  let own = $state.raw<NovelSettings | null>(null);
 
   let stats = $state.raw<ManuscriptStats | null>(null);
   let named = $state.raw<Mention[]>([]);
@@ -51,16 +70,21 @@
     void p.diskRev;
     void writing.today;
     void writing.todayCharacters;
+    const shown = book;
     void (async () => {
       try {
         await flushSessions();
         const index = await p.project.index();
-        const s = manuscriptStats(p.project.manuscript, index, p.project.settings);
+        const settings = shown ? await settingsOfBook(p.project, shown) : null;
+        if (book?.path !== shown?.path) return;
+        own = settings;
+        const language = (settings ?? p.project.settings).language;
+        const s = manuscriptStats(shown ?? p.project.manuscript, index, p.project.settings);
         stats = s;
         named = mentions(s, index, p.project.settings);
         checks = novelChecks(s, index, p.project.settings, named, await spans());
-        words = frequentWords(s.scenes.map((x) => x.text), p.project.settings.language, 40);
-        style = styleReport(s.scenes, p.project.settings.language, { longSentence: p.project.settings.style.longSentence, window: p.project.settings.style.repetitionWindow });
+        words = frequentWords(s.scenes.map((x) => x.text), language, 40);
+        style = styleReport(s.scenes, language, { longSentence: p.project.settings.style.longSentence, window: p.project.settings.style.repetitionWindow });
         logs = await readLogs(p.project.fs);
         const game = gamebookOf(index, p.project.settings);
         gamePages = game ? gamebookMarks(game, p.project.settings).summary.pages : null;
@@ -82,7 +106,7 @@
     void p.rev;
     void p.diskRev;
     if (editingGoal) return;
-    const g = p.project.settings.goals;
+    const g = (own ?? p.project.settings).goals;
     goals = { ...g, days: [...g.days] };
   });
 
@@ -98,6 +122,12 @@
     const value = values[key];
     try {
       const fs = p.project.fs;
+      // The length and the date of a book are in the book's own note; how much to write a day is for the whole series.
+      if (book && (key === "words" || key === "deadline")) {
+        await p.project.setProperties(book.path, { [key === "words" ? GOAL : DEADLINE]: value || undefined });
+        await p.onSaved();
+        return;
+      }
       const fresh = (await fs.exists(SETTINGS_FILE)) ? parseSettings(await fs.readText(SETTINGS_FILE)) : p.project.settings;
       await p.project.saveSettings({ ...fresh, goals: { ...fresh.goals, [key]: value } });
       await p.onSaved();
@@ -173,7 +203,7 @@
   // The project's settings are not reactive: read them again whenever the numbers are.
   const goalsSet = $derived.by(() => {
     void stats;
-    return p.project.settings.goals;
+    return (own ?? p.project.settings).goals;
   });
   /** What the goals and the writing log count: words, or characters with spaces included. */
   const goalUnit = $derived(goalsSet.unit);
@@ -221,13 +251,13 @@
   });
 
   // Length of scenes, chapters or parts, in words or characters: a choice of this computer.
-  const levels = $derived<LengthLevel[]>(stats?.parts.length ? ["scene", "chapter", "part"] : stats?.chapters.length ? ["scene", "chapter"] : ["scene"]);
+  const levels = $derived<LengthLevel[]>(["scene", ...(stats?.chapters.length ? ["chapter" as const] : []), ...(stats?.parts.length ? ["part" as const] : []), ...(!book && stats?.books.length ? ["book" as const] : [])]);
   const level = $derived(levels.includes(app.settings.statsLevel) ? app.settings.statsLevel : levels[levels.length - 1]);
   const unit = $derived(app.settings.statsUnit || goalUnit);
   const lengths = $derived(stats ? lengthAnalysis(stats, level, unit) : null);
   const longest = $derived(Math.max(1, lengths?.longest?.length ?? 0, ...(lengths?.rows ?? []).map((r) => r.length)));
-  const levelName: Record<LengthLevel, "level.scene" | "level.chapter" | "level.part"> = { scene: "level.scene", chapter: "level.chapter", part: "level.part" };
-  const levelPlural: Record<LengthLevel, "statsView.scenes" | "statsView.chapters" | "statsView.parts"> = { scene: "statsView.scenes", chapter: "statsView.chapters", part: "statsView.parts" };
+  const levelName: Record<LengthLevel, "level.scene" | "level.chapter" | "level.part" | "level.book"> = { scene: "level.scene", chapter: "level.chapter", part: "level.part", book: "level.book" };
+  const levelPlural: Record<LengthLevel, "statsView.scenes" | "statsView.chapters" | "statsView.parts" | "series.books"> = { scene: "statsView.scenes", chapter: "statsView.chapters", part: "statsView.parts", book: "series.books" };
   const setLength = (change: { statsUnit?: LengthUnit; statsLevel?: LengthLevel }) => saveAppSettings({ ...app.settings, ...change });
   const typeName = (id: string) => {
     const type = p.project.settings.types[id];
@@ -269,6 +299,15 @@
   {#if !stats}
     <p class="muted">…</p>
   {:else}
+    {#if books.length}
+      <label class="which"
+        >{t("level.book")}
+        <select value={book?.path ?? ""} onchange={(e) => (bookPath = e.currentTarget.value)}>
+          <option value="">{t("series.all")}</option>
+          {#each books as b (b.path)}<option value={b.path}>{b.title}</option>{/each}
+        </select>
+      </label>
+    {/if}
     <section class="tiles" aria-label={t("statsView.totals")}>
       {#each [
         { label: t("stats.words"), value: n(stats.words) },
@@ -330,12 +369,12 @@
           {/each}
         </fieldset>
       </form>
-      {#if progress && p.project.settings.goals.words > 0}
+      {#if progress && goalsSet.words > 0}
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress.share * 100)} aria-label={tu("statsView.goalWords", goalUnit)}>
           <span style:width="{progress.share * 100}%"></span>
         </div>
         <p class="line">
-          {tu("statsView.progress", goalUnit, { done: n(written), goal: n(p.project.settings.goals.words), share: n(progress.share * 100) })}
+          {tu("statsView.progress", goalUnit, { done: n(written), goal: n(goalsSet.words), share: n(progress.share * 100) })}
           {#if progress.remaining === 0}
             {t("statsView.reached")}
           {:else if progress.daysLeft !== null && progress.daysLeft > 0 && progress.perDay !== null}
@@ -358,7 +397,7 @@
 
     <section>
       <h2>{t("statsView.recent")}</h2>
-      <p class="muted small">{tu("statsView.recentHint", goalUnit)}</p>
+      <p class="muted small">{tu("statsView.recentHint", goalUnit)}{#if book}{" "}{t("series.wholeSeries")}{/if}</p>
       <div class="chart" role="img" aria-label={t("statsView.recent")}>
         {#if p.project.settings.goals.daily > 0}
           <div class="goal-line" style:bottom="{(p.project.settings.goals.daily / chartMax) * 100}%" data-label={t("statsView.dailyShort", { goal: n(p.project.settings.goals.daily) })}></div>
@@ -571,6 +610,12 @@
 </div>
 
 <style>
+  .which {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
   .stats {
     overflow: auto;
     height: 100%;

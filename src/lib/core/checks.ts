@@ -177,7 +177,11 @@ export function novelChecks(stats: ManuscriptStats, index: NoteIndex, settings: 
   // Each scene is held against the last dated one, so a long flashback is told once.
   for (const name of dateNames) {
     let last: { title: string; date: string } | null = null;
+    let book = "";
     for (const scene of stats.scenes) {
+      // Each book of a series may start before the end of the one before it.
+      if (scene.book !== book) last = null;
+      book = scene.book;
       const date = dateOf(scene.path, name);
       if (!date || !existingDate(date, calendar)) continue;
       if (last && earlier(date, last.date, calendar)) items.backwards.push({ path: scene.path, title: scene.title, values: { date, before: last.date, scene: last.title } });

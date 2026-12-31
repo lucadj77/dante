@@ -16,6 +16,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Facing pages for printing.** When exporting to Word and PDF the margins mirror each other on the left and right page, the headers alternate and chapters can always open on the right.
 - **Importing an ebook.** **Import from another format…** and **Import** in the manuscript read EPUB files too: chapters from the table of contents, italics, notes and lists, with the same preview as Word documents.
 - **Essential view.** In **Settings > Appearance**, or from **More**, Dante shows only what you need to write. The rest is reached from the commands of the search (`>`) and comes back with a click.
+- **Series of novels**: several books in one project, with the same Story Bible. In **Settings** > **Series** you turn the novel into the first book, add new ones or bring in a novel from another project, merging the cards they have in common. Each book has its own chapter numbers, goals, cover and export; views and statistics can be about one book or the whole series.
 
 ### Changed
 

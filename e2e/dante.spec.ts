@@ -726,3 +726,88 @@ test("keeps only what writing needs in the essential view, and gives the rest ba
   await page.keyboard.press("Enter");
   await expect(nav.getByRole("button", { name: "Statistiche" })).toBeVisible();
 });
+
+test("turns the novel into a series, adds a book and exports it on its own", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="settings"]').click();
+  await page.locator('[data-settings="series"]').click();
+  await page.getByLabel("Titolo della serie").fill("Storie lombarde");
+  await page.getByRole("button", { name: "Trasforma in serie" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Ora è una serie" })).toBeVisible();
+  await page.getByLabel("Titolo del libro").fill("Il ritorno");
+  await page.getByRole("button", { name: "Aggiungi", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Aggiunto il libro «Il ritorno»" })).toBeVisible();
+
+  await page.locator('nav button[data-section="manuscript"]').click();
+  const tree = page.getByRole("tree");
+  const last = tree.locator('.row[data-path*="Il ritorno"]');
+  await expect(last.filter({ hasText: "Capitolo 1" })).toHaveCount(1);
+  await last.filter({ hasText: "Scena senza titolo" }).click();
+  await page.locator(".cm-content").first().click();
+  await page.keyboard.type("Renzo torna a casa.");
+  // The whole of the book, and not of the series.
+  await page.getByRole("button", { name: "Libro", exact: true }).and(page.locator("[aria-pressed]")).click();
+  await expect(page.locator(".cm-content")).toHaveCount(1);
+
+  await page.locator('nav button[data-section="export"]').click();
+  await page.locator('[data-export="paratext"]').click();
+  await expect(page.getByText("Queste sono le pagine di «Il ritorno».")).toBeVisible();
+  await page.getByLabel("Dedica").fill("A Lucia");
+  await page.locator('[data-export="format"]').click();
+  await page.getByText("Un unico file .md").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Esporta Markdown" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toContain("Il_ritorno");
+  const text = await (await import("node:fs/promises")).readFile(await file.path(), "utf8");
+  expect(text).toContain("Renzo torna a casa.");
+  expect(text).toContain("A Lucia");
+  expect(text).not.toContain("Capitolo 2");
+  // The first book has no part in that dedication.
+  await page.locator("label").filter({ hasText: /^Libro/ }).locator("select").selectOption("I promessi sposi");
+  await page.locator('[data-export="paratext"]').click();
+  await expect(page.getByLabel("Dedica")).toHaveValue("");
+
+  await page.locator('nav button[data-section="stats"]').click();
+  await page.locator("label").filter({ hasText: /^Libro/ }).locator("select").selectOption("Il ritorno");
+  await expect(page.getByText("4 Parole", { exact: true })).toBeVisible();
+});
+
+test("brings a novel from another project into a series, merging a character they share", async ({ page }) => {
+  // Without folders to choose, Dante keeps the novels in the browser, as on a phone.
+  await page.addInitScript(() => {
+    delete (window as { showDirectoryPicker?: unknown }).showDirectoryPicker;
+    localStorage.setItem("dante.app-settings", JSON.stringify({ language: "it", userName: "Prova", checkUpdates: false }));
+  });
+  const create = async (title: string, text: string) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Nuovo progetto" }).click();
+    await page.getByRole("textbox", { name: "Titolo", exact: true }).fill(title);
+    await page.getByRole("button", { name: "Crea", exact: true }).click();
+    await expect(page.getByRole("tree")).toBeVisible();
+    await page.locator(".cm-content").first().click();
+    await page.keyboard.type(text);
+    await page.locator('nav button[data-section="codex"]').click();
+    await page.getByRole("button", { name: "Nuovo: Personaggio" }).click();
+    await page.keyboard.type("Anna");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".cm-content").first()).toBeVisible();
+    await page.waitForTimeout(1200);
+  };
+  await create("Il ritorno", "Anna torna al lago.");
+  await create("Il lago", "Anna parte.");
+  await page.locator('nav button[data-section="settings"]').click();
+  await page.locator('[data-settings="series"]').click();
+  await page.getByLabel("Titolo della serie").fill("Le storie del lago");
+  await page.getByRole("button", { name: "Trasforma in serie" }).click();
+  await page.getByRole("button", { name: "Tra i progetti recenti" }).click();
+  await page.getByRole("button", { name: "Il ritorno", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Anna")).toHaveValue("merge");
+  await dialog.getByRole("button", { name: "Aggiungi alla serie" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "«Il ritorno» è nella serie. Schede aggiunte: 0; unite: 1." })).toBeVisible();
+  await page.locator('nav button[data-section="manuscript"]').click();
+  await expect(page.getByRole("tree").locator(".row.book")).toHaveText([/Il lago/, /Il ritorno/]);
+  await page.getByRole("tree").locator('.row.scene[data-path*="Il ritorno"]').click();
+  await expect(page.locator(".cm-content").first()).toContainText("Anna torna al lago.");
+});

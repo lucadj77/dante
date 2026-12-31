@@ -16,6 +16,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Pagine a fronte per la stampa.** Nell'esportazione in Word e PDF i margini si specchiano fra pagina sinistra e destra, le intestazioni si alternano e i capitoli possono aprirsi sempre a destra.
 - **Importare un ebook.** **Importa da altro formato…** e **Importa** nel manoscritto leggono anche i file EPUB: capitoli dall'indice del libro, corsivi, note ed elenchi, con la stessa anteprima dei documenti Word.
 - **Vista essenziale.** In **Impostazioni > Aspetto**, o da **Altro**, Dante mostra solo quello che serve per scrivere. Il resto si raggiunge dai comandi della ricerca (`>`) e torna con un clic.
+- **Serie di romanzi**: più libri in un solo progetto, con la stessa Bibbia. In **Impostazioni** > **Serie** trasformi il romanzo nel primo libro, ne aggiungi di nuovi o porti dentro un romanzo da un altro progetto, unendo le schede che hanno in comune. Ogni libro ha capitoli numerati da capo, obiettivi, copertina ed esportazione propri; viste e statistiche si guardano per libro o per tutta la serie.
 
 ### Cambiato
 

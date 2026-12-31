@@ -11,6 +11,7 @@ import {
   folderNotePath,
   GOAL,
   loadManuscript,
+  mustSayChapter,
   NUMBERED,
   parentOf,
   scenesOf,
@@ -187,6 +188,7 @@ export class Project {
       const { structure, export: exp } = settings;
       settings.structure = {
         ...merged.structure,
+        books: structure.books,
         parts: structure.parts,
         part: { ...merged.structure.part, label: structure.part.label },
         chapter: { ...merged.structure.chapter, label: structure.chapter.label },
@@ -1013,6 +1015,13 @@ export class Project {
     return this.tracked("move", () => this.moveNow(path, parentPath, index));
   }
 
+  /** Renames folders and files as given, all at once, fixing links, snapshots and history. */
+  async moveAll(moves: Move[]): Promise<(path: string) => string> {
+    const moved = await this.apply(moves);
+    this.forgetChange();
+    return moved;
+  }
+
   private async moveNow(path: string, parentPath: string, index: number): Promise<string> {
     const node = this.node(path);
     const parent = this.node(parentPath);
@@ -1335,7 +1344,7 @@ export class Project {
 
     await this.writeKeptHalf(path, before, after);
     // At the top of a manuscript with parts, a folder reads as a part unless it says otherwise.
-    const kind = holder.kind === "manuscript" && this.settings.structure.parts ? "chapter" : undefined;
+    const kind = mustSayChapter(holder, this.settings) ? "chapter" : undefined;
     const newChapter = await this.createContainer(holder.path, chapterIndex + 1, chapterTitle, kind);
     const first = await this.createScene(newChapter, 0, sceneTitle, after);
     // Renumbering can rename folders, so positions are looked up again at each step.

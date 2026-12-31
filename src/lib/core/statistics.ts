@@ -22,6 +22,8 @@ export interface SceneStats {
   chapter: string;
   /** Path of the part holding the scene; "" outside any. */
   part: string;
+  /** In a series, path of the book holding the scene; "" outside any. */
+  book: string;
   words: number;
   characters: number;
   /** The text as read: no comments, revisions accepted, no Markdown. */
@@ -33,6 +35,8 @@ export interface ChapterStats {
   title: string;
   /** Path of the part holding the chapter; "" outside any. */
   part: string;
+  /** In a series, path of the book holding the chapter; "" outside any. */
+  book: string;
   scenes: number;
   words: number;
   characters: number;
@@ -42,6 +46,8 @@ export interface PartStats {
   /** "" for what lies outside the parts, such as a prologue: one last row for all of it. */
   path: string;
   title: string;
+  /** In a series, path of the book holding the part; "" outside any. */
+  book: string;
   chapters: number;
   scenes: number;
   words: number;
@@ -49,6 +55,8 @@ export interface PartStats {
 }
 
 export interface ManuscriptStats {
+  /** The books of a series, in order; empty in a novel on its own. */
+  books: PartStats[];
   scenes: SceneStats[];
   chapters: ChapterStats[];
   /** The parts in reading order, then a row for anything outside them; empty without parts. */
@@ -63,8 +71,10 @@ export function manuscriptStats(manuscript: ManuscriptNode, index: NoteIndex, se
   const scenes: SceneStats[] = [];
   const chapters: ChapterStats[] = [];
   const parts: PartStats[] = [];
+  const books: PartStats[] = [];
+  let book: PartStats | null = null;
   // Prologues, epilogues, chapters and scenes outside the parts share one row.
-  const outside: PartStats = { path: "", title: "", chapters: 0, scenes: 0, words: 0, characters: 0 };
+  const outside: PartStats = { path: "", title: "", book: "", chapters: 0, scenes: 0, words: 0, characters: 0 };
   const label = (node: ManuscriptNode) => (titles.get(node.path) ?? node.title).replace(/\n/g, " · ");
   let characters = 0;
   let charactersNoSpaces = 0;
@@ -74,37 +84,43 @@ export function manuscriptStats(manuscript: ManuscriptNode, index: NoteIndex, se
         const body = index.notes.get(child.path)?.body ?? "";
         const clean = cleanSource(body);
         const stats = textStats(clean);
-        scenes.push({ path: child.path, title: child.title, chapter: chapter?.path ?? "", part: part?.path ?? "", words: stats.words, characters: stats.characters, text: plainText(clean) });
+        scenes.push({ path: child.path, title: child.title, chapter: chapter?.path ?? "", part: part?.path ?? "", book: book?.path ?? "", words: stats.words, characters: stats.characters, text: plainText(clean) });
         characters += stats.characters;
         charactersNoSpaces += stats.charactersNoSpaces;
-        for (const total of [chapter, part ?? outside]) {
+        for (const total of [chapter, part ?? outside, book]) {
           if (!total) continue;
           total.scenes++;
           total.words += stats.words;
           total.characters += stats.characters;
         }
+      } else if (child.kind === "book") {
+        books.push((book = { path: child.path, title: child.title, book: child.path, chapters: 0, scenes: 0, words: 0, characters: 0 }));
+        visit(child, null, null);
+        book = null;
       } else if (child.kind === "part") {
-        const own: PartStats = { path: child.path, title: label(child), chapters: 0, scenes: 0, words: 0, characters: 0 };
+        const own: PartStats = { path: child.path, title: label(child), book: book?.path ?? "", chapters: 0, scenes: 0, words: 0, characters: 0 };
         parts.push(own);
         visit(child, own, null);
       } else if (chapter) {
         // Folders inside a chapter count towards it.
         visit(child, part, chapter);
       } else {
-        const own: ChapterStats = { path: child.path, title: label(child), part: part?.path ?? "", scenes: 0, words: 0, characters: 0 };
+        const own: ChapterStats = { path: child.path, title: label(child), part: part?.path ?? "", book: book?.path ?? "", scenes: 0, words: 0, characters: 0 };
         chapters.push(own);
         (part ?? outside).chapters++;
+        if (book) book.chapters++;
         visit(child, part, own);
       }
     }
   };
+  if (manuscript.kind === "book") books.push((book = { path: manuscript.path, title: manuscript.title, book: manuscript.path, chapters: 0, scenes: 0, words: 0, characters: 0 }));
   visit(manuscript, null, null);
   const withOutside = parts.length && outside.scenes + outside.chapters > 0 ? [...parts, outside] : parts;
-  return { scenes, chapters, parts: withOutside, words: scenes.reduce((n, s) => n + s.words, 0), characters, charactersNoSpaces };
+  return { scenes, chapters, parts: withOutside, books, words: scenes.reduce((n, s) => n + s.words, 0), characters, charactersNoSpaces };
 }
 
 export type LengthUnit = "words" | "characters";
-export type LengthLevel = "scene" | "chapter" | "part";
+export type LengthLevel = "scene" | "chapter" | "part" | "book";
 
 export interface LengthRow {
   path: string;
@@ -132,13 +148,13 @@ export interface LengthAnalysis {
 export function lengthAnalysis(stats: ManuscriptStats, level: LengthLevel, unit: LengthUnit): LengthAnalysis {
   const of = (x: { words: number; characters: number }) => (unit === "words" ? x.words : x.characters);
   const total = unit === "words" ? stats.words : stats.characters;
-  const name = new Map<string, string>([...stats.chapters, ...stats.parts].map((x) => [x.path, x.title]));
+  const name = new Map<string, string>([...stats.chapters, ...stats.parts, ...stats.books].map((x) => [x.path, x.title]));
   const items =
     level === "scene"
-      ? stats.scenes.map((s) => ({ path: s.path, title: s.title, within: name.get(s.chapter || s.part) ?? "", scenes: 0, length: of(s) }))
+      ? stats.scenes.map((s) => ({ path: s.path, title: s.title, within: name.get(s.chapter || s.part || s.book) ?? "", scenes: 0, length: of(s) }))
       : level === "chapter"
-        ? stats.chapters.map((c) => ({ path: c.path, title: c.title, within: name.get(c.part) ?? "", scenes: c.scenes, length: of(c) }))
-        : stats.parts.map((p) => ({ path: p.path, title: p.title, within: "", scenes: p.scenes, length: of(p) }));
+        ? stats.chapters.map((c) => ({ path: c.path, title: c.title, within: name.get(c.part || c.book) ?? "", scenes: c.scenes, length: of(c) }))
+        : (level === "book" ? stats.books : stats.parts).map((p) => ({ path: p.path, title: p.title, within: level === "book" ? "" : (name.get(p.book) ?? ""), scenes: p.scenes, length: of(p) }));
   const rows = items.map((x) => ({ ...x, share: total > 0 ? x.length / total : 0 }));
   // The row outside the parts is not a part: it stays out of the averages.
   const measured = rows.filter((r) => r.path !== "");

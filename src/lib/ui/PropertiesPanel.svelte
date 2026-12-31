@@ -3,6 +3,8 @@
   import { failure } from "$lib/ui/errors";
   import type { Properties } from "$lib/core/frontmatter";
   import { findNode, folderNotePath, GOAL, NUMBERED, SYNOPSIS, TITLE, type ContainerKind } from "$lib/core/manuscript";
+  import { BOOK_PROPERTIES } from "$lib/core/series";
+  import BookDialog from "./BookDialog.svelte";
   import { goalOf } from "$lib/core/statistics";
   import { projectStatus } from "$lib/core/settings";
   import type { Project } from "$lib/core/project";
@@ -73,7 +75,7 @@
   // Title and synopsis have their own fields above the list.
   const entries = $derived(
     Object.entries(properties).filter(
-      ([key]) => key !== TITLE && key !== SYNOPSIS && key !== GOAL && !(node?.kind !== "scene" && (key === "kind" || key === NUMBERED)) && !(gamebook && gamebookKeys.has(key)),
+      ([key]) => key !== TITLE && key !== SYNOPSIS && key !== GOAL && !(node?.kind !== "scene" && (key === "kind" || key === NUMBERED)) && !(node?.kind === "book" && BOOK_PROPERTIES.includes(key)) && !(gamebook && gamebookKeys.has(key)),
     ),
   );
   /** The properties of every scene this scene has not been given yet. */
@@ -116,6 +118,7 @@
       error = failure(e);
     }
   }
+  let editingBook = $state(false);
   const isContainer = $derived(!!node && node.kind !== "scene" && node.kind !== "manuscript");
   const kinds = $derived<ContainerKind[]>(p.project.settings.structure.parts ? ["part", "chapter", "prologue", "epilogue"] : ["chapter", "prologue", "epilogue"]);
 
@@ -232,7 +235,10 @@
           />
         {/key}
       </label>
-      {#if isContainer && node}
+      {#if node.kind === "book"}
+        <button class="book" onclick={() => (editingBook = true)}>{t("series.bookDetails")}</button>
+        <p class="muted">{t("series.bookDetailsHint")}</p>
+      {:else if isContainer && node}
         <label class="title-field">
           <span>{t("panel.kind")}</span>
           <select value={node.kind} onchange={(e) => update({ kind: (e.currentTarget as HTMLSelectElement).value })}>
@@ -317,6 +323,9 @@
     </p>
     {/if}
   </PanelSection>
+  {#if editingBook && node?.kind === "book"}
+    <BookDialog project={p.project} {node} onSaved={p.onChanged} onClose={() => (editingBook = false)} />
+  {/if}
   {#if app.settings.essential}
     <button class="everything" aria-expanded={everything} onclick={() => (everything = !everything)}>{t(everything ? "essential.less" : "essential.more")}</button>
   {/if}

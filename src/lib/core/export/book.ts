@@ -5,7 +5,7 @@ import { readProperties, splitNote } from "../frontmatter";
 import { headingInfo, scenesOf, type ContainerKind, type ManuscriptNode } from "../manuscript";
 import { levelHeading } from "../numbering";
 import type { Project } from "../project";
-import { byline, type ParatextSettings } from "../settings";
+import { byline, type NovelSettings, type ParatextSettings } from "../settings";
 import { applyTypography } from "../typography";
 import { extractAlignments, paragraphIndexer, type Align } from "../alignment";
 import { findImages, imageMime, imageSize, resolveImagePath } from "../images";
@@ -635,10 +635,12 @@ export async function buildBook(
     /** "keep" leaves changes and comments in the book as such, for Word to show. */
     revisions?: "accept" | "reject" | "keep";
     root?: ManuscriptNode;
+    /** The settings to follow instead of the project's: those of one book of a series. */
+    settings?: NovelSettings;
     convert?: ImageConverter;
   } = {},
 ): Promise<Book> {
-  const { settings } = project;
+  const settings = options.settings ?? project.settings;
   const docx = settings.export.docx;
   const typography = settings.export.typography;
   const typeset = (text: string) => applyTypography(text, typography);
@@ -726,7 +728,7 @@ export async function buildBook(
         loose = [];
         return;
       }
-      const entry: BookEntry = node.kind === "manuscript" || node.kind === "part"
+      const entry: BookEntry = node.kind === "manuscript" || node.kind === "book" || node.kind === "part"
         ? { kind: "loose", heading: "", scenes: [] }
         : entryFor(node, node.kind as ContainerKind);
       entries.push(entry);
@@ -740,7 +742,8 @@ export async function buildBook(
       }
       await flushLoose();
       previous = null;
-      if (child.kind === "part") {
+      // In the export of a whole series each book opens as a part does.
+      if (child.kind === "part" || child.kind === "book") {
         entries.push(entryFor(child, "part"));
         await visit(child);
       } else {
@@ -749,7 +752,7 @@ export async function buildBook(
         await readScenes(entry, child.children.filter((c) => c.kind === "scene"));
         // Folders nested deeper than a chapter are read in order too.
         for (const sub of child.children.filter((c) => c.kind !== "scene")) await visit({ ...child, children: [sub] });
-        if (node.kind === "manuscript" || node.kind === "part") previous = entry;
+        if (node.kind === "manuscript" || node.kind === "book" || node.kind === "part") previous = entry;
       }
     }
     await flushLoose();

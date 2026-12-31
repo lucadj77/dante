@@ -3,7 +3,7 @@
 import { writeProperties, type Properties } from "./frontmatter";
 import type { ImportedNote } from "./import/scrivener";
 import type { ImportedBook } from "./import/structure";
-import { findNode, folderNotePath, SYNOPSIS, TITLE, type ManuscriptNode } from "./manuscript";
+import { bookOf, booksOf, findNode, folderNotePath, mustSayChapter, SYNOPSIS, TITLE, type ManuscriptNode } from "./manuscript";
 import { formatName, sanitizeTitle } from "./naming";
 import { basename, join, stripExt } from "./path";
 import type { Project } from "./project";
@@ -27,6 +27,21 @@ export function noteDestination(types: Record<string, NoteType>, group: string, 
     if (names.some((n) => n.toLowerCase() === wanted)) return `codex:${id}`;
   }
   return "research";
+}
+
+/** Turns parts on: a folder at the top will read as a part, so the chapters already there say they are not. */
+export async function useParts(project: Project): Promise<void> {
+  const { structure } = project.settings;
+  if (structure.parts) return;
+  for (const holder of structure.books ? booksOf(project.manuscript) : [project.manuscript]) {
+    for (const c of holder.children) {
+      if (c.kind !== "chapter") continue;
+      const note = folderNotePath(c.path);
+      const text = (await project.fs.exists(note)) ? await project.fs.readText(note) : "";
+      await project.fs.writeText(note, writeProperties(text, { kind: "chapter" }));
+    }
+  }
+  await project.saveSettings({ ...project.settings, structure: { ...structure, parts: true } });
 }
 
 /**
@@ -54,16 +69,7 @@ export async function importBookInto(project: Project, book: ImportedBook, optio
     if (synopsis.trim()) properties[SYNOPSIS] = synopsis.trim();
     return Object.keys(properties).length ? writeProperties(body, properties) : body;
   };
-  if (book.hasParts && !project.settings.structure.parts) {
-    // With parts on, a folder at the top reads as a part: the chapters already there say they are not.
-    for (const c of project.manuscript.children) {
-      if (c.kind !== "chapter") continue;
-      const note = folderNotePath(c.path);
-      const text = (await project.fs.exists(note)) ? await project.fs.readText(note) : "";
-      await project.fs.writeText(note, writeProperties(text, { kind: "chapter" }));
-    }
-    await project.saveSettings({ ...project.settings, structure: { ...project.settings.structure, parts: true } });
-  }
+  if (book.hasParts) await useParts(project);
   const continued = options.continueChapter ? findNode(project.manuscript, options.continueChapter) : null;
   const opening = book.parts[0]?.chapters[0];
   if (continued && opening?.untitled) {
@@ -78,8 +84,9 @@ export async function importBookInto(project: Project, book: ImportedBook, optio
     await project.reload();
   }
   // Chapters go into a part only when the book has none of its own.
-  const into = options.into && !book.hasParts ? findNode(project.manuscript, options.into) : null;
-  const root = into && into.kind === "part" ? into : project.manuscript;
+  const into = options.into ? findNode(project.manuscript, options.into) : null;
+  // In a series everything goes into a book: the one named, or the last.
+  const root = into && (into.kind === "book" || (into.kind === "part" && !book.hasParts)) ? into : (bookOf(project.manuscript, into?.path ?? null) ?? booksOf(project.manuscript).at(-1) ?? project.manuscript);
   const rootTaken = new Set([...(root === project.manuscript ? [] : [root.fileTitle.toLowerCase()]), ...root.children.map((c) => c.fileTitle.toLowerCase())]);
   let rootOrder = nextOrder(root);
   const writeChapter = async (dir: string, order: number, chapter: ImportedBook["parts"][number]["chapters"][number], taken: Set<string>) => {
@@ -91,7 +98,7 @@ export async function importBookInto(project: Project, book: ImportedBook, optio
       ? "prologue"
       : /^(epilog(?:ue|o)?|epílogo)$/i.test(chapter.title.trim())
         ? "epilogue"
-        : dir === project.manuscript.path && project.settings.structure.parts
+        : dir === root.path && mustSayChapter(root, project.settings)
           ? "chapter"
           : null;
     const note = withTitle(chapter.title, name, "", chapter.synopsis);

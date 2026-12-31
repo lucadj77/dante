@@ -5,7 +5,7 @@
   import type { Project } from "$lib/core/project";
   import { propertyDef } from "$lib/core/properties";
   import { manuscriptStats } from "$lib/core/statistics";
-  import type { ViewSpec } from "$lib/core/views";
+  import { viewRoot, type ViewSpec } from "$lib/core/views";
   import { num, t } from "$lib/state.svelte";
   import { navigator } from "./navigation";
   import OutlinePicker from "./OutlinePicker.svelte";
@@ -26,7 +26,7 @@
 
   const property = $derived(p.spec.group_by || momentProperty(p.project.settings.language));
   const def = $derived(propertyDef(p.project.settings.properties, property));
-  const stats = $derived(manuscriptStats(p.project.manuscript, p.index, p.project.settings));
+  const stats = $derived(manuscriptStats(viewRoot(p.spec, p.project.manuscript), p.index, p.project.settings));
   const rows = $derived(def?.values.length ? momentRows(stats, p.index, p.project.settings, property) : []);
   const covered = $derived(rows.filter((r) => r.scenes.length).length);
   const outline = $derived(def ? outlineOf(def.values, p.project.settings.language) : null);

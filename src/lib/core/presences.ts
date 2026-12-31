@@ -37,19 +37,19 @@ export interface Presences {
 export function presences(stats: ManuscriptStats, manuscript: ManuscriptNode, index: NoteIndex, settings: NovelSettings, level: PresenceLevel): Presences {
   const titles = headings(manuscript, settings);
   const label = (path: string, title: string) => (titles.get(path) ?? title).replace(/\n/g, " · ");
-  const name = new Map<string, string>([...stats.chapters, ...stats.parts].map((x) => [x.path, x.title]));
+  const name = new Map<string, string>([...stats.chapters, ...stats.parts, ...stats.books].map((x) => [x.path, x.title]));
   const columns: PresenceColumn[] = [];
   const at = new Map<string, number>();
   // A chapter outside the parts, such as a prologue, stands for itself among the parts;
   // a scene outside the chapters does too.
   for (const scene of stats.scenes) {
-    const path = level === "scene" ? scene.path : level === "chapter" ? scene.chapter || scene.path : scene.part || scene.chapter || scene.path;
+    const path = level === "scene" ? scene.path : level === "chapter" ? scene.chapter || scene.path : (level === "book" && scene.book) || scene.part || scene.chapter || scene.path;
     if (!at.has(path)) {
       at.set(path, columns.length);
       columns.push({
         path,
         title: path === scene.path ? scene.title : (name.get(path) ?? label(path, path)),
-        within: level === "scene" ? (name.get(scene.chapter || scene.part) ?? "") : level === "chapter" ? (name.get(scene.part) ?? "") : "",
+        within: level === "scene" ? (name.get(scene.chapter || scene.part || scene.book) ?? "") : level === "chapter" ? (name.get(scene.part || scene.book) ?? "") : level === "part" ? (name.get(scene.book) ?? "") : "",
       });
     }
     at.set(scene.path, at.get(path)!);

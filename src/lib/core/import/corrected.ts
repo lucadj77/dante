@@ -11,6 +11,7 @@
 import { commentMark, discussion, isChange, parseCritic, today, type Comment, type CriticItem } from "../critic";
 import { diffWords } from "../diff";
 import { buildBook } from "../export/book";
+import { bookOf } from "../manuscript";
 import { bookToDocx, docxBytes, END_MARK, sceneMark } from "../export/docx";
 import { replaceBody, splitNote } from "../frontmatter";
 import type { Project } from "../project";
@@ -393,6 +394,8 @@ export async function readCorrected(project: Project, bytes: Uint8Array, who: st
   };
   walk(project.manuscript);
 
+  /** The books of the series the file has scenes of. */
+  const seen = new Set<string>();
   const result: Corrected = { scenes: [], unrecognised: [], found: 0 };
   for (const mark of order) {
     const path = markOf.get(mark)!;
@@ -403,6 +406,7 @@ export async function readCorrected(project: Project, bytes: Uint8Array, who: st
       continue;
     }
     result.found++;
+    seen.add(bookOf(project.manuscript, path)?.path ?? "");
     const before = splitNote(await project.fs.readText(path)).body;
     // The export leaves out the empty lines around a scene; so does the comparison.
     const lead = /^\s*/.exec(before)![0];
@@ -412,6 +416,8 @@ export async function readCorrected(project: Project, bytes: Uint8Array, who: st
     if (!brought.changes && !brought.comments && !brought.missed.length) continue;
     result.scenes.push({ path, title, before, ...brought, after: lead + brought.after + trail });
   }
+  // The file of one book says nothing of the others.
+  if (seen.size) result.unrecognised = result.unrecognised.filter((s) => seen.has(bookOf(project.manuscript, s.path)?.path ?? ""));
   return result;
 }
 

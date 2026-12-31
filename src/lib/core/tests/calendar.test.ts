@@ -12,7 +12,7 @@ const calendar = parseCalendar({
   eras: [{ name: "PTE", backwards: true }, { name: "TE" }],
 });
 const date = { kind: "date" as const, values: [], note_type: "" };
-const row = (name: string, when: string, end = ""): ViewRow => ({ path: `${name}.md`, file: `${name}.md`, name, properties: { quando: when, fine: end }, type: null, folder: "", words: 0, characters: 0, chapter: "", excerpt: "", order: 0 });
+const row = (name: string, when: string, end = ""): ViewRow => ({ path: `${name}.md`, file: `${name}.md`, name, properties: { quando: when, fine: end }, type: null, folder: "", words: 0, characters: 0, chapter: "", book: "", excerpt: "", order: 0 });
 
 describe("the novel's own calendar", () => {
   it("reads dates however they are typed and writes them one way", () => {

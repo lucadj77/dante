@@ -4,7 +4,7 @@
   import { presences } from "$lib/core/presences";
   import type { Project } from "$lib/core/project";
   import { manuscriptStats } from "$lib/core/statistics";
-  import type { ViewRow, ViewSpec } from "$lib/core/views";
+  import { viewRoot, type ViewRow, type ViewSpec } from "$lib/core/views";
   import { num, t } from "$lib/state.svelte";
   import { showMatch } from "./find.svelte";
   import { navigator } from "./navigation";
@@ -22,7 +22,7 @@
   let p: Props = $props();
   const nav = navigator();
 
-  const data = $derived(presences(manuscriptStats(p.project.manuscript, p.index, p.project.settings), p.project.manuscript, p.index, p.project.settings, p.spec.level));
+  const data = $derived(presences(manuscriptStats(viewRoot(p.spec, p.project.manuscript), p.index, p.project.settings), p.project.manuscript, p.index, p.project.settings, p.spec.level));
   /** The most present first, unless the view says otherwise. */
   const rows = $derived.by(() => {
     const cards = p.rows.filter((r) => data.cells.has(r.path));

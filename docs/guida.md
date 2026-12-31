@@ -29,6 +29,7 @@ Le immagini e gli esempi vengono dal **progetto di esempio**, che si apre dalla 
 19. [Copie di sicurezza](#19-copie-di-sicurezza)
 20. [Aggiornamenti](#20-aggiornamenti)
 21. [Dante nel browser](#21-dante-nel-browser)
+22. [Serie di romanzi](#22-serie-di-romanzi)
 
 ## 1. Cos'è Dante
 
@@ -1043,3 +1044,55 @@ Al posto del clic destro tieni il dito fermo per mezzo secondo su una scena o un
 - **macOS Catalina**: l'ultima versione di Chrome, Edge e Brave per macOS 10.15 è basata su Chromium 128 (2024) e non riceve più aggiornamenti di sicurezza. Dante ci funziona, ma è bene saperlo, perché lo stesso browser serve anche per navigare. Su Catalina Brave pubblica ancora la sua ultima versione; Chrome già installato resta alla 128.
 - **Due versioni**: in `/app/` c'è l'ultima versione ufficiale, in `/beta/` l'ultima versione di prova, la stessa dell'anteprima dell'app. Installate dal browser sono due app distinte (la seconda si chiama *Dante beta*), ma condividono le impostazioni e l'elenco dei recenti; un romanzo aperto in una non si apre nell'altra finché non lo chiudi.
 - **Indirizzo**: Dante sta su un dominio proprio, `dante.lucadj.eu`, così nessun'altra pagina pubblicata con GitHub Pages può leggere i suoi dati nel browser. Fino a ottobre 2026 l'indirizzo era `lucadj77.github.io/dante/`, che ora porta al sito: per il browser è un altro sito, quindi chi lo usava ritrova i romanzi nelle cartelle ma deve riaprirle e rifare le impostazioni.
+
+## 22. Serie di romanzi
+
+Se scrivi più romanzi con gli stessi personaggi puoi tenerli in **un solo progetto**: una serie. I libri condividono la Bibbia, le note, le viste e le impostazioni; ognuno ha i suoi capitoli, numerati da capo, i suoi obiettivi, la sua copertina e la sua esportazione.
+
+### Trasformare un romanzo in serie
+
+1. Apri **Impostazioni** > **Serie**.
+2. Scrivi il **Titolo della serie** e controlla il **Titolo del primo libro**, che è quello del romanzo.
+3. Premi **Trasforma in serie**. Il manoscritto entra nella cartella del primo libro; istantanee, commenti e link seguono le scene.
+
+Il primo libro prende quello che era del romanzo: sottotitolo, copertina, obiettivo, scadenza, dedica, epigrafe e le altre pagine. Finché c'è un libro solo, in fondo alla stessa pagina trovi **Torna a un romanzo solo**, che rimette tutto com'era.
+
+### Aggiungere libri
+
+- **Un libro nuovo**: in **Impostazioni** > **Serie** scrivi il titolo e premi **Aggiungi**, oppure premi **Libro** sopra l'albero del manoscritto. Il libro nasce in fondo alla serie, con un capitolo e una scena.
+- **Un romanzo che è già in un altro progetto**: premi **Tra i progetti recenti** o **Scegli una cartella…** e scegli il progetto. Dante mostra quante scene e schede arriveranno, e **le schede con un nome che la serie ha già**, anche se è un altro nome (alias). Per ciascuna scegli **È la stessa: unisci** oppure **Sono due: tieni separate**. Poi premi **Aggiungi alla serie**.
+
+Quando unisci due schede, quella della serie tiene ciò che ha: riceve le proprietà che le mancano, gli altri nomi e il testo dell'altra, sotto il titolo del nuovo libro. Quando le tieni separate, la nuova prende tra parentesi il titolo del suo romanzo, come `Anna (Il ritorno)`. Le note e le immagini vanno in una cartella con il titolo del libro, dentro Ricerca o Laboratorio, e i link continuano a portare dove portavano. L'altro progetto non viene toccato.
+
+### Lavorare con più libri
+
+- **Manoscritto**: i libri stanno in cima all'albero e si riordinano trascinandoli. Il pulsante **Libro** sopra il testo mostra tutto il libro della scena scelta. In cima possono stare solo i libri: parti, capitoli e scene vanno sempre dentro uno di loro.
+- **Dati del libro…**: titolo, sottotitolo, lingua e copertina di ciascun libro. Il pulsante è in **Impostazioni** > **Serie** e nel pannello **Proprietà** quando scegli un libro nell'albero.
+- **Viste**: nelle impostazioni di una vista scegli il **Libro**, oppure **Tutta la serie**. Con un libro scelto, la tabella dei personaggi mostra solo quelli che le sue scene nominano. **Libro** è anche un campo da mostrare o con cui raggruppare, e le presenze possono avere una colonna per libro.
+- **Statistiche**: in alto scegli il libro o tutta la serie. La lunghezza da raggiungere e la scadenza sono di ciascun libro; i caratteri al giorno e i giorni di scrittura sono gli stessi per tutti.
+- **Esportazione**: scegli il **Libro** sotto **Cosa esportare**. Dedica, epigrafe, ringraziamenti e le altre pagine del **Paratesto** sono di quel libro. Formato, pagina e tipografia valgono per tutta la serie. Con **Tutta la serie** esce un volume unico, dove ogni libro si apre come una parte.
+
+### I limiti
+
+- **La cartella cresce con la serie**: una sincronizzazione o una copia di sicurezza riguarda sempre tutti i libri.
+- **Chi scrive con te vede tutta la serie**: un progetto si condivide intero, non un libro alla volta.
+- **Un calendario solo**: un calendario inventato vale per tutti i libri.
+- **Dall'altro progetto non arrivano** istantanee, viste e modelli: restano lì, quindi conservalo.
+- **Non si può separare un libro dalla serie** con un comando. Per farlo, copia la cartella del progetto e togli dalla copia gli altri libri: rimasto uno solo, **Torna a un romanzo solo**.
+- **I libri game** non possono far parte di una serie.
+
+### Approfondimento
+
+Una serie è la solita cartella di file Markdown. In `dante.yaml` c'è `books: true` sotto `structure`; ogni libro è una cartella in cima al manoscritto, con una nota che ha il nome della cartella:
+
+```
+Manoscritto/
+  010 Il lago/
+    010 Il lago.md        ← i dati del libro
+    010 Prologo/
+    020 L'arrivo/
+  020 Il ritorno/
+    020 Il ritorno.md
+```
+
+Nella nota le proprietà `kind: book`, `subtitle`, `language`, `cover`, `goal`, `deadline`, `dedication`, `epigraph`, `epigraph_source`, `author_note`, `acknowledgements` e `colophon` dicono quello che è del libro. Se una manca, il libro non ce l'ha: non viene presa dalla serie. Nelle viste, `book: Il lago` limita la vista a quel libro.

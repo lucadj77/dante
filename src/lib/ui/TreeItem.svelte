@@ -236,7 +236,7 @@
   {#if !isScene && !collapsed && p.node.children.length > 0}
     <ul role="group">
       {#each p.node.children as child (child.path)}
-        <TreeItem {...p} node={child} depth={p.depth + 1} loose={child.kind === "scene" && p.node.kind === "part"} />
+        <TreeItem {...p} node={child} depth={p.depth + 1} loose={child.kind === "scene" && (p.node.kind === "part" || p.node.kind === "book")} />
       {/each}
     </ul>
   {/if}
@@ -347,6 +347,10 @@
   }
   .row.selected {
     background: var(--bg-active);
+  }
+  .row.book .label {
+    font-weight: 700;
+    font-size: 1.05em;
   }
   .row.part .label,
   .row.prologue .label,

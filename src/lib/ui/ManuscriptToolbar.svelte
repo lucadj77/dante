@@ -21,6 +21,8 @@
     moreOpen: boolean;
     /** The novel has parts, so they can be shown one at a time. */
     parts: boolean;
+    /** A series: the whole novel is one of its books. */
+    books?: boolean;
     fullscreen: boolean;
     /** The text is shown as Markdown. */
     raw: boolean;
@@ -29,14 +31,14 @@
     /** Reads aloud from the cursor of the scene being written; absent when no scene has it. */
     onReadAloud?: () => void;
   }
-  let { level = $bindable(), focusMode = $bindable(), typewriter = $bindable(), lens = $bindable(), moreOpen = $bindable(), parts, fullscreen, raw, onToggleFullscreen, onToggleRaw, onReadAloud }: Props = $props();
+  let { level = $bindable(), focusMode = $bindable(), typewriter = $bindable(), lens = $bindable(), moreOpen = $bindable(), parts, books = false, fullscreen, raw, onToggleFullscreen, onToggleRaw, onReadAloud }: Props = $props();
 </script>
 
 <div class="toolbar" class:essential={app.settings.essential} role="toolbar">
   <div class="segmented" role="group" aria-label={t("toolbar.show")}>
     {#each ["scene", "chapter", "part", "novel"] as const as l (l)}
       {#if l !== "part" || parts}
-        <button aria-pressed={level === l} title={t(`tip.level.${l}`)} onclick={() => (level = l)}><Icon name={l} /><span class="label">{t(`level.${l}`)}</span></button>
+        <button aria-pressed={level === l} title={t(books && l === "novel" ? "tip.level.book" : `tip.level.${l}`)} onclick={() => (level = l)}><Icon name={l} /><span class="label">{t(books && l === "novel" ? "level.book" : `level.${l}`)}</span></button>
       {/if}
     {/each}
   </div>

@@ -9,7 +9,7 @@ import { headingInfo, SYNOPSIS, type ManuscriptNode } from "../manuscript";
 import { noteTitle, noteType } from "../notes";
 import { isWithin } from "../path";
 import type { Project } from "../project";
-import { byline, projectStatus, type ParatextSettings } from "../settings";
+import { byline, projectStatus, type NovelSettings, type ParatextSettings } from "../settings";
 import { sceneSize } from "../statistics";
 import { applyTypography } from "../typography";
 import { applyFootnotes, cleanSource, countCharacters, countWords, markdownToBlocks, takeFootnotes, takeImages, type Block, type Book, type BookEntry, type BookScene, type ImageConverter, type Run } from "./book";
@@ -22,8 +22,7 @@ const text = (value: unknown): string =>
     .replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (_, target: string, alias?: string) => alias ?? target.split("/").pop()!.replace(/\.md$/, ""))
     .trim();
 
-function shell(project: Project, subtitle: string, entries: BookEntry[]): Book {
-  const { settings } = project;
+function shell(settings: NovelSettings, subtitle: string, entries: BookEntry[]): Book {
   const blocks = entries.flatMap((e) => e.scenes.flatMap((s) => s.blocks));
   return {
     title: settings.title,
@@ -48,8 +47,8 @@ export interface OutlineLabels {
 }
 
 /** The outline: each chapter with its scenes, and of each scene the synopsis, the stage and the length. */
-export async function buildOutline(project: Project, labels: OutlineLabels): Promise<Book> {
-  const { settings } = project;
+export async function buildOutline(project: Project, labels: OutlineLabels, options: { root?: ManuscriptNode; settings?: NovelSettings } = {}): Promise<Book> {
+  const settings = options.settings ?? project.settings;
   const typeset = (s: string) => applyTypography(s, settings.export.typography);
   const heads = headingInfo(project.manuscript, settings, (node) => typeset(node.title));
   const status = projectStatus(settings).name;
@@ -76,7 +75,7 @@ export async function buildOutline(project: Project, labels: OutlineLabels): Pro
       }
       loose = null;
       const heading = heads.get(child.path)?.text ?? typeset(child.title);
-      if (child.kind === "part") {
+      if (child.kind === "part" || child.kind === "book") {
         entries.push({ kind: "part", heading, scenes: [] });
         visit(child, null);
         continue;
@@ -103,8 +102,8 @@ export async function buildOutline(project: Project, labels: OutlineLabels): Pro
       entries.push(entry);
     }
   };
-  visit(project.manuscript, null);
-  return shell(project, labels.title, entries);
+  visit(options.root ?? project.manuscript, null);
+  return shell(settings, labels.title, entries);
 }
 
 /** The Story Bible: its cards by type, each with its properties and its text. */
@@ -144,5 +143,5 @@ export async function buildBible(project: Project, labels: { title: string }, op
     }
     entries.push(entry);
   }
-  return shell(project, labels.title, entries);
+  return shell(settings, labels.title, entries);
 }

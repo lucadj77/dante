@@ -55,7 +55,7 @@
     if (kind === "view") return "views";
     if (kind === "manuscript") {
       const node = findNode(p.project.manuscript, path);
-      return node?.kind === "scene" ? "scene" : node?.kind === "part" ? "part" : "chapter";
+      return node?.kind === "scene" ? "scene" : node?.kind === "book" ? "novel" : node?.kind === "part" ? "part" : "chapter";
     }
     const f = p.project.settings.folders;
     if (isWithin(path, f.research)) return "research";

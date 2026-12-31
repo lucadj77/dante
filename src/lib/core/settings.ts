@@ -384,6 +384,8 @@ export interface NovelSettings {
   /** Properties with a kind and allowed values, by name, shared by every note. */
   properties: Record<string, PropertyDef>;
   structure: {
+    /** When true, the project is a series: the folders at the top of the manuscript are its books. */
+    books: boolean;
     /** When true, the first level of folders in the manuscript are parts. */
     parts: boolean;
     part: LevelSettings;
@@ -653,6 +655,7 @@ export function defaultSettings(language = "en"): NovelSettings {
     calendar: emptyCalendar(),
     properties: defaultPropertyDefs(language),
     structure: {
+      books: false,
       parts: false,
       part: { numbering: "roman", showLabel: true, label: labels.part, showTitle: true, separator: ": " },
       chapter: {

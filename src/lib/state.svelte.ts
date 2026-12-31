@@ -39,7 +39,7 @@ export interface AppSettings {
   revisions: boolean;
   /** Length analysis in the statistics: what to measure ("" for the project's unit) and at which level. */
   statsUnit: "words" | "characters" | "";
-  statsLevel: "scene" | "chapter" | "part";
+  statsLevel: "scene" | "chapter" | "part" | "book";
   /** A light shade on the row the cursor is on. */
   lineHighlight: boolean;
   /** The length of each scene, chapter and part beside its name in the tree. */

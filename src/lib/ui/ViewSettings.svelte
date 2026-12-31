@@ -28,9 +28,11 @@
     lists?: string[];
     /** The novel has parts. */
     parts?: boolean;
+    /** The titles of the books, in a series. */
+    books?: string[];
     save: (changes: Partial<ViewSpec>) => Promise<void>;
   }
-  let { spec, choices, fields, typeIds, folders, label, itemsLabel, valuesOf = () => [], ties = [], lists = [], parts = false, save }: Props = $props();
+  let { spec, choices, fields, typeIds, folders, label, itemsLabel, valuesOf = () => [], ties = [], lists = [], parts = false, books = [], save }: Props = $props();
   /** Views of cards alone, with nothing to group nor fields to show. */
   const cards = $derived(spec.type === "presence" || spec.type === "graph");
 
@@ -56,6 +58,15 @@
 </script>
 
 <section class="settings" aria-label={t("views.settings")}>
+  {#if books.length}
+    <label>
+      <span>{t("level.book")}</span>
+      <select value={books.includes(spec.book) ? spec.book : ""} onchange={(e) => save({ book: e.currentTarget.value })}>
+        <option value="">{t("series.all")}</option>
+        {#each books as title (title)}<option value={title}>{title}</option>{/each}
+      </select>
+    </label>
+  {/if}
   {#if spec.type === "structure"}
     <label>
       <span>{t("outline.property")}</span>
@@ -144,7 +155,7 @@
     <label>
       <span>{t("presence.columns")}</span>
       <select value={spec.level} onchange={(e) => save({ level: e.currentTarget.value as ViewSpec["level"] })}>
-        {#each PRESENCE_LEVELS.filter((l) => l !== "part" || parts || spec.level === "part") as level (level)}<option value={level}>{t(`presence.level.${level}`)}</option>{/each}
+        {#each PRESENCE_LEVELS.filter((l) => (l !== "part" || parts || spec.level === "part") && (l !== "book" || books.length || spec.level === "book")) as level (level)}<option value={level}>{t(`presence.level.${level}`)}</option>{/each}
       </select>
     </label>
     <label class="check"><input type="checkbox" checked={spec.counts} onchange={(e) => save({ counts: e.currentTarget.checked })} /> {t("presence.counts")}</label>

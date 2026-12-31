@@ -3,11 +3,12 @@ import { addDays, calendarKey, daysBetween, readDate, writeDate, type CalendarSe
 import { outlineProperty } from "./moments";
 import { conflictOf } from "./conflicts";
 import type { Properties } from "./frontmatter";
-import { flatten, folderNotePath, headings, type ManuscriptNode } from "./manuscript";
+import { bookOf, booksOf, flatten, folderNotePath, headings, type ManuscriptNode } from "./manuscript";
 import { noteTitle, noteType, type NoteIndex } from "./notes";
 import { basename, dirname, isMarkdown, isWithin, join } from "./path";
 import { PRESENCE_LEVELS, type PresenceLevel } from "./presenceLevels";
 import type { NovelSettings } from "./settings";
+import { manuscriptStats, mentions } from "./statistics";
 import { textStats } from "./stats";
 
 /**
@@ -28,6 +29,8 @@ export interface ViewSpec {
   type: ViewKind;
   /** Folders the notes come from; none means the whole project. */
   source: string[];
+  /** In a series, the title of the book the view is about; "" for all of them. */
+  book: string;
   /** "scene", "chapter", "note" (any note), or the id of a note type such as "character". */
   items: string;
   /** Property → accepted values; a note passes when every property has one of them. */
@@ -63,10 +66,12 @@ export interface ViewSpec {
 
 /** Fields every item has, besides its properties. */
 export const BUILT_IN = ["name", "folder", "type", "words", "characters", "chapter"] as const;
+/** In a series each item also has its book. */
+export const BOOK_FIELD = "book";
 export const VIEW_EXT = ".yaml";
 
 export function defaultView(type: ViewKind = "table"): ViewSpec {
-  return { type, source: [], items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, relations: [], text_links: true, places: {}, widths: {} };
+  return { type, source: [], book: "", items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, relations: [], text_links: true, places: {}, widths: {} };
 }
 
 export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters" | "presence" | "graph" | "structure";
@@ -127,6 +132,7 @@ export function parseView(yaml: string): ViewSpec {
   if ((VIEW_KINDS as string[]).includes(type)) view.type = type as ViewKind;
   else if (aliases[type]) view.type = aliases[type];
   view.source = list(raw.source).map((s) => s.replace(/^\/+|\/+$/g, ""));
+  view.book = text(raw.book);
   view.items = text(raw.items) || "note";
   if (raw.filter && typeof raw.filter === "object" && !Array.isArray(raw.filter)) {
     for (const [key, value] of Object.entries(raw.filter)) view.filter[key] = list(value);
@@ -163,6 +169,7 @@ export function parseView(yaml: string): ViewSpec {
 export function serializeView(view: ViewSpec): string {
   const out: Record<string, unknown> = { type: view.type };
   if (view.source.length) out.source = view.source.length === 1 ? view.source[0] : view.source;
+  if (view.book) out.book = view.book;
   if (view.items !== "note") out.items = view.items;
   if (Object.keys(view.filter).length) out.filter = Object.fromEntries(Object.entries(view.filter).map(([k, v]) => [k, v.length === 1 ? v[0] : v]));
   if (view.sort) out.sort = view.sort;
@@ -196,6 +203,8 @@ export interface ViewRow {
   characters: number;
   /** Heading of the chapter the scene is in. */
   chapter: string;
+  /** In a series, title of the book the item is in. */
+  book: string;
   /** The first words of the text, for cards. */
   excerpt: string;
   /** Position in the manuscript or by name, the natural order. */
@@ -222,6 +231,9 @@ export function values(row: ViewRow, field: string): string[] {
       return [String(row.characters)];
     case "chapter":
       return row.chapter ? [row.chapter] : [];
+    case BOOK_FIELD:
+      // On its own a novel has no books: a property by this name is the writer's.
+      if (row.book) return [row.book];
   }
   const value = row.properties[field];
   if (Array.isArray(value)) return value.map(plain).filter(Boolean);
@@ -250,17 +262,36 @@ export function excerpt(body: string, length = 220): string {
   return clean.length > length ? clean.slice(0, length).replace(/\s+\S*$/, "") + "…" : clean;
 }
 
+/** What a view is about: the book it names, or the whole manuscript when it names none that exists. */
+export function viewRoot(view: ViewSpec, manuscript: ManuscriptNode): ManuscriptNode {
+  return (view.book && booksOf(manuscript).find((b) => b.title === view.book)) || manuscript;
+}
+
+/**
+ * The name of each chapter, by its folder. In a view of a whole series every book has its
+ * own "Chapter 1", so the book's title goes before it.
+ */
+function chapterNames(root: ManuscriptNode, settings: NovelSettings): Map<string, string> {
+  const titles = headings(root, settings);
+  const out = new Map<string, string>();
+  for (const node of flatten(root)) {
+    if (node.kind !== "chapter" && node.kind !== "prologue" && node.kind !== "epilogue") continue;
+    const name = (titles.get(node.path) ?? node.title).replace(/\n/g, " · ");
+    const book = root.kind === "manuscript" ? bookOf(root, node.path) : null;
+    out.set(node.path, book ? `${book.title} · ${name}` : name);
+  }
+  return out;
+}
+
 /** The notes a view lists, before filtering and sorting. */
 export function collect(view: ViewSpec, index: NoteIndex, manuscript: ManuscriptNode, settings: NovelSettings): ViewRow[] {
   const titles = headings(manuscript, settings);
-  const nodes = flatten(manuscript);
+  const root = viewRoot(view, manuscript);
+  const nodes = flatten(root);
   const position = new Map(nodes.map((n, i) => [n.path, i]));
   const chapterOf = new Map<string, string>();
-  for (const node of nodes) {
-    if (node.kind === "chapter" || node.kind === "prologue" || node.kind === "epilogue") {
-      for (const inner of flatten(node)) chapterOf.set(inner.path, (titles.get(node.path) ?? node.title).replace(/\n/g, " · "));
-    }
-  }
+  const chapters = chapterNames(root, settings);
+  for (const node of nodes) if (chapters.has(node.path)) for (const inner of flatten(node)) chapterOf.set(inner.path, chapters.get(node.path)!);
   const inSource = (path: string) => !view.source.length || view.source.some((s) => isWithin(path, s));
   const hidden = (path: string) => isWithin(path, settings.folders.templates) || isWithin(path, settings.folders.views);
   const rows: ViewRow[] = [];
@@ -279,6 +310,7 @@ export function collect(view: ViewSpec, index: NoteIndex, manuscript: Manuscript
       words: size.words,
       characters: size.characters,
       chapter: chapterOf.get(path) ?? "",
+      book: bookOf(manuscript, path)?.title ?? "",
       excerpt: note ? excerpt(note.body) : "",
       order: position.get(path) ?? Number.MAX_SAFE_INTEGER,
     };
@@ -288,7 +320,7 @@ export function collect(view: ViewSpec, index: NoteIndex, manuscript: Manuscript
     for (const node of nodes) if (node.kind === "scene" && inSource(node.path)) rows.push(row(node.path, node.path, node.title));
   } else if (view.items === "chapter") {
     for (const node of nodes) {
-      if (node.kind === "manuscript" || node.kind === "scene" || !inSource(node.path)) continue;
+      if (node.kind === "manuscript" || node.kind === "scene" || node === root || !inSource(node.path)) continue;
       const r = row(node.path, node.notePath, (titles.get(node.path) ?? node.title).replace(/\n/g, " · "));
       // A chapter counts the words of its scenes.
       r.words = 0;
@@ -303,9 +335,16 @@ export function collect(view: ViewSpec, index: NoteIndex, manuscript: Manuscript
       rows.push(r);
     }
   } else {
-    const folderNotes = new Set(nodes.filter((n) => n.notePath).map((n) => n.notePath!));
+    // The cards of a book are those its scenes name or link to.
+    let present: Set<string> | null = null;
+    if (root !== manuscript) {
+      const stats = manuscriptStats(root, index, settings);
+      present = new Set([...mentions(stats, index, settings).filter((m) => m.count > 0).map((m) => m.path), ...stats.scenes.flatMap((s) => index.notes.get(s.path)?.links ?? [])]);
+    }
+    const folderNotes = new Set(flatten(manuscript).filter((n) => n.notePath).map((n) => n.notePath!));
     for (const path of index.notes.keys()) {
       if (!isMarkdown(path) || !inSource(path) || hidden(path) || folderNotes.has(path)) continue;
+      if (present && !present.has(path) && !isWithin(path, root.path)) continue;
       // Copies made by a sync service are settled apart, not listed.
       if (conflictOf(path, (other) => index.notes.has(other))) continue;
       const r = row(path, path, noteTitle(path, settings.folders.manuscript));
@@ -479,15 +518,8 @@ export function isView(path: string, settings: NovelSettings): boolean {
  * The chapters (and prologue, epilogue) by the heading a view shows for them, in reading
  * order: a board grouped by chapter has them as columns, and moves scenes into them.
  */
-export function chapterPaths(manuscript: ManuscriptNode, settings: NovelSettings): Map<string, string> {
-  const titles = headings(manuscript, settings);
-  const out = new Map<string, string>();
-  for (const node of flatten(manuscript)) {
-    if (node.kind === "chapter" || node.kind === "prologue" || node.kind === "epilogue") {
-      out.set((titles.get(node.path) ?? node.title).replace(/\n/g, " · "), node.path);
-    }
-  }
-  return out;
+export function chapterPaths(root: ManuscriptNode, settings: NovelSettings): Map<string, string> {
+  return new Map([...chapterNames(root, settings)].map(([path, name]) => [name, path]));
 }
 
 /** Where a row's properties are written: the note, or a chapter's folder note. */
