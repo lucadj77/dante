@@ -49,6 +49,35 @@ export async function backupOnClose(project: Project): Promise<void> {
   }
 }
 
+/** How often the open project is looked at, to see whether a backup is due. */
+const TICK = 60_000;
+
+/**
+ * Backups while a project stays open, every `backupEvery` minutes and only if a file changed
+ * since the last one: a computer left on for days is not covered by the backup made at closing.
+ * Text still being typed is written first. Returns the function that stops them.
+ */
+export function startTimedBackups(project: Project, flush: () => Promise<void>, now: () => number = Date.now): () => void {
+  if (!(project.fs instanceof TauriFs)) return () => {};
+  let last = now();
+  let running = false;
+  const timer = setInterval(async () => {
+    const minutes = Math.round(app.settings.backupEvery) || 0;
+    if (running || minutes <= 0 || now() - last < minutes * 60_000) return;
+    running = true;
+    try {
+      await flush();
+      await backupNow(project, true);
+      last = now();
+    } catch (e) {
+      console.error("Backup failed", e);
+    } finally {
+      running = false;
+    }
+  }, TICK);
+  return () => clearInterval(timer);
+}
+
 export interface BackupInfo {
   dir: string | null;
   latest: string | null;
