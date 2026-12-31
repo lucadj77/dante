@@ -43,6 +43,7 @@
   import { startPresence } from "./presence.svelte";
   import PaneArea from "./PaneArea.svelte";
   import { documents, flushAll } from "./documents.svelte";
+  import NamesDialog, { names as namesFound } from "./NamesDialog.svelte";
   import NewParagraphDialog from "./NewParagraphDialog.svelte";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "./errors";
@@ -130,6 +131,7 @@
     list.push({ label: t("help.title"), run: () => openHelp() });
     list.push({ label: t("trash.title"), run: () => (showTrash = true) });
     list.push({ label: t("sync.title"), run: () => (showSync = true) });
+    list.push({ label: t("names.title"), run: () => (showNames = true) });
     list.push({ label: t("corrected.open"), run: () => (showCorrected = true) });
     const flag = (on: boolean, name: string, run: () => void) => list.push({ label: t(on ? "command.hide" : "command.show", { name }), run });
     const setting = (key: "formatBar" | "statusBar" | "lineHighlight" | "namedNotes", name: string) =>
@@ -673,6 +675,7 @@
   });
   let showConflicts = $state(false);
   let showCorrected = $state(false);
+  let showNames = $state(false);
   let showSync = $state(false);
   /** A dot on the cloud: a sync running, or one that needs the writer. */
   const syncMark = $derived(syncStatus.phase ? "running" : syncStatus.error ? "error" : syncStatus.needsTap ? "tap" : undefined);
@@ -810,6 +813,22 @@
       }}
     />
   {/await}
+{/if}
+
+{#if showNames || namesFound.afterImport}
+  <NamesDialog
+    {project}
+    quiet={!showNames}
+    onOpen={open}
+    onClose={() => {
+      showNames = false;
+      namesFound.afterImport = false;
+    }}
+    onDone={async () => {
+      await reload();
+      diskRev++;
+    }}
+  />
 {/if}
 
 {#if showConflicts && conflicts.length}
@@ -985,7 +1004,7 @@
         }}
       />
     {:else if section === "codex"}
-      <CodexView {project} {rev} {diskRev} open={opened.codex ?? null} onShow={(path) => (opened.codex = path)} onReload={reload} beside={showPanes ? besidePanes : null} />
+      <CodexView onFindNames={() => (showNames = true)} {project} {rev} {diskRev} open={opened.codex ?? null} onShow={(path) => (opened.codex = path)} onReload={reload} beside={showPanes ? besidePanes : null} />
     {:else if section === "notes"}
       <FilesView
         {project}

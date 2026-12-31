@@ -12,6 +12,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Presenze**: una nuova vista mostra in quali scene, capitoli o parti compaiono personaggi, luoghi e oggetti, e quante volte.
 - **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea.
 - **Modelli di struttura**: tre atti, viaggio dell'eroe, sette punti o Save the Cat. Una vista mostra quali momenti hanno una scena, quali mancano e a che punto del romanzo cadono.
+- **Trova nomi nel testo**: Dante elenca i nomi che tornano nel manoscritto e non hanno ancora una scheda; scegli tu se creare la scheda, aggiungerli come altri nomi o metterli da parte. Si apre anche dopo un'importazione.
 
 ### Cambiato
 

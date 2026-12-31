@@ -360,6 +360,8 @@ export interface NovelSettings {
   language: string;
   /** Words of this novel the spelling checker leaves alone, besides the names of the Story Bible. */
   dictionary: string[];
+  /** Capitalised words of the text the writer said are not names to make cards of. */
+  ignored_names: string[];
   folders: {
     codex: string;
     research: string;
@@ -640,6 +642,7 @@ export function defaultSettings(language = "en"): NovelSettings {
     subtitle: "",
     authors: [],
     dictionary: [],
+    ignored_names: [],
     language,
     folders: defaultFolders(language),
     types: defaultTypes(language),
@@ -808,8 +811,9 @@ export function parseSettings(text: string): NovelSettings {
     const value = Math.round(Number(settings.style[key]));
     settings.style[key] = value > 0 ? value : usual[key];
   }
-  const dictionary = isObject(raw) ? raw.dictionary : undefined;
-  settings.dictionary = Array.isArray(dictionary) ? [...new Set(dictionary.filter((w): w is string => typeof w === "string").map((w) => w.trim()).filter(Boolean))] : [];
+  const words = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter((w): w is string => typeof w === "string").map((w) => w.trim()).filter(Boolean))] : []);
+  settings.dictionary = words(isObject(raw) ? raw.dictionary : undefined);
+  settings.ignored_names = words(isObject(raw) ? raw.ignored_names : undefined);
   // Files written before chapterBreak existed said only whether chapters start a new page.
   const docx = isObject(raw) && isObject(raw.export) && isObject(raw.export.docx) ? raw.export.docx : {};
   if (docx.chapterBreak === undefined && docx.chapterNewPage === false) settings.export.docx.chapterBreak = "blankLine";
@@ -889,7 +893,7 @@ export function serializeSettings(settings: NovelSettings, previous = ""): strin
       return;
     }
     // The novel's own words leave the file with the last of them.
-    if (path.length === 1 && path[0] === "dictionary") {
+    if (path.length === 1 && (path[0] === "dictionary" || path[0] === "ignored_names")) {
       if ((value as string[]).length) doc.setIn(path, doc.createNode(value));
       else doc.deleteIn(path);
       return;

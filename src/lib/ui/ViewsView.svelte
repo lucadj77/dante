@@ -65,7 +65,7 @@
   let p: Props = $props();
   const nav = navigator();
 
-  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶", presence: "▚", graph: "⚭", structure: "◔" };
+  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶", presence: "▚", graph: "⚭", structure: "△" };
 
   const views = $derived.by(() => {
     void p.rev;

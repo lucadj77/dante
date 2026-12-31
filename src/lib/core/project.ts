@@ -1,6 +1,7 @@
 import type { ProjectFs } from "./fs";
 import { outlineDef, outlineProperty, type OutlineId } from "./moments";
 import { withDef } from "./properties";
+import { noteTitle } from "./notes";
 import { renamer } from "./calendar";
 import { readProperties, renameProperty, replaceBody, splitNote, writeProperties, type Properties } from "./frontmatter";
 import {
@@ -548,6 +549,23 @@ export class Project {
     // The type is written down, so the note keeps it wherever it is moved.
     if (readProperties(text).type === undefined) text = writeProperties(text, { type: typeId });
     return this.createNote(dir, title, text);
+  }
+
+  /** Other names for a note, added to those it has. */
+  async addAliases(path: string, names: string[]): Promise<void> {
+    const properties = readProperties(await this.fs.readText(path));
+    const key = "alias" in properties && !("aliases" in properties) ? "alias" : "aliases";
+    const have = (Array.isArray(properties[key]) ? (properties[key] as unknown[]) : properties[key] ? [properties[key]] : []).map(String);
+    const taken = new Set([noteTitle(path), ...have].map((n) => n.toLowerCase()));
+    const added = names.filter((n) => !taken.has(n.toLowerCase()));
+    if (added.length) await this.setProperties(path, { [key]: [...have, ...added] });
+  }
+
+  /** Capitalised words of the text not to propose as names again. */
+  async ignoreNames(names: string[]): Promise<void> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    settings.ignored_names = [...new Set([...settings.ignored_names, ...names])];
+    await this.saveSettings(settings);
   }
 
   /** Adds, changes or (with null) removes a note type. Notes keep what they say. */

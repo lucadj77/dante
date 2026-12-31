@@ -12,6 +12,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Presences**: a new view shows in which scenes, chapters or parts characters, places and objects appear, and how many times.
 - **Graph of relationships**: the cards of the Story Bible joined by their links, with the name of the relationship on the line.
 - **Story outlines**: three acts, hero's journey, seven points or Save the Cat. A view shows which moments have a scene, which are missing and where in the novel they fall.
+- **Find names in the text**: Dante lists the names that come back in the manuscript and have no card yet; you choose whether to make the card, add them as other names or set them aside. It also opens after an import.
 
 ### Changed
 

@@ -33,6 +33,8 @@
     open: string | null;
     onShow: (path: string | null) => void;
     onReload: () => Promise<void>;
+    /** Looks in the text for names without a card. */
+    onFindNames?: () => void;
     /** The panes beside the note, if any are open. */
     beside?: Snippet | null;
   }
@@ -381,6 +383,7 @@
       <input bind:value={newTypeName} placeholder={t("codex.newTypeName")} aria-label={t("codex.newTypeName")} />
       <button type="submit" disabled={!newTypeName.trim()}>{t("codex.addType")}</button>
     </form>
+    {#if p.onFindNames}<button type="button" class="find-names" onclick={p.onFindNames}>{t("names.title")}…</button>{/if}
     <p class="hint">{t("codex.typesHint")}</p>
   </aside>
   {/if}
@@ -579,6 +582,10 @@
 {/if}
 
 <style>
+  .find-names {
+    margin: 0 8px 10px;
+    font-size: 13px;
+  }
   .codex {
     position: relative;
     display: grid;

@@ -680,3 +680,24 @@ test("takes a story outline and gives its moments a scene", async ({ page }) => 
   // The scene has the moment among its properties, with the others to choose from.
   await expect(page.getByRole("button", { name: "Gancio", pressed: true })).toBeVisible();
 });
+
+test("proposes cards for the names of a text just imported", async ({ page }) => {
+  await openSample(page);
+  const text = "# Il ritorno\n\nLa mattina Tonio Riva scese al molo. Al molo Tonio trovò Gervaso, e a Gervaso chiese del battello. Poi Tonio e Gervaso partirono per Malgrate; a Malgrate pioveva, e in Malgrate restarono.\n";
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Importa un documento…" }).click()]);
+  await chooser.setFiles({ name: "Il ritorno.md", mimeType: "text/markdown", buffer: Buffer.from(text) });
+  await page.getByRole("dialog", { name: /Il ritorno\.md/ }).getByRole("button", { name: "Importa", exact: true }).click();
+  const names = page.getByRole("dialog", { name: "Trova nomi nel testo" });
+  await expect(names).toContainText("Tonio Riva");
+  await names.getByRole("button", { name: "Compila con le proposte" }).click();
+  await names.getByLabel("Che cosa fare di «Malgrate»").selectOption({ label: "Luogo" });
+  await names.getByLabel("Che cosa fare di «Gervaso»").selectOption("ignore");
+  await names.getByRole("button", { name: /^Applica le scelte/ }).click();
+  await expect(names.getByRole("status")).toContainText("Schede create: 3");
+  await expect(names.getByRole("listitem")).toHaveCount(0);
+  await names.getByRole("button", { name: "Chiudi" }).click();
+  await page.locator('nav button[data-section="codex"]').click();
+  await page.getByRole("button", { name: "Tonio Riva" }).click();
+  // The shorter form found in the text is among the card's other names.
+  await expect(page.locator(".codex")).toContainText("Tonio");
+});

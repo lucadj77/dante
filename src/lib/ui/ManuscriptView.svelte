@@ -36,6 +36,7 @@
   import NewParagraphDialog from "./NewParagraphDialog.svelte";
   import { panes } from "./panes.svelte";
   import { navigator } from "./navigation";
+  import { names } from "./NamesDialog.svelte";
   import WordImport from "./WordImport.svelte";
   import StatusBar from "./StatusBar.svelte";
   import { textStats } from "$lib/core/stats";
@@ -514,6 +515,7 @@
       localRev++;
       await onReload();
       word = null;
+      names.afterImport = true;
     } catch (e) {
       wordError = failure(e);
     } finally {
