@@ -437,3 +437,33 @@ test("brings the bars out at the top edge in full screen and hides them again", 
   await page.keyboard.press("Escape");
   await expect(page.locator(".bars.edge-top")).toHaveCount(0);
 });
+
+test("opens the novel again on the scene and the view left last time", async ({ page }) => {
+  await openSample(page);
+  // The second scene of a chapter with several, shown alone.
+  const chapter = page.locator('li[role="treeitem"]').filter({ has: page.locator(":scope > ul > li:nth-child(3) > .row.scene") }).first();
+  const scene = chapter.locator(":scope > ul > li > .row.scene").nth(1);
+  const name = await scene.locator(".label").innerText();
+  await scene.click();
+  await page.getByRole("button", { name: "Scena", exact: true }).first().click();
+  await expect(page.locator(".cm-content")).toHaveCount(1);
+  const text = (await page.locator(".cm-content").first().innerText()).slice(0, 40);
+  await page.locator('nav button[data-section="close"]').click();
+  await page.getByRole("button", { name: "Prova il progetto di esempio" }).click();
+  await expect(page.getByRole("tree")).toBeVisible();
+  await expect(page.locator(".cm-content")).toHaveCount(1);
+  await expect(page.locator(".cm-content").first()).toContainText(text);
+  await expect(page.locator('.row.scene[aria-selected="true"] .label, .row.scene.selected .label').first()).toHaveText(name);
+});
+
+test("jots a quick note down from the commands", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="search"]').click();
+  const box = page.getByRole("searchbox", { name: "Cerca in note e file" });
+  await box.fill("> appunto");
+  await expect(page.getByRole("list", { name: "Comandi" }).getByRole("button")).toHaveText(["Appunto veloce"]);
+  await box.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Note" })).toBeVisible();
+  await expect(page.getByText(/^Appunto \d{4}-\d{2}-\d{2} \d{2}\.\d{2}$/).first()).toBeVisible();
+  await expect(page.getByText("Appunti veloci").first()).toBeVisible();
+});
