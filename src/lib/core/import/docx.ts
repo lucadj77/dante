@@ -300,6 +300,23 @@ function tokens(paragraph: XmlElement, ctx: Context, base: Format): Token[] {
 
 function render(list: Token[], ctx: Context): string {
   const closedHere = new Set(list.filter((t) => t.kind === "commentEnd").map((t) => (t as { id: string }).id));
+  // Word writes a reply as a comment of its own on the very same words: comments that start
+  // together and end together are one thread, a single highlighted stretch with its replies.
+  const threads = new Map<string, { follows?: boolean; replies: string[] }>();
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].kind !== "commentStart") continue;
+    const together: string[] = [];
+    for (; i < list.length && list[i].kind === "commentStart"; i++) together.push((list[i] as { id: string }).id);
+    const first = together[0];
+    const end = list.findIndex((t) => t.kind === "commentEnd" && t.id === first);
+    if (together.length < 2 || end < 0) continue;
+    const ended = new Set<string>();
+    for (let j = end; j < list.length && list[j].kind === "commentEnd"; j++) ended.add((list[j] as { id: string }).id);
+    for (let j = end - 1; j >= 0 && list[j].kind === "commentEnd"; j--) ended.add((list[j] as { id: string }).id);
+    const replies = together.slice(1).filter((id) => ended.has(id));
+    threads.set(first, { replies });
+    for (const id of replies) threads.set(id, { follows: true, replies: [] });
+  }
   let out = "";
   let pieces: { text: string; format: Format }[] = [];
   let change: Change | null = null;
@@ -328,12 +345,17 @@ function render(list: Token[], ctx: Context): string {
     if (token.kind === "break") out += "\n";
     else if (token.kind === "note") out += `^[${renderFormatted([{ text: token.text, format: {} }]).replace(/\\?([\[\]])/g, "\\$1")}]`;
     else if (token.kind === "commentStart") {
-      if (closedHere.has(token.id)) out += "{==";
+      if (closedHere.has(token.id) && !threads.get(token.id)?.follows) out += "{==";
     } else {
-      const comment = ctx.comments.get(token.id);
+      const thread = threads.get(token.id);
+      // The replies were written with the comment they answer, where its stretch ended.
+      if (thread?.follows) continue;
       const opened = list.some((t) => t.kind === "commentStart" && t.id === token.id);
       if (opened) out += "==}";
-      out += comment ? signature(comment.author, comment.date, comment.text) : "";
+      for (const id of [token.id, ...(thread?.replies ?? [])]) {
+        const comment = ctx.comments.get(id);
+        out += comment ? signature(comment.author, comment.date, comment.text) : "";
+      }
     }
   }
   flush();

@@ -6,6 +6,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Word con revisioni e commenti veri**: nell'esportazione in Word puoi tenere le revisioni in sospeso e i commenti. Chi apre il file in Word li trova come revisioni da accettare o rifiutare e come commenti a margine, con il nome di chi li ha scritti.
+
 ### Cambiato
 
 ### Corretto

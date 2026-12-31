@@ -20,6 +20,7 @@ import { closingBracket } from "../footnotes";
 
 // A gamebook's references, through typography and the parser: LINK_OPEN, the number of the
 // paragraph, LINK_MID, the text shown, LINK_CLOSE.
+import { acceptMarks, applyRevisions, markRevisions, type RunComment, type RunRevision } from "./revisions";
 const LINK_OPEN = "\u{F0003}";
 const LINK_MID = "\u{F0004}";
 const LINK_CLOSE = "\u{F0005}";
@@ -144,6 +145,10 @@ export interface Run {
   size?: number;
   /** A footnote called at this point: the run has no text, the note's is here. */
   footnote?: Run[];
+  /** The text is a change still to accept or reject, kept as one for Word. */
+  rev?: RunRevision;
+  /** Where a comment kept for Word starts or ends: the run has no text. */
+  comment?: { at: "start" | "end"; thread: RunComment[] };
 }
 
 /** An image of the text, with the size it shows at, in pixels (96 to the inch). */
@@ -312,8 +317,9 @@ const parser = baseParser.configure(GFM);
  * Removes what belongs to the writing process, not to the text: comments, and
  * revisions (accepted by default). Wikilinks become their alias or their target.
  */
-export function cleanSource(markdown: string, revisions: "accept" | "reject" = "accept"): string {
-  const accept = revisions === "accept";
+export function cleanSource(markdown: string, revisions: "accept" | "reject" | "keep" = "accept"): string {
+  // Kept revisions are taken out before this, by markRevisions; elsewhere they read as accepted.
+  const accept = revisions !== "reject";
   return markdown
     .replace(/\{>>[\s\S]*?<<\}/g, "")
     .replace(/\{\+\+([\s\S]*?)\+\+\}/g, accept ? "$1" : "")
@@ -550,15 +556,18 @@ function allRuns(blocks: Block[]): Run[] {
   return out;
 }
 
+/** The runs that are text of the book: what a change takes away is not. */
+const readRuns = (blocks: Block[]) => allRuns(blocks).filter((r) => r.rev?.kind !== "del");
+
 function countWords(blocks: Block[]): number {
   let n = 0;
-  for (const r of allRuns(blocks)) n += (r.text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) ?? []).length;
+  for (const r of readRuns(blocks)) n += (r.text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) ?? []).length;
   return n;
 }
 
 function countCharacters(blocks: Block[]): number {
   let n = 0;
-  for (const r of allRuns(blocks)) n += [...r.text].length;
+  for (const r of readRuns(blocks)) n += [...r.text].length;
   return n;
 }
 
@@ -621,7 +630,8 @@ async function takeImages(project: Project, notePath: string, text: string, conv
 export async function buildBook(
   project: Project,
   options: {
-    revisions?: "accept" | "reject";
+    /** "keep" leaves changes and comments in the book as such, for Word to show. */
+    revisions?: "accept" | "reject" | "keep";
     root?: ManuscriptNode;
     convert?: ImageConverter;
   } = {},
@@ -666,11 +676,14 @@ export async function buildBook(
     for (const image of images) image.alt = typeset(image.alt);
     // Alignment tags come out before typography, which would change the quotes in them.
     const marked = gamebook ? markBoxes(markLinks(body, numbers), settings.gamebook.boxes) : { text: body, colors: [] };
-    const noted = takeFootnotes(cleanSource(marked.text, options.revisions));
+    const keep = options.revisions === "keep";
+    const kept = keep ? markRevisions(marked.text) : null;
+    const noted = takeFootnotes(cleanSource(kept ? kept.text : marked.text, options.revisions));
     const { text, aligns } = extractAlignments(noted.body);
     // A reference inside a note is its paragraph's number, without the link.
-    const notes = noted.notes.map((note) => typeset(note.replace(/\u{F0003}\d+\u{F0004}|\u{F0005}/gu, "")));
-    const parsed = applyFootnotes(markdownToBlocks(typeset(text), aligns, images), notes);
+    const notes = noted.notes.map((note) => typeset(acceptMarks(note).replace(/\u{F0003}\d+\u{F0004}|\u{F0005}/gu, "")));
+    const withNotes = applyFootnotes(markdownToBlocks(typeset(text), aligns, images), notes);
+    const parsed = kept ? applyRevisions(withNotes, kept.marks) : withNotes;
     const colors = gx.boxes === "gray" ? marked.colors.map(() => "#868e96") : marked.colors;
     const blocks = gamebook
       ? applyLinks(applyBoxes(parsed, colors), gx.bold, gx.links).map((b) => {

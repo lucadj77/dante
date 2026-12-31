@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Word with real revisions and comments**: in the Word export you can keep the pending revisions and the comments. Whoever opens the file in Word finds them as tracked changes to accept or reject and as comments in the margin, with the name of who wrote them.
+
 ### Changed
 
 ### Fixed

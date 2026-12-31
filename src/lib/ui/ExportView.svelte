@@ -141,7 +141,7 @@
     });
   });
   // svelte-ignore state_referenced_locally
-  let revisions = $state<"accept" | "reject">(project.settings.export.revisions);
+  let revisions = $state<"accept" | "reject" | "keep">(project.settings.export.revisions);
   // svelte-ignore state_referenced_locally
   // A browser makes no PDF yet: a project that last made one starts from Word there.
   // svelte-ignore state_referenced_locally
@@ -350,7 +350,8 @@
     try {
       if (format === "epub" && !epubId) epubId = crypto.randomUUID();
       await persist();
-      const book = await buildBook(project, { revisions, convert: imageToPng });
+      // Only Word has revisions and comments of its own: the other formats read them as accepted.
+      const book = await buildBook(project, { revisions: revisions === "keep" && format !== "docx" ? "accept" : revisions, convert: imageToPng });
       // In a gamebook what parts the paragraphs is chosen in its own section.
       const gx = project.settings.gamebook.export;
       const layout = gamebook ? { ...project.settings.export.docx, sceneBreak: gx.separator, sceneSeparator: gx.symbol, lineSign: "\\n" } : project.settings.export.docx;
@@ -453,8 +454,10 @@
       <select bind:value={revisions}>
         <option value="accept">{t("export.accept")}</option>
         <option value="reject">{t("export.reject")}</option>
+        <option value="keep">{t("export.keep")}</option>
       </select>
     </label>
+    {#if revisions === "keep"}<p class="hint">{t(format === "docx" ? "export.keepHint" : "export.keepOther")}</p>{/if}
     <h4>{t("export.savedTitle")}</h4>
     <div class="profiles">
       <label
