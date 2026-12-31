@@ -1,7 +1,7 @@
 # Dante
 
 A light writing app for novelists. A project is just a folder of Markdown files, so the
-same novel opens in Obsidian, in Claude Code or in any text editor, and can be shared
+same novel opens in any text editor, and can be shared
 through Google Drive or Dropbox.
 
 How to use it is explained in the [user guide](docs/guide.md) ([guida](docs/guida.md)), with a shorter
@@ -33,7 +33,7 @@ My novel/
 - The numeric prefix only sets the order. Moving an item renames as few files as possible
   and updates the wikilinks that pointed to anything that moved.
 - A folder's properties live in a note with the folder's own name (`kind`, and anything else).
-- Scene properties are YAML frontmatter, as in Obsidian.
+- Scene properties are YAML frontmatter.
 - Displayed chapter and part headings ("Chapter 3: The letter") are computed from `dante.yaml`.
 - Any note can have a type (character, place, plotline…) through its `type` property; a note
   without one takes the type of the Story Bible folder it is in (`Story Bible/Characters/`). Types are
@@ -117,3 +117,10 @@ GitHub Pages. Started by hand on a branch, it only keeps them as artifacts of th
 The portable copy is `Dante.exe` next to a `dante-data` folder: when that folder exists
 beside the program, the web view keeps its data there (settings, recent projects), so the
 folder can be carried on a USB stick. Without it, data goes to the user's profile as usual.
+
+## License
+
+Dante is free software, released under the [GNU Affero General Public License v3.0 or
+later](LICENSE). You can use it, study it, change it and share it; a modified version you
+distribute, or offer to others over a network, must stay under the same license and make
+its source code available. Versions up to 1.3.0 were published under the MIT license.
