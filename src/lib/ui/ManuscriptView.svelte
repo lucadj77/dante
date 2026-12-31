@@ -1048,6 +1048,7 @@
       {raw}
       onToggleFullscreen={toggleFullscreen}
       onToggleRaw={toggleRaw}
+      onReadAloud={active && editors.get(active) ? () => active && editors.get(active)?.readAloud() : undefined}
     />
     <!-- In full screen the formatting comes out with the toolbar, as the bar at the top. -->
     {#if app.settings.formatBar || fullscreen || (viewport.keyboard && viewport.width === "narrow")}

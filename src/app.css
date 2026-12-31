@@ -236,6 +236,8 @@ textarea {
 .format-row button:hover { background: var(--bg-hover); }
 .cm-format-gap { width: 1px; height: 18px; margin: 0 4px; background: var(--border); }
 .cm-line.cm-dimmed { opacity: 0.35; transition: opacity 0.15s; }
+/* The sentence being read aloud. */
+.cm-reading { background: rgba(78, 166, 90, 0.25); border-radius: 2px; }
 .cm-cursorLineLayer .cm-cursorLine { border-radius: 3px; background: rgba(128, 128, 128, 0.1); background: color-mix(in srgb, var(--text) 6%, transparent); }
 .raw .cm-content { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em; }
 .md-wikilink { cursor: pointer; }

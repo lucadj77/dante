@@ -6,6 +6,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Reading aloud**: from the **More** menu of the manuscript, **Read aloud from here** has the system's voice read the scene, with the sentence being read highlighted, pause and speed.
+
 ### Changed
 
 ### Fixed

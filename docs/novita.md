@@ -6,6 +6,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Lettura ad alta voce**: dal menu **Altro** del manoscritto, **Leggi ad alta voce da qui** fa leggere la scena alla voce del sistema, con la frase letta evidenziata, pausa e velocità.
+
 ### Cambiato
 
 ### Corretto
