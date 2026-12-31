@@ -859,7 +859,7 @@
 
 <div class="workspace" class:fullscreen>
   {#if !fullscreen}
-    <nav aria-label="Sections" class:wide={layout.wideNav}>
+    <nav aria-label={t("nav.sections")} class:wide={layout.wideNav}>
       {#snippet item(id: string, icon: IconName, label: string, pressed: boolean | undefined, onclick: () => void, tip = label)}
         <button
           class="section"

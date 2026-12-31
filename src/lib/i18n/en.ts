@@ -135,6 +135,7 @@ export const en = {
   "tree.empty": "The manuscript is empty.",
   "untitled": "Untitled",
   "nav.back": "Back",
+  "nav.sections": "Sections",
   "nav.showTools": "Show the tools",
   "nav.hideTools": "Hide the tools",
   "nav.showNames": "Show names",

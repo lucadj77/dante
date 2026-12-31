@@ -511,7 +511,7 @@ test("imports a Markdown file from the single import button", async ({ page }) =
   await page.getByRole("button", { name: "Importa da altro formato…" }).click();
   const dialog = page.getByRole("dialog", { name: "Da cosa vuoi importare?" });
   await expect(dialog.getByRole("button", { name: /Scrivener/ })).toBeVisible();
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), dialog.getByRole("button", { name: /Word, OpenDocument, RTF, Markdown o testo/ }).click()]);
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), dialog.getByRole("button", { name: /Word, OpenDocument, EPUB, RTF, Markdown o testo/ }).click()]);
   await chooser.setFiles({ name: "Il viaggio.md", mimeType: "text/markdown", buffer: Buffer.from("# Capitolo uno\n\nArrivò a Bari di sera.\n\n# Capitolo due\n\nRipartì all'alba.\n") });
   const preview = page.getByRole("dialog", { name: /Il viaggio\.md/ });
   await expect(preview).toContainText("Capitolo uno");
@@ -555,6 +555,18 @@ test("brings the bars out at the top edge in full screen and hides them again", 
   }).toPass();
   await page.mouse.move(400, 20);
   await page.waitForTimeout(500);
+  await expect(bars).toHaveClass(/shown/);
+  // Still so when the mouse stops while they are coming in, before they are under it.
+  await page.mouse.move(400, 500);
+  await expect(bars).not.toHaveClass(/shown/);
+  await page.mouse.move(400, 1);
+  await page.evaluate(() => new Promise<void>((done) => {
+    const top = document.querySelector(".bars.edge-top")!;
+    const watch = new MutationObserver(() => (watch.disconnect(), done()));
+    watch.observe(top, { attributeFilter: ["class"] });
+  }));
+  await page.mouse.move(400, 24);
+  await page.waitForTimeout(800);
   await expect(bars).toHaveClass(/shown/);
   // Back over the text they go away.
   await page.mouse.move(400, 500);
@@ -704,7 +716,7 @@ test("proposes cards for the names of a text just imported", async ({ page }) =>
 
 test("keeps only what writing needs in the essential view, and gives the rest back", async ({ page }) => {
   await openSample(page);
-  const nav = page.getByRole("navigation", { name: "Sections" });
+  const nav = page.getByRole("navigation", { name: "Sezioni" });
   await page.getByRole("button", { name: "Altro" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Vista essenziale" }).click();
   await expect(nav.getByRole("button", { name: "Tabelle e bacheche" })).toHaveCount(0);

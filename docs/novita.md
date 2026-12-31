@@ -25,6 +25,9 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 ### Corretto
 
 - La ricerca riaperta dopo un comando (`>`) mostrava ancora il comando precedente, e il nuovo testo finiva in coda.
+- Le finestre si chiudono con Esc anche dopo aver premuto un pulsante che poi scompare, come **Collega Google Drive**.
+- Sul telefono gli avvisi, per esempio quello sugli aggiornamenti, non coprono più la barra delle sezioni in basso.
+- A schermo intero le barre e i pannelli non si nascondono più da soli se il mouse si ferma mentre stanno ancora entrando.
 
 ## 1.4.0-beta.2 · 31 dicembre 2026
 

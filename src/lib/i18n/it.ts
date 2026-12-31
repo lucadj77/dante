@@ -135,6 +135,7 @@ export const it: Partial<Record<MessageKey, string>> = {
   "tree.empty": "Il manoscritto è vuoto.",
   "untitled": "Senza titolo",
   "nav.back": "Indietro",
+  "nav.sections": "Sezioni",
   "nav.showTools": "Mostra gli strumenti",
   "nav.hideTools": "Nascondi gli strumenti",
   "nav.showNames": "Mostra i nomi",

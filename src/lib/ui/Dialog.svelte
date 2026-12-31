@@ -59,7 +59,19 @@
     }
     onkeydown?.(e);
   }
+
+  /** A button that goes away once pressed leaves the keyboard to the page: the top dialog takes it back. */
+  function stray(e: KeyboardEvent) {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    if (Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).pop() !== box) return;
+    if (e.key === "Tab") {
+      e.preventDefault();
+      box?.focus();
+    } else key(e);
+  }
 </script>
+
+<svelte:window onkeydown={stray} />
 
 <div class="overlay" role="presentation" onclick={() => outside && onClose()}>
   <div

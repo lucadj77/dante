@@ -25,6 +25,9 @@ What changes in each version of Dante, newest first. The same notes appear on th
 ### Fixed
 
 - The search opened again after a command (`>`) still showed the previous command, and the new text ended up after it.
+- Windows close with Esc also after pressing a button that then goes away, such as **Connect Google Drive**.
+- On a phone the notices, such as the one on updates, no longer cover the bar of the sections at the bottom.
+- In full screen the bars and the panels no longer hide by themselves if the mouse stops while they are still coming in.
 
 ## 1.4.0-beta.2 · December 31, 2026
 
