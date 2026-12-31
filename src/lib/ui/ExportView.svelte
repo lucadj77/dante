@@ -53,7 +53,7 @@
   import { navigator } from "./navigation";
   import { exportSaver, type Saved } from "./exportSave";
 
-  let { project, onSaved }: { project: Project; onSaved: () => Promise<void> } = $props();
+  let { project, onSaved, onBringBack }: { project: Project; onSaved: () => Promise<void>; onBringBack: () => void } = $props();
   const nav = navigator();
 
   // A gamebook: what is wrong in it that the printed book would show.
@@ -458,6 +458,10 @@
       </select>
     </label>
     {#if revisions === "keep"}<p class="hint">{t(format === "docx" ? "export.keepHint" : "export.keepOther")}</p>{/if}
+    {#if format === "docx"}
+      <button class="back" onclick={onBringBack}>{t("corrected.open")}</button>
+      <p class="hint">{t("corrected.openHint")}</p>
+    {/if}
     <h4>{t("export.savedTitle")}</h4>
     <div class="profiles">
       <label

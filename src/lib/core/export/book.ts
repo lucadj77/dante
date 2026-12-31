@@ -283,6 +283,8 @@ export interface BookScene {
   blocks: Block[];
   /** In a gamebook, the anchor references lead to, as "p12". */
   anchor?: string;
+  /** The scene's file, so that a corrected copy of the book finds its way back to it. */
+  path?: string;
 }
 
 export interface BookEntry {
@@ -698,7 +700,7 @@ export async function buildBook(
     characters += countCharacters(blocks);
     sceneCount++;
     const heading = levelHeading(docx.scene, sceneCount, titleOf(node), settings.language);
-    return { heading: heading.text, blocks };
+    return { heading: heading.text, blocks, path: node.path };
   };
 
   const entryFor = (node: ManuscriptNode, kind: BookEntry["kind"]): BookEntry => {

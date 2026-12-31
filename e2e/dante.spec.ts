@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { unzipSync, strFromU8 } from "fflate";
+import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
 
 // What a writer does first with Dante, on the web version and the Italian sample project:
 // open it, write, add a scene, export to Word, look at the board. The sample lives in memory, so every test
@@ -71,6 +71,39 @@ test("exports the novel to Word", async ({ page }) => {
   const xml = strFromU8(zip["word/document.xml"]);
   expect(xml).toContain("Quel ramo del lago di Como");
   expect(xml).toContain("Capitolo");
+});
+
+test("brings back a Word file corrected by someone else as revisions in its scene", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="export"]').click();
+  await page.getByRole("radio", { name: /Word/ }).check();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Esporta DOCX" }).click();
+  const file = await download;
+  const zip = unzipSync(new Uint8Array(await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks))));
+  // The editor changes two words, without tracking the change.
+  const xml = strFromU8(zip["word/document.xml"]);
+  expect(xml).toContain("Quel ramo del lago di Como");
+  zip["word/document.xml"] = strToU8(xml.replace("Quel ramo del lago di Como", "Quel braccio del lago di Como"));
+  const sent = Buffer.from(zipSync(zip));
+
+  await page.getByRole("button", { name: "Riporta un file corretto in Word…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Riportare le correzioni fatte in Word" });
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), dialog.getByRole("button", { name: "Scegli il file…" }).click()]);
+  await chooser.setFiles({ name: "I promessi sposi corretto.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: sent });
+  const result = dialog.getByTestId("corrected-result");
+  await expect(result).toContainText("Modifiche: 1 · Commenti: 0");
+  await expect(result).not.toContainText("Da fare a mano");
+  await expect(dialog).toContainText("Scene da aggiornare: 1");
+  await dialog.getByRole("button", { name: "Scrivi le revisioni nelle scene" }).click();
+  await expect(result).toContainText("Scene aggiornate: 1");
+  await dialog.getByRole("button", { name: "Chiudi" }).click();
+
+  // In the scene the change waits as a revision signed by the editor.
+  await page.locator('nav button[data-section="manuscript"]').click();
+  await page.getByRole("tree").getByRole("treeitem", { name: "La passeggiata" }).click();
+  await expect(page.locator(".cm-content").first()).toContainText("braccio");
+  await expect(page.locator(".cm-content").first()).toContainText("ramo");
 });
 
 test("shows the scenes on a board, with a card to change them", async ({ page }) => {

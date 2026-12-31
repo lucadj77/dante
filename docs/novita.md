@@ -7,6 +7,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 ### Nuovo
 
 - **Word con revisioni e commenti veri**: nell'esportazione in Word puoi tenere le revisioni in sospeso e i commenti. Chi apre il file in Word li trova come revisioni da accettare o rifiutare e come commenti a margine, con il nome di chi li ha scritti.
+- **Riportare un file corretto in Word**: quando il file esportato torna corretto, **Esportazione** > **Riporta un file corretto in Word…** scrive le differenze nelle scene come revisioni da accettare o rifiutare, con i commenti di chi ha corretto. Funziona anche se chi corregge non ha usato le revisioni di Word.
 
 ### Cambiato
 

@@ -14,8 +14,9 @@ import { child, descendants, isElement, parseXml, textOf, type XmlElement } from
 
 export type DocBlock =
   /** `synopsis` comes from programs that keep one with each document, as Scrivener does. */
-  | { kind: "heading"; level: number; text: string; synopsis?: string }
-  | { kind: "paragraph"; text: string };
+  | { kind: "heading"; level: number; text: string; synopsis?: string; mark?: string }
+  /** `mark` is the bookmark Dante's own export leaves at the start of each scene. */
+  | { kind: "paragraph"; text: string; mark?: string };
 
 export interface DocxContent {
   title: string;
@@ -438,12 +439,15 @@ export function readDocument(documentXml: string, parts: DocumentParts = {}): Do
   const document = parseXml(documentXml);
   const body = descendants(document, "w:body")[0] ?? document;
   const blocks: DocBlock[] = [];
+  let pending: string | undefined;
   for (const p of bodyParagraphs(body)) {
     const pPr = child(p, "w:pPr");
     const level = headingLevel(ctx.styles, pPr);
     if (level === "skip") continue;
     const list = tokens(p, ctx, level === null ? styleFormat(ctx.styles, paragraphStyle(ctx.styles, pPr)) : {});
     const plain = plainOf(list);
+    const mark = descendants(p, "w:bookmarkStart").map((b) => b.attrs["w:name"] ?? "").find((name) => name.startsWith("dante_"));
+    const before = blocks.length;
     if (level === null && !plain && descendants(p, "v:rect").some((r) => r.attrs["o:hr"] === "t")) {
       // A horizontal line, as Word and Pandoc draw one, separates scenes.
       blocks.push({ kind: "paragraph", text: "* * *" });
@@ -456,6 +460,13 @@ export function readDocument(documentXml: string, parts: DocumentParts = {}): Do
       // Empty lines inside a Word paragraph would split it in two in Markdown.
       const text = escapeStart(render(list, ctx).replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n"));
       blocks.push({ kind: "paragraph", text: text ? setAlignment(text, alignment(ctx.styles, pPr)) : text });
+    }
+    // A mark on a paragraph that leaves nothing waits for the next one.
+    if (mark ?? pending) {
+      if (blocks.length > before) {
+        blocks[before].mark = mark ?? pending;
+        pending = undefined;
+      } else pending = mark ?? pending;
     }
   }
 

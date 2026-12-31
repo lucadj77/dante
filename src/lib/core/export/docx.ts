@@ -3,6 +3,8 @@ import {
   AlignmentType,
   BorderStyle,
   Bookmark,
+  BookmarkEnd,
+  BookmarkStart,
   Document,
   Footer,
   Header,
@@ -145,6 +147,32 @@ let comments: { id: number; author: string; date: Date; children: Paragraph[]; p
 let threadIds = new Map<RunComment[], number[]>();
 /** The name Word shows for a change or a comment nobody signed. */
 const UNSIGNED = "Dante";
+
+/** Where the novel ends and the pages after it begin. */
+export const END_MARK = "dante_end";
+
+/**
+ * The name of the invisible bookmark at the start of a scene: from it a copy of the file
+ * corrected in Word finds the scene it belongs to, whatever was changed around it.
+ */
+export function sceneMark(path: string): string {
+  const hash = (seed: number) => {
+    let h = seed;
+    for (let i = 0; i < path.length; i++) h = Math.imul(h ^ path.charCodeAt(i), 0x01000193) >>> 0;
+    return h.toString(16).padStart(8, "0");
+  };
+  return `dante_${hash(0x811c9dc5)}${hash(0x9747b28c)}`;
+}
+
+let marks = 0;
+/** Puts the bookmark at the start of the first paragraph among these. */
+function placeMark(pushed: readonly unknown[], name: string) {
+  const first = pushed.find((b): b is Paragraph => b instanceof Paragraph);
+  if (!first) return;
+  const id = 1_000_000 + marks++;
+  first.addRunToFront(new BookmarkEnd(id) as unknown as TextRun);
+  first.addRunToFront(new BookmarkStart(name, id) as unknown as TextRun);
+}
 
 /** A day as Word writes dates; a change without a date takes today's. */
 function stamp(date: string): string {
@@ -298,6 +326,7 @@ function headingStyles(opts: DocxSettings, typeset: boolean, levels: HeadingLeve
 export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: string; length?: string }, coverPng?: Uint8Array): Document {
   footnotes = {};
   changes = 0;
+  marks = 0;
   comments = [];
   threadIds = new Map();
   const typeset = opts.profile === "typeset";
@@ -415,6 +444,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
         if (separate(i > 0 ? opts.sceneBreak : opts.chapterBreak)) body.push(new Paragraph({ style: "SceneBreak", pageBreakBefore: true, children: [] }));
       }
       started = true;
+      const from = body.length;
       if (scene.heading && book.gamebook) {
         // A gamebook's number: bookmarked, so that the references lead here.
         const gx = book.gamebook;
@@ -426,6 +456,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
         }));
       } else if (scene.heading) body.push(new Paragraph({ heading: HEADINGS[sceneLevel], children: plain(scene.heading) }));
       blocks(scene.blocks, sceneLevel);
+      if (scene.path) placeMark(body.slice(from), sceneMark(scene.path));
     });
   };
   book.entries.forEach(entry);
@@ -458,6 +489,7 @@ export function bookToDocx(book: Book, opts: DocxSettings, labels: { words: stri
   backPage(paratextLabels.authorNote, paratext.authorNote);
   backPage(paratextLabels.acknowledgements, paratext.acknowledgements);
   if (paratext.colophon.trim()) back.push(textParagraphs(paratext.colophon, "Colophon"));
+  placeMark(back.flat(), END_MARK);
 
   const titlePage: (Paragraph | Table)[] = [];
   if (opts.titlePage) {
