@@ -11,6 +11,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Appunto veloce**: un comando crea al volo una nota con data e ora nella cartella «Appunti veloci» del Laboratorio e la apre. Sul telefono è nel menu Altro; sul computer scrivi `> appunto` nella ricerca.
 - **Word con revisioni e commenti veri**: nell'esportazione in Word puoi tenere le revisioni in sospeso e i commenti. Chi apre il file in Word li trova come revisioni da accettare o rifiutare e come commenti a margine, con il nome di chi li ha scritti.
 - **Riportare un file corretto in Word**: quando il file esportato torna corretto, **Esportazione** > **Riporta un file corretto in Word…** scrive le differenze nelle scene come revisioni da accettare o rifiutare, con i commenti di chi ha corretto. Funziona anche se chi corregge non ha usato le revisioni di Word.
+- **Lenti per rileggere**: dal menu **Altro** del manoscritto, **Rileggi evidenziando** colora nel testo i dialoghi, le ripetizioni ravvicinate oppure le frasi lunghe, una cosa alla volta.
+- **Controlli prima di consegnare**: nelle Statistiche, un elenco di cose da guardare prima di mandare il romanzo: scene vuote o senza sinossi, commenti e revisioni aperti, capitoli fuori misura, nomi scritti in due modi, personaggi che spariscono a lungo, schede mai usate. Ogni voce apre il punto giusto.
 
 ### Cambiato
 

@@ -9,6 +9,8 @@
   import { readingMinutes } from "$lib/core/stats";
   import { gamebookMarks, gamebookOf } from "$lib/core/gamebook/marks";
   import { styleReport, type Place, type StyleReport } from "$lib/core/style";
+  import { novelChecks, type Check, type CheckItem, type CheckKind } from "$lib/core/checks";
+  import { projectStatus } from "$lib/core/settings";
   import { showMatch } from "./find.svelte";
   import { app, num, saveAppSettings, t, tu } from "$lib/state.svelte";
   import { navigator } from "./navigation";
@@ -28,6 +30,7 @@
   let words = $state.raw<WordCount[]>([]);
   let logs = $state.raw<WritingLog[]>([]);
   let style = $state.raw<StyleReport | null>(null);
+  let checks = $state.raw<Check[]>([]);
   let error = $state("");
   /** In a gamebook, the pages as the tree counts them: with each paragraph on a new page, if so set. */
   let gamePages = $state<number | null>(null);
@@ -44,6 +47,7 @@
         const s = manuscriptStats(p.project.manuscript, index, p.project.settings);
         stats = s;
         named = mentions(s, index, p.project.settings);
+        checks = novelChecks(s, index, p.project.settings, named);
         words = frequentWords(s.scenes.map((x) => x.text), p.project.settings.language, 40);
         style = styleReport(s.scenes, p.project.settings.language, { longSentence: p.project.settings.style.longSentence, window: p.project.settings.style.repetitionWindow });
         logs = await readLogs(p.project.fs);
@@ -220,6 +224,25 @@
   };
   const sceneTitle = (path: string) => stats?.scenes.find((s) => s.path === path)?.title ?? path;
   let showUnnamed = $state(false);
+
+  /** What a check says about one of its items, beside the name that opens it. */
+  function checkLine(kind: CheckKind, item: CheckItem): string {
+    const v = item.values;
+    if (kind === "open") return t("checks.open.line", { changes: n(Number(v.changes)), comments: n(Number(v.comments)) });
+    if (kind === "length") {
+      const chars = goalUnit === "characters";
+      return tu(v.how === "long" ? "checks.length.long" : "checks.length.short", goalUnit, { n: n(Number(chars ? v.characters : v.words)), usual: n(Number(chars ? v.usualCharacters : v.usualWords)) });
+    }
+    if (kind === "spelling") return t("checks.spelling.line", { word: v.word, count: n(Number(v.count)), name: v.name, times: n(Number(v.times)) });
+    if (kind === "vanished") return t("checks.vanished.line", { scenes: n(Number(v.scenes)), last: v.last, next: v.next });
+    return "";
+  }
+  const checkTitle = (kind: CheckKind) => t(`checks.${kind}`, { name: projectStatus(p.project.settings).name });
+  /** Opens what a check points at, with the word it is about found in the text. */
+  function openCheck(item: CheckItem) {
+    if (item.find) showMatch(item.path, { query: item.find, caseSensitive: true, wholeWord: true });
+    nav?.open(item.path);
+  }
 
   /** Opens the scene with the passage selected: a repetition with the word found, or a long sentence. */
   function openPlace(path: string, place: Place, word?: string) {
@@ -457,6 +480,29 @@
       </ol>
     </section>
 
+    {#if stats.scenes.length}
+      <section data-testid="checks">
+        <h2>{t("checks.title")}</h2>
+        <p class="muted small">{t("checks.hint")}</p>
+        {#if checks.every((c) => !c.items.length)}
+          <p class="small">{t("checks.none")}</p>
+        {/if}
+        {#each checks.filter((c) => c.items.length) as c (c.kind)}
+          <details class="check">
+            <summary>{checkTitle(c.kind)} <span class="count">{n(c.items.length)}</span></summary>
+            <ul class="found">
+              {#each c.items as item, i (i)}
+                <li>
+                  <button class="link" onclick={() => openCheck(item)}>{item.title}</button>
+                  <span class="excerpt">{checkLine(c.kind, item)}</span>
+                </li>
+              {/each}
+            </ul>
+          </details>
+        {/each}
+      </section>
+    {/if}
+
     {#if style && style.words > 0}
       <section>
         <h2>{t("style.title")}</h2>
@@ -534,6 +580,27 @@
   h3 {
     font-size: 13px;
     margin: 8px 0 0;
+  }
+  .check summary {
+    cursor: pointer;
+    font-size: 14px;
+    padding: 3px 0;
+  }
+  .check summary .count {
+    margin-left: 6px;
+    color: var(--text-muted);
+  }
+  .check .found {
+    list-style: none;
+    margin: 2px 0 8px 16px;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .check .found .excerpt {
+    margin-left: 6px;
+    color: var(--text-muted);
   }
   .examples {
     margin: 0;

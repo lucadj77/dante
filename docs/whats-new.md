@@ -11,6 +11,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Quick note**: a command makes at once a note with date and time in the "Quick notes" folder of the Laboratory and opens it. On a phone it is in the More menu; on the computer write `> quick` in the search.
 - **Word with real revisions and comments**: in the Word export you can keep the pending revisions and the comments. Whoever opens the file in Word finds them as tracked changes to accept or reject and as comments in the margin, with the name of who wrote them.
 - **Bringing back a file corrected in Word**: when the exported file comes back corrected, **Export** > **Bring back a file corrected in Word…** writes the differences into the scenes as revisions to accept or reject, with the comments of who corrected. It works even if whoever corrects did not use Word's tracked changes.
+- **Lenses for rereading**: from the **More** menu of the manuscript, **Reread highlighting** colours the dialogue, the close repetitions or the long sentences in the text, one thing at a time.
+- **Checks before handing in**: in the Statistics, a list of things to look at before sending the novel: empty scenes or scenes without a synopsis, open comments and revisions, chapters out of scale, names written two ways, characters who go missing for long, cards never used. Each line opens the right place.
 
 ### Changed
 
