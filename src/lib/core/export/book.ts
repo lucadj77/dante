@@ -561,13 +561,13 @@ function allRuns(blocks: Block[]): Run[] {
 /** The runs that are text of the book: what a change takes away is not. */
 const readRuns = (blocks: Block[]) => allRuns(blocks).filter((r) => r.rev?.kind !== "del");
 
-function countWords(blocks: Block[]): number {
+export function countWords(blocks: Block[]): number {
   let n = 0;
   for (const r of readRuns(blocks)) n += (r.text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) ?? []).length;
   return n;
 }
 
-function countCharacters(blocks: Block[]): number {
+export function countCharacters(blocks: Block[]): number {
   let n = 0;
   for (const r of readRuns(blocks)) n += [...r.text].length;
   return n;
@@ -583,7 +583,7 @@ const PORTABLE = new Set(["image/png", "image/jpeg", "image/gif"]);
  * Replaces the images of a scene with markers and reads their files. An image that cannot
  * be found, read or converted is left out, as embedded notes are.
  */
-async function takeImages(project: Project, notePath: string, text: string, convert?: ImageConverter): Promise<{ body: string; images: BookImage[] }> {
+export async function takeImages(project: Project, notePath: string, text: string, convert?: ImageConverter): Promise<{ body: string; images: BookImage[] }> {
   const found = findImages(text);
   const images: BookImage[] = [];
   let body = "";
