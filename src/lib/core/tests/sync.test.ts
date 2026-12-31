@@ -153,4 +153,57 @@ describe("starting again", () => {
     expect(emptied.text(scene)).toBe("mio");
     expect(emptied.text("dante.yaml")).toBe("title: Prova\n");
   });
+
+  describe("text saved here while the sync runs", () => {
+    /** A remote whose downloads take long enough for the writer to save `text` in `path`. */
+    function slow(remote: MemoryRemote, fs: MemoryFs, path: string, text: string) {
+      const download = remote.download.bind(remote);
+      remote.download = async (id: string) => {
+        await fs.writeText(path, text);
+        return download(id);
+      };
+    }
+
+    it("is not covered by the version from Drive", async () => {
+      const { fs, remote } = await synced({ [scene]: "uno" });
+      remote.put(scene, "uno, cambiato sul telefono");
+      slow(remote, fs, scene, "uno, e una frase scritta qui");
+      const report = await syncProject(fs, remote, options);
+      expect(await fs.readText(scene)).toBe("uno, e una frase scritta qui");
+      expect(report.postponed).toEqual([scene]);
+      expect(report.downloaded).toEqual([]);
+      // The next sync sees a file changed on both sides, and keeps both versions.
+      remote.download = MemoryRemote.prototype.download.bind(remote);
+      const next = await syncProject(fs, remote, options);
+      expect(next.postponed).toEqual([]);
+      expect(await fs.readText(scene)).toBe("uno, e una frase scritta qui");
+      expect(next.conflicts).toHaveLength(1);
+      expect(await fs.readText(next.conflicts[0])).toBe("uno, cambiato sul telefono");
+    });
+
+    it("is not covered by a merge made from the text of before", async () => {
+      const { fs, remote } = await synced({ [scene]: "uno\ndue\ntre" });
+      await fs.writeText(scene, "UNO\ndue\ntre");
+      remote.put(scene, "uno\ndue\nTRE");
+      slow(remote, fs, scene, "UNO, ancora\ndue\ntre");
+      const report = await syncProject(fs, remote, options);
+      expect(report.postponed).toEqual([scene]);
+      expect(await fs.readText(scene)).toBe("UNO, ancora\ndue\ntre");
+      remote.download = MemoryRemote.prototype.download.bind(remote);
+      await syncProject(fs, remote, options);
+      expect(await fs.readText(scene)).toBe("UNO, ancora\ndue\nTRE");
+    });
+
+    it("keeps a file out of the trash, and a new file from being replaced", async () => {
+      const other = "Manoscritto/020 Notte.md";
+      const { fs, remote } = await synced({ [scene]: "uno", [other]: "due" });
+      remote.put(scene, "uno, cambiato sul telefono");
+      await remote.remove((await remote.list()).find((f) => f.path === other)!.id);
+      slow(remote, fs, other, "due, ripresa qui");
+      const report = await syncProject(fs, remote, options);
+      expect(report.trashedHere).toEqual([]);
+      expect(await fs.readText(other)).toBe("due, ripresa qui");
+      expect(report.postponed).toContain(other);
+    });
+  });
 });

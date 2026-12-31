@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { unzipSync, strFromU8 } from "fflate";
+import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
 
 // What a writer does first with Dante, on the web version and the Italian sample project:
 // open it, write, add a scene, export to Word, look at the board. The sample lives in memory, so every test
@@ -71,6 +71,71 @@ test("exports the novel to Word", async ({ page }) => {
   const xml = strFromU8(zip["word/document.xml"]);
   expect(xml).toContain("Quel ramo del lago di Como");
   expect(xml).toContain("Capitolo");
+});
+
+test("brings back a Word file corrected by someone else as revisions in its scene", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="export"]').click();
+  await page.getByRole("radio", { name: /Word/ }).check();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Esporta DOCX" }).click();
+  const file = await download;
+  const zip = unzipSync(new Uint8Array(await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks))));
+  // The editor changes two words, without tracking the change.
+  const xml = strFromU8(zip["word/document.xml"]);
+  expect(xml).toContain("Quel ramo del lago di Como");
+  zip["word/document.xml"] = strToU8(xml.replace("Quel ramo del lago di Como", "Quel braccio del lago di Como"));
+  const sent = Buffer.from(zipSync(zip));
+
+  await page.getByRole("button", { name: "Riporta un file corretto in Word…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Riportare le correzioni fatte in Word" });
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), dialog.getByRole("button", { name: "Scegli il file…" }).click()]);
+  await chooser.setFiles({ name: "I promessi sposi corretto.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: sent });
+  const result = dialog.getByTestId("corrected-result");
+  await expect(result).toContainText("Modifiche: 1 · Commenti: 0");
+  await expect(result).not.toContainText("Da fare a mano");
+  await expect(dialog).toContainText("Scene da aggiornare: 1");
+  await dialog.getByRole("button", { name: "Scrivi le revisioni nelle scene" }).click();
+  // What was done is said where the button was, with the way out beside it.
+  const written = dialog.getByRole("status");
+  await expect(written).toContainText("Revisioni scritte. Scene aggiornate: 1");
+  await expect(dialog.getByRole("button", { name: "Scrivi le revisioni nelle scene" })).toHaveCount(0);
+  await written.locator("..").getByRole("button", { name: "Chiudi" }).click();
+
+  // In the scene the change waits as a revision signed by the editor.
+  await page.locator('nav button[data-section="manuscript"]').click();
+  await page.getByRole("tree").getByRole("treeitem", { name: "La passeggiata" }).click();
+  await expect(page.locator(".cm-content").first()).toContainText("braccio");
+  await expect(page.locator(".cm-content").first()).toContainText("ramo");
+});
+
+test("rereads a scene with a lens that marks the dialogue, then the long sentences", async ({ page }) => {
+  await openSample(page);
+  await page.getByRole("treeitem", { name: "L’incontro" }).click();
+  await expect(page.locator(".cm-lens")).toHaveCount(0);
+  await page.getByRole("button", { name: "Altro" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "I dialoghi" }).click();
+  await expect(page.locator(".cm-lens-dialogue").first()).toContainText("Signor");
+  // One lens at a time: choosing another takes the first away.
+  await page.getByRole("button", { name: "Altro" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Le frasi lunghe" }).click();
+  await expect(page.locator(".cm-lens-long").first()).toBeVisible();
+  await expect(page.locator(".cm-lens-dialogue")).toHaveCount(0);
+  // The label on the bar says a lens is on, and turns it off.
+  await page.getByTitle("Una lente di revisione è accesa: clic per spegnerla").click();
+  await expect(page.locator(".cm-lens")).toHaveCount(0);
+});
+
+test("lists what to look at before handing the novel in, and opens the scene", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="stats"]').click();
+  const checks = page.getByTestId("checks");
+  await expect(checks.getByRole("heading", { name: "Controlli prima di consegnare" })).toBeVisible();
+  await checks.getByText("Commenti e revisioni ancora aperti").click();
+  await expect(checks).toContainText("revisioni: 2 · commenti: 1");
+  await checks.getByRole("button", { name: "L’incontro" }).click();
+  await expect(page.locator(".cm-content").first()).toBeVisible();
+  await expect(page.getByRole("treeitem", { name: "L’incontro" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("exports the outline of the novel as a document of its own", async ({ page }) => {
@@ -451,4 +516,34 @@ test("brings the bars out at the top edge in full screen and hides them again", 
   await expect(bars).not.toHaveClass(/shown/);
   await page.keyboard.press("Escape");
   await expect(page.locator(".bars.edge-top")).toHaveCount(0);
+});
+
+test("opens the novel again on the scene and the view left last time", async ({ page }) => {
+  await openSample(page);
+  // The second scene of a chapter with several, shown alone.
+  const chapter = page.locator('li[role="treeitem"]').filter({ has: page.locator(":scope > ul > li:nth-child(3) > .row.scene") }).first();
+  const scene = chapter.locator(":scope > ul > li > .row.scene").nth(1);
+  const name = await scene.locator(".label").innerText();
+  await scene.click();
+  await page.getByRole("button", { name: "Scena", exact: true }).first().click();
+  await expect(page.locator(".cm-content")).toHaveCount(1);
+  const text = (await page.locator(".cm-content").first().innerText()).slice(0, 40);
+  await page.locator('nav button[data-section="close"]').click();
+  await page.getByRole("button", { name: "Prova il progetto di esempio" }).click();
+  await expect(page.getByRole("tree")).toBeVisible();
+  await expect(page.locator(".cm-content")).toHaveCount(1);
+  await expect(page.locator(".cm-content").first()).toContainText(text);
+  await expect(page.locator('.row.scene[aria-selected="true"] .label, .row.scene.selected .label').first()).toHaveText(name);
+});
+
+test("jots a quick note down from the commands", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="search"]').click();
+  const box = page.getByRole("searchbox", { name: "Cerca in note e file" });
+  await box.fill("> appunto");
+  await expect(page.getByRole("list", { name: "Comandi" }).getByRole("button")).toHaveText(["Appunto veloce"]);
+  await box.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Note" })).toBeVisible();
+  await expect(page.getByText(/^Appunto \d{4}-\d{2}-\d{2} \d{2}\.\d{2}$/).first()).toBeVisible();
+  await expect(page.getByText("Appunti veloci").first()).toBeVisible();
 });

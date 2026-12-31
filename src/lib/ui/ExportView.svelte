@@ -54,7 +54,7 @@
   import { navigator } from "./navigation";
   import { exportSaver, type Saved } from "./exportSave";
 
-  let { project, onSaved }: { project: Project; onSaved: () => Promise<void> } = $props();
+  let { project, onSaved, onBringBack }: { project: Project; onSaved: () => Promise<void>; onBringBack: () => void } = $props();
   const nav = navigator();
 
   // A gamebook: what is wrong in it that the printed book would show.
@@ -142,7 +142,7 @@
     });
   });
   // svelte-ignore state_referenced_locally
-  let revisions = $state<"accept" | "reject">(project.settings.export.revisions);
+  let revisions = $state<"accept" | "reject" | "keep">(project.settings.export.revisions);
   // svelte-ignore state_referenced_locally
   // A browser makes no PDF yet: a project that last made one starts from Word there.
   // svelte-ignore state_referenced_locally
@@ -353,13 +353,14 @@
     try {
       if (format === "epub" && !epubId) epubId = crypto.randomUUID();
       await persist();
+      // Only Word has revisions and comments of its own: the other formats read them as accepted.
       const unitLength = (words: number, characters: number) => (project.settings.goals.unit === "characters" ? `${num(characters)} ${t("export.characters")}` : `${num(words)} ${t("export.words")}`);
       const book =
         what === "outline"
           ? await buildOutline(project, { title: t("export.what.outlineName"), noSynopsis: t("export.what.noSynopsis"), length: unitLength })
           : what === "bible"
             ? await buildBible(project, { title: t("export.what.bibleName") }, { convert: imageToPng })
-            : await buildBook(project, { revisions, convert: imageToPng });
+            : await buildBook(project, { revisions: revisions === "keep" && format !== "docx" ? "accept" : revisions, convert: imageToPng });
       // In a gamebook what parts the paragraphs is chosen in its own section.
       const gx = project.settings.gamebook.export;
       // A document about the novel is a plain list: nothing between its entries, no contents page.
@@ -477,8 +478,14 @@
       <select bind:value={revisions}>
         <option value="accept">{t("export.accept")}</option>
         <option value="reject">{t("export.reject")}</option>
+        <option value="keep">{t("export.keep")}</option>
       </select>
     </label>
+    {#if revisions === "keep"}<p class="hint">{t(format === "docx" ? "export.keepHint" : "export.keepOther")}</p>{/if}
+    {#if format === "docx"}
+      <button class="back" onclick={onBringBack}>{t("corrected.open")}</button>
+      <p class="hint">{t("corrected.openHint")}</p>
+    {/if}
     <h4>{t("export.savedTitle")}</h4>
     <div class="profiles">
       <label
@@ -994,6 +1001,11 @@
   textarea.code {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 12px;
+  }
+  /* Stands apart from the choice above it, with its own line of explanation close below. */
+  .back {
+    align-self: flex-start;
+    margin: 18px 0 10px;
   }
   .hint {
     color: var(--text-muted);

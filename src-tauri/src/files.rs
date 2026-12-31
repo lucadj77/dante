@@ -72,7 +72,17 @@ fn write_atomic(target: &Path, content: &[u8]) -> Result<(), String> {
     fs::create_dir_all(dir).map_err(err)?;
     let name = target.file_name().ok_or("Invalid path")?.to_string_lossy().into_owned();
     let temp = dir.join(format!(".{name}.dante-tmp"));
-    fs::write(&temp, content).map_err(err)?;
+    // Onto the disk before the rename: a computer that stops right after must not be left
+    // with the new name on an empty file.
+    let written = fs::File::create(&temp).and_then(|mut file| {
+        use std::io::Write;
+        file.write_all(content)?;
+        file.sync_all()
+    });
+    if let Err(e) = written {
+        let _ = fs::remove_file(&temp);
+        return Err(err(e));
+    }
     fs::rename(&temp, target).map_err(|e| {
         let _ = fs::remove_file(&temp);
         err(e)

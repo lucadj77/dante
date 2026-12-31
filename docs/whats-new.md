@@ -6,11 +6,24 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **Pick up where you were**: when you open a novel again, Dante goes back to the scene and the view (scene, chapter or novel) you left it in on that computer, instead of starting from the first scene.
+- **Backups while you write**: on the computer, besides at closing, Dante can make a backup every so many minutes while the project is open, only if something changed. It is turned on in Settings › Backups by choosing the interval; at first it is off.
+- **Quick note**: a command makes at once a note with date and time in the "Quick notes" folder of the Laboratory and opens it. On a phone it is in the More menu; on the computer write `> quick` in the search.
+- **Word with real revisions and comments**: in the Word export you can keep the pending revisions and the comments. Whoever opens the file in Word finds them as tracked changes to accept or reject and as comments in the margin, with the name of who wrote them.
+- **Bringing back a file corrected in Word**: when the exported file comes back corrected, **Export** > **Bring back a file corrected in Word…** writes the differences into the scenes as revisions to accept or reject, with the comments of who corrected. It works even if whoever corrects did not use Word's tracked changes.
+- **Lenses for rereading**: from the **More** menu of the manuscript, **Reread highlighting** colours the dialogue, the close repetitions or the long sentences in the text, one thing at a time.
+- **Checks before handing in**: in the Statistics, a list of things to look at before sending the novel: empty scenes or scenes without a synopsis, open comments and revisions, chapters out of scale, names written two ways, characters who go missing for long, cards never used. Each line opens the right place.
 - **Outline and Story Bible to export**: in **Export**, **What to export** also makes the outline (chapters and scenes with synopsis, status and length) and the Story Bible (the cards by type, with properties and text), in Word, PDF, EPUB or Markdown.
 
 ### Changed
 
+- **Guide**: the chapter about opening the project with another program is gone. The novel is still a folder of Markdown files, which open in any text editor.
+- **Safer saving**: on the computer each file is written all the way to the disk before it takes the place of the one before, so a sudden shutdown cannot leave a scene empty.
+- **License**: from this version Dante is released under the GNU AGPL 3.0 or later, instead of MIT. Nothing changes for writers: Dante stays free and its code stays public. Anyone who distributes a modified version, or offers it over a network, must publish its code under the same license.
+
 ### Fixed
+
+- **Sync with Google Drive**: if you were writing in a scene just as Dante was syncing it, and that scene had also changed on another device, the text you had just written could be replaced by the version on Drive. Dante now checks the file again before touching it: if it changed, it is left as it is and compared at the next sync.
 
 ## 1.3.0 · December 28, 2026
 
