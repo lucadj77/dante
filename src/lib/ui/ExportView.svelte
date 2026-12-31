@@ -1002,6 +1002,11 @@
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 12px;
   }
+  /* Stands apart from the choice above it, with its own line of explanation close below. */
+  .back {
+    align-self: flex-start;
+    margin: 18px 0 10px;
+  }
   .hint {
     color: var(--text-muted);
     font-size: 12px;
