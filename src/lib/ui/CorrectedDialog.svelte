@@ -95,9 +95,7 @@
   {#if plan}
     <div class="result" data-testid="corrected-result">
       <p>{t("corrected.found", { found: plan.found, all: plan.found + plan.unrecognised.length })}</p>
-      {#if done !== null}
-        <p class="done" role="status">{t("corrected.done", { n: done })}</p>
-      {:else if !plan.scenes.length}
+      {#if done === null && !plan.scenes.length}
         <p>{t("corrected.none")}</p>
       {/if}
       {#if plan.scenes.length}
@@ -125,7 +123,13 @@
         </ul>
       {/if}
     </div>
-    {#if done === null && toWrite > 0}
+    {#if done !== null}
+      <!-- Where the button was: what it did, said plainly, and the way out. -->
+      <div class="actions written">
+        <p class="done" role="status"><span aria-hidden="true">✓</span> {t("corrected.done", { n: done })}</p>
+        <button class="primary" onclick={p.onClose}>{t("snap.close")}</button>
+      </div>
+    {:else if toWrite > 0}
       <div class="actions">
         <span class="muted">{t("corrected.count", { n: toWrite })}</span>
         <button class="primary" disabled={busy} onclick={apply}>{t("corrected.apply")}</button>
@@ -199,7 +203,18 @@
     margin-top: 4px;
     font-weight: 600;
   }
+  /* The confirmation: a box of its own, so that it is not taken for one more line of the summary. */
+  .written {
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: rgba(47, 95, 158, 0.1);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
   .done {
+    flex: 1;
+    margin: 0;
     font-weight: 600;
   }
   ins {

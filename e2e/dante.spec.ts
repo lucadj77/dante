@@ -96,8 +96,11 @@ test("brings back a Word file corrected by someone else as revisions in its scen
   await expect(result).not.toContainText("Da fare a mano");
   await expect(dialog).toContainText("Scene da aggiornare: 1");
   await dialog.getByRole("button", { name: "Scrivi le revisioni nelle scene" }).click();
-  await expect(result).toContainText("Scene aggiornate: 1");
-  await dialog.getByRole("button", { name: "Chiudi" }).click();
+  // What was done is said where the button was, with the way out beside it.
+  const written = dialog.getByRole("status");
+  await expect(written).toContainText("Revisioni scritte. Scene aggiornate: 1");
+  await expect(dialog.getByRole("button", { name: "Scrivi le revisioni nelle scene" })).toHaveCount(0);
+  await written.locator("..").getByRole("button", { name: "Chiudi" }).click();
 
   // In the scene the change waits as a revision signed by the editor.
   await page.locator('nav button[data-section="manuscript"]').click();
