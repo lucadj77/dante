@@ -2,6 +2,7 @@ import { parseDocument } from "yaml";
 import { COVER_PALETTES, COVER_TEMPLATES, hexColor, type CoverSettings } from "./cover";
 import { authorsOf } from "./export/files";
 import { parsePropertyDefs, serializePropertyDefs, type PropertyDef } from "./properties";
+import { emptyCalendar, parseCalendar, type CalendarSettings } from "./calendar";
 import { defaultBoxTypes, type BoxType } from "./gamebook/boxes";
 
 export const SETTINGS_FILE = "dante.yaml";
@@ -372,6 +373,8 @@ export interface NovelSettings {
    * takes the type of the Codex folder it is in.
    */
   types: Record<string, NoteType>;
+  /** The novel's own calendar, for a world where dates are not ours. */
+  calendar: CalendarSettings;
   /** Properties with a kind and allowed values, by name, shared by every note. */
   properties: Record<string, PropertyDef>;
   structure: {
@@ -640,6 +643,7 @@ export function defaultSettings(language = "en"): NovelSettings {
     language,
     folders: defaultFolders(language),
     types: defaultTypes(language),
+    calendar: emptyCalendar(),
     properties: defaultPropertyDefs(language),
     structure: {
       parts: false,
@@ -760,6 +764,7 @@ export function parseSettings(text: string): NovelSettings {
   // Types are a free list: the user's replace the defaults instead of being merged into them.
   settings.types = parseTypes(isObject(raw) ? raw.types : undefined, language);
   settings.properties = parsePropertyDefs(isObject(raw) ? raw.properties : undefined);
+  settings.calendar = parseCalendar(isObject(raw) ? raw.calendar : undefined);
   settings.gamebook.boxes = parseBoxTypes(isObject(raw) && isObject(raw.gamebook) ? raw.gamebook.boxes : undefined, language);
   if (!Number.isInteger(settings.gamebook.start) || settings.gamebook.start < 1) settings.gamebook.start = 1;
   if (!(settings.gamebook.short >= 0)) settings.gamebook.short = 400;
@@ -860,6 +865,13 @@ export function serializeSettings(settings: NovelSettings, previous = ""): strin
     // Colours are written whole too, so a colour set back to its default leaves the file.
     if (path.length === 2 && path[0] === "tree" && path[1] === "colors") {
       if (Object.keys(value as object).length) doc.setIn(path, doc.createNode(value));
+      else doc.deleteIn(path);
+      return;
+    }
+    // A calendar is in the file once it has been made, and is written whole.
+    if (path.length === 1 && path[0] === "calendar") {
+      const calendar = value as CalendarSettings;
+      if (calendar.enabled || calendar.months.length || calendar.weekdays.length || calendar.eras.length) doc.setIn(path, doc.createNode(calendar));
       else doc.deleteIn(path);
       return;
     }

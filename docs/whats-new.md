@@ -6,6 +6,10 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+- **A typeface for readers with dyslexia**: OpenDyslexic is among the editor fonts, already inside Dante (Settings > The text in the editor).
+- **Invented calendars**: a novel can have a calendar of its own, with months, days of the week and eras. The notes' dates, the timeline and sorting follow it (Settings > Calendar).
+- **Dates that do not add up**: the checks before handing in point at dates that do not exist, at what ends before it starts, and at scenes set before the one that precedes them.
+
 ### Changed
 
 - **Lighter sync**: on a computer Dante reads again only the files changed since the last sync with Google Drive, no longer the whole novel every time.

@@ -1,4 +1,5 @@
 import { parse, stringify } from "yaml";
+import { addDays, calendarKey, daysBetween, readDate, writeDate, type CalendarSettings } from "./calendar";
 import { conflictOf } from "./conflicts";
 import type { Properties } from "./frontmatter";
 import { flatten, folderNotePath, headings, type ManuscriptNode } from "./manuscript";
@@ -289,7 +290,12 @@ function natural(a: ViewRow, b: ViewRow): number {
   return a.order - b.order || a.name.localeCompare(b.name);
 }
 
-function compare(a: string, b: string): number {
+function compare(a: string, b: string, calendar: CalendarSettings | null = null): number {
+  // Dates of the novel's own calendar; plain numbers stay numbers.
+  if (calendar && /[^\d-]/.test(a) && /[^\d-]/.test(b)) {
+    const [k, l] = [calendarKey(a, calendar), calendarKey(b, calendar)];
+    if (k && l) return k < l ? -1 : k > l ? 1 : 0;
+  }
   const x = Number(a);
   const y = Number(b);
   if (a !== "" && b !== "" && !Number.isNaN(x) && !Number.isNaN(y)) return x - y;
@@ -297,7 +303,7 @@ function compare(a: string, b: string): number {
 }
 
 /** Filters and sorts the rows as the view asks. Empty values sort last. */
-export function arrange(view: ViewSpec, rows: ViewRow[], sort = view.sort): ViewRow[] {
+export function arrange(view: ViewSpec, rows: ViewRow[], sort = view.sort, calendar: CalendarSettings | null = null): ViewRow[] {
   const fold = (s: string) => s.trim().toLowerCase();
   const kept = rows.filter((r) =>
     Object.entries(view.filter).every(([field, accepted]) => {
@@ -317,7 +323,7 @@ export function arrange(view: ViewSpec, rows: ViewRow[], sort = view.sort): View
     const x = display(a, by);
     const y = display(b, by);
     if (!x !== !y) return x ? -1 : 1;
-    return (desc ? -compare(x, y) : compare(x, y)) || natural(a, b);
+    return (desc ? -compare(x, y, calendar) : compare(x, y, calendar)) || natural(a, b);
   });
 }
 
@@ -362,9 +368,10 @@ export interface Moment {
 
 /**
  * A sortable key for a date: "1987-03-12", "1987-03", "1987", a negative year, or a
- * number of a day or chapter in the story. Null when the value is not a date.
+ * number of a day or chapter in the story; with a calendar of the novel's own, its dates. Null when the value is not a date.
  */
-export function dateKey(value: string): string | null {
+export function dateKey(value: string, calendar: CalendarSettings | null = null): string | null {
+  if (calendar) return calendarKey(value, calendar);
   const m = /^(-?\d{1,6})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:[T ].*)?$/.exec(value.trim());
   if (!m) return null;
   const year = Number(m[1]);
@@ -374,12 +381,12 @@ export function dateKey(value: string): string | null {
 }
 
 /** Rows in the order of their dates, together when they share one; undated ones apart. */
-export function timeline(view: ViewSpec, rows: ViewRow[]): { moments: Moment[]; undated: ViewRow[] } {
+export function timeline(view: ViewSpec, rows: ViewRow[], calendar: CalendarSettings | null = null): { moments: Moment[]; undated: ViewRow[] } {
   const moments = new Map<string, Moment>();
   const undated: ViewRow[] = [];
   for (const r of rows) {
     const label = view.date ? values(r, view.date)[0] ?? "" : "";
-    const key = label ? dateKey(label) : null;
+    const key = label ? dateKey(label, calendar) : null;
     if (!key) {
       undated.push(r);
       continue;
@@ -408,7 +415,13 @@ export function moveBefore(paths: string[], path: string, before: string | null,
 }
 
 /** An end date moved with its start, so the event keeps its length; as it was when not a full date. */
-export function shiftEnd(start: string, end: string, newStart: string): string {
+export function shiftEnd(start: string, end: string, newStart: string, calendar: CalendarSettings | null = null): string {
+  if (calendar) {
+    const [from, to, at] = [start, end, newStart].map((d) => readDate(d, calendar));
+    const length = from && to && at ? daysBetween(from, to, calendar) : null;
+    const moved = length === null ? null : addDays(at!, length, calendar);
+    return moved ? writeDate(moved, calendar) : end;
+  }
   const day = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : null);
   const [a, b, c] = [day(start), day(end), day(newStart)];
   if (a === null || b === null || c === null) return end;

@@ -279,7 +279,7 @@ Apri **Impostazioni**: nell'elenco a sinistra, sotto **Dante su questo computer*
 - **Dalla schermata iniziale**: il pulsante **Impostazioni**, sotto le scelte per aprire un romanzo, apre le impostazioni di Dante su questo computer anche senza un romanzo aperto.
 - **Dimensione dell'interfaccia**: ingrandisce o rimpicciolisce tutta la finestra di Dante, da 80% a 200%: menu, albero, pannelli, pulsanti, finestre e il loro testo. È utile se ci vedi poco o lavori su uno schermo molto grande. Il testo nell'editor cresce nella stessa misura, oltre alla sua **Dimensione del font** (che resta separata e si cambia anche con Cmd/Ctrl + e −).
 - **Il testo nell'editor** (la pagina con questo nome):
-  - **Font dell'editor**: cinque scelte pronte, oppure **Un altro font installato…**, che elenca i font da libro presenti sul computer e con **Altro…** accetta il nome di qualsiasi font installato.
+  - **Font dell'editor**: sei scelte pronte (l'ultima è **OpenDyslexic**, un carattere disegnato per chi è dislessico, con le lettere più pesanti in basso: è dentro Dante e non va installato), oppure **Un altro font installato…**, che elenca i font da libro presenti sul computer e con **Altro…** accetta il nome di qualsiasi font installato.
   - **Dimensione del font** e **Larghezza della riga** (in caratteri).
   - **Interlinea**: lo spazio tra le righe di un paragrafo, da 1,4 a 2,4; 1,7 è quella abituale.
   - **Spazio tra i paragrafi**: una riga vuota (come finora), mezza riga o poco. Nel file tra due paragrafi resta comunque una riga vuota: cambia solo quanto è alta sullo schermo.
@@ -461,6 +461,10 @@ Il pannello è diviso in sezioni: la scena (titolo, nome del file, sinossi, obie
 
   *Esempio:* vuoi segnare in quale stagione si svolge ogni scena. Premi **+ Nuova**, scrivi «stagione», scegli **Testo** e **Per tutte le scene del romanzo**, poi **Aggiungi proprietà**. Clicca la **T** accanto al nome e scrivi nei valori ammessi «primavera, estate, autunno, inverno». Da quel momento, in ogni scena, «stagione» è un menu con quei quattro valori, e una vista può raggruppare le scene per stagione. Se poi preferisci chiamarla «periodo», la rinomini dalla stessa definizione.
 
+- **Date di un mondo inventato**: se la tua storia non usa il nostro calendario, apri **Impostazioni** > **Calendario** e spunta **Questo romanzo ha un calendario suo**. Parti dai nostri mesi, da rinominare: puoi cambiarne i giorni, aggiungerne e toglierne, scegliere i **giorni della settimana** e le **ere**. Da quel momento ogni proprietà di tipo data ha i campi giorno, mese, anno ed era del tuo calendario, e la linea del tempo e gli ordinamenti lo seguono.
+
+  *Esempio:* un anno di dieci mesi da 36 giorni, con le ere «PTE» (gli anni contano all'indietro) e «TE». La scena dell'incoronazione ha la data «3 Brumaio 412 TE», e nella linea del tempo viene dopo «20 Nevoso 12 PTE».
+
 Tutte le proprietà con un tipo sono elencate in **Impostazioni → Scene e proprietà**, sotto **Proprietà delle note**.
 
 ### Approfondimento
@@ -511,10 +515,27 @@ properties:
 | numero (`number`) | # | numero | `42` |
 | data (`date`) | ◷ | calendario | `2026-10-15` |
 | casella (`checkbox`) | ☑ | casella | `true` / `false` |
+| data, con un calendario del romanzo | ◷ | giorno, mese, anno, era | `3 Brumaio 412 TE` |
 | elenco (`list`) | ≡ | interruttori per i valori ammessi | lista YAML |
 | collegamento (`link`) | ↗ | suggerimenti, anche solo di un tipo di nota | `"[[Nome]]"` |
 
 Un valore che non rispetta la definizione resta com'è ed è segnalato nel pannello.
+
+Il **calendario del romanzo** sta in `dante.yaml` sotto `calendar`:
+
+```yaml
+calendar:
+  enabled: true
+  months:
+    - { name: Nevoso, days: 30 }
+    - { name: Brumaio, days: 20 }
+  weekdays: [Primo, Mezzo, Riposo]
+  eras:
+    - { name: PTE, backwards: true, years: 0 }
+    - { name: TE, backwards: false, years: 0 }
+```
+
+Le date si possono scrivere anche a mano nel file o in una cella: `3 Brumaio 412 TE`, `Brumaio 412`, `412 TE`, oppure in numeri `412-2-3` (anno, mese, giorno); Dante le riscrive nella prima forma. Il giorno della settimana è calcolato: il primo dell'elenco è quello con cui comincia l'anno 1. Se rinomini un mese o un'era, Dante cambia il nome anche nelle date delle note; se togli un mese o ne riduci i giorni, le date che non esistono più restano scritte e sono segnalate. Gli anni sono tutti lunghi uguali: non ci sono anni bisestili né mesi che dipendono dalla luna. **dura anni** serve solo quando ci sono più ere di seguito, per contare i giorni da un'era all'altra. Il calendario è uno per romanzo. Le scadenze e gli obiettivi di scrittura usano sempre il nostro.
 
 Le proprietà **per tutte le scene** sono quelle del modello delle nuove scene (`Modelli/Scena.md`): il pannello mostra quelle che una scena non ha ancora. I colori scelti per i pallini stanno in `dante.yaml`, per proprietà e valore:
 
@@ -624,7 +645,7 @@ widths: {name: 320, pov: 140, lane: 260}   # larghezze in pixel scelte trascinan
 - Quando cambi le impostazioni dall'app il file viene riscritto subito, senza gli eventuali commenti scritti a mano.
 - Le righe dei capitoli leggono e scrivono le proprietà della nota cartella e contano le parole e i caratteri delle loro scene. In una bacheca raggruppata per capitolo, spostare una scena la sposta davvero in quel capitolo.
 - Se un raggruppamento usa una proprietà con valori ammessi, le colonne sono quei valori.
-- Date ammesse nella linea del tempo: `1987`, `1987-03`, `1987-03-12`, anni negativi, oppure numeri semplici come il giorno della storia.
+- Date ammesse nella linea del tempo: `1987`, `1987-03`, `1987-03-12`, anni negativi, oppure numeri semplici come il giorno della storia. Con un calendario del romanzo (capitolo 11) valgono le sue date.
 - Ogni elemento mostra la sinossi sotto il nome, a meno che il file della vista dica `synopsis: false`.
 - Copie in conflitto, modelli e le viste stesse non compaiono mai.
 
@@ -645,7 +666,8 @@ La sezione **Statistiche** mostra:
 - **Lunghezza**: quanto è lunga ogni scena, ogni capitolo o ogni parte, con la quota sul totale, una barra, la media, la mediana, la più breve e la più lunga. Due gruppi di pulsanti sopra la tabella scelgono la misura (**Parole** o **Caratteri spazi inclusi**) e il livello (**Scene**, **Capitoli**, **Parti**; Parti compare solo se il romanzo ha parti). Finché non scegli, la misura è quella del progetto; poi la scelta resta per le volte successive.
 - **Menzioni**: quante volte le scene nominano ogni personaggio, luogo o altra scheda della Bibbia, con la prima e l'ultima scena in cui compare, e le schede mai nominate.
 - **Parole più usate**: senza articoli, preposizioni e altre parole comunissime.
-- **Controlli prima di consegnare**: un elenco di cose da guardare prima di mandare il romanzo a qualcuno. Mostra solo le voci che hanno qualcosa da dire: scene vuote, scene senza sinossi o senza stato, commenti e revisioni ancora aperti, capitoli lunghi più del doppio o meno della metà degli altri (in parole o in caratteri, come misura il progetto), nomi della Bibbia scritti in un altro modo (una parola con la maiuscola che differisce di una lettera da un nome, per esempio «Tramalino» per «Tramaglino»), nomi che spariscono per metà romanzo e poi tornano, schede mai nominate nel testo. Un clic su una voce apre la scena, il capitolo o la scheda. Sono cose da guardare, non errori: un personaggio può sparire apposta.
+- **Controlli prima di consegnare**: un elenco di cose da guardare prima di mandare il romanzo a qualcuno. Mostra solo le voci che hanno qualcosa da dire: scene vuote, scene senza sinossi o senza stato, commenti e revisioni ancora aperti, capitoli lunghi più del doppio o meno della metà degli altri (in parole o in caratteri, come misura il progetto), nomi della Bibbia scritti in un altro modo (una parola con la maiuscola che differisce di una lettera da un nome, per esempio «Tramalino» per «Tramaglino»), nomi che spariscono per metà romanzo e poi tornano, schede mai nominate nel testo, date che non tornano e scene ambientate prima di quella che le precede. Un clic su una voce apre la scena, il capitolo o la scheda. Sono cose da guardare, non errori: un personaggio può sparire apposta.
+  Per le **date** Dante guarda tre cose. Una data che non esiste, come il 31 febbraio o un mese che il calendario del romanzo non ha. Una scena o una scheda che finisce prima di cominciare, quando una linea del tempo indica quale proprietà è la fine (capitolo 13). Una scena con una data precedente a quella della scena datata che viene prima nel libro: può essere un salto indietro voluto, quindi è segnalata una volta, dove comincia. «Marzo 1628» e «7 marzo 1628» non sono in contrasto. Le scene senza data non contano.
 - **Stile**: qualche numero su come è scritto il testo, per trovare i passi da rileggere: la lunghezza media delle frasi, le **frasi lunghe** (più di 40 parole), gli **avverbi** in -mente e i più usati, la parte di testo in **dialogo** e le **ripetizioni vicine**, cioè la stessa parola usata di nuovo entro 30 parole. Sotto ci sono le ripetizioni più vicine e le frasi più lunghe, con la scena: un clic apre la scena proprio in quel punto e seleziona il passo, dalla prima alla seconda volta che compare la parola ripetuta, o la frase lunga intera. Per una ripetizione si apre anche la barra di ricerca con la parola, così Invio passa alle altre volte in cui compare. Sono stime fatte sulle sole parole, non regole. Le soglie (frase lunga oltre 40 parole, ripetizione entro 30 parole) e la velocità di lettura (230 parole al minuto) si cambiano per ogni romanzo in **Impostazioni** > **Misure e obiettivi** > **Statistiche sullo stile**; in `dante.yaml` sono sotto `style`.
 
   *Esempio:* nel progetto di esempio la frase più lunga è nello *Scartafaccio* e supera le 130 parole: Manzoni imita lo stile del Seicento. Una ripetizione voluta, come «zitto, zitto» o «sempre e sempre», non viene contata.

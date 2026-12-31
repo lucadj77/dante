@@ -613,3 +613,26 @@ test("draws a diagram, formulas included, also where regular expressions cannot 
   await expect(page.locator(".md-mermaid-box .katex, .md-mermaid-box math").first()).toBeAttached();
   await expect(page.locator(".md-mermaid-error")).toHaveCount(0);
 });
+
+test("gives the novel a calendar of its own, and a scene a date in it", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="settings"]').click();
+  await page.locator('[data-settings="calendar"]').click();
+  await page.getByLabel("Questo romanzo ha un calendario suo").check();
+  await page.getByLabel("Nome del mese 2").fill("Brumaio");
+  await page.getByLabel("Nome del mese 2").press("Tab");
+  await page.getByRole("button", { name: "Aggiungi un'era" }).click();
+  await page.getByLabel("Nome dell'era 1").fill("TE");
+  await page.getByLabel("Nome dell'era 1").press("Tab");
+  await expect(page.getByRole("complementary", { name: "Come si scrivono le date" })).toContainText("1 Gennaio 412 TE");
+  await page.locator('nav button[data-section="manuscript"]').click();
+  await page.getByRole("treeitem", { name: "L’incontro" }).click();
+  // The date it had, in numbers, reads in the new calendar too.
+  const date = page.getByRole("group", { name: "data", exact: true });
+  await expect(date.getByLabel("Anno")).toHaveValue("1628");
+  await date.getByLabel("Mese").selectOption("Brumaio");
+  await expect(date.locator(".weekday")).not.toBeEmpty();
+  await page.locator('nav button[data-section="views"]').click();
+  await page.getByRole("button", { name: "Tempo della storia" }).click();
+  await expect(page.locator(".when").first()).toHaveText("7 Brumaio 1628 TE");
+});

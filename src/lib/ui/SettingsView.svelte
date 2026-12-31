@@ -9,6 +9,7 @@
   import { SHORTCUT_IDS } from "$lib/editor/shortcuts";
   import HeadingLevel from "./HeadingLevel.svelte";
   import PropertyDefEditor from "./PropertyDefEditor.svelte";
+  import CalendarEditor from "./CalendarEditor.svelte";
   import CoverPicker from "./CoverPicker.svelte";
   import ThemePicker from "./ThemePicker.svelte";
   import EditorTextSettings from "./EditorTextSettings.svelte";
@@ -76,7 +77,7 @@
 
   // The sections: those of the novel, saved in the project, and those of this computer. Each
   // is a short page; `keys` are the texts it holds, which the search field looks through.
-  type SectionId = "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates";
+  type SectionId = "book" | "cover" | "structure" | "scenes" | "calendar" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates";
   interface SectionDef {
     id: SectionId;
     group: "novel" | "app";
@@ -88,6 +89,7 @@
     { id: "cover", group: "novel", title: "cover.title", keys: ["cover.hint", "cover.imageChoose", "cover.template", "cover.palette", "cover.texts", "cover.textColor", "cover.outline"] },
     { id: "structure", group: "novel", title: "settings.structure", keys: ["settings.parts", "settings.numbering", "settings.label", "heading.separator", "settings.restart", "kind.part", "kind.chapter"] },
     { id: "scenes", group: "novel", title: "settings.sec.scenes", keys: ["settings.sceneTemplate", "settings.sceneTemplateEdit", "property.defined", "property.definedHint", "settings.tree", "settings.treeDot"] },
+    { id: "calendar", group: "novel", title: "calendar.title", keys: ["calendar.enable", "calendar.months", "calendar.weekdays", "calendar.eras"] },
     { id: "measures", group: "novel", title: "settings.sec.measures", keys: ["settings.pages", "settings.pageUnit", "settings.pageCharacters", "settings.pageWords", "settings.style", "settings.longSentence", "settings.repetitionWindow", "settings.readingSpeed", "statsView.goals", "statsView.goalWords", "statsView.deadline", "statsView.daily", "statsView.writingDays"] },
     { id: "typography", group: "novel", title: "export.typography", keys: ["export.typographyHint", "export.quotes", "export.dialogueDash", "export.apostrophes", "export.ellipsis", "export.spaces", "export.whileTyping"] },
     { id: "look", group: "novel", title: "settings.sec.look", keys: ["look.own", "look.ownHint", "settings.theme", "appearance.accent", "settings.font"] },
@@ -414,7 +416,7 @@
 
 <script lang="ts" module>
   /** The page shown, kept while the app is open. */
-  const lastSection = { id: "book" as "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates" };
+  const lastSection = { id: "book" as "book" | "cover" | "structure" | "scenes" | "calendar" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates" };
 </script>
 
 {#snippet group(id: "novel" | "app", title: MessageKey, hint: MessageKey)}
@@ -560,6 +562,8 @@
           {/each}
         </div>
       </aside>
+    {:else if section === "calendar"}
+      <CalendarEditor calendar={novel.calendar} language={novel.language} onChange={(calendar) => (novel.calendar = calendar)} />
     {:else if section === "measures"}
       <div class="fields">
         <h3>{t("settings.pages")}</h3>

@@ -9,7 +9,8 @@
   import { readingMinutes } from "$lib/core/stats";
   import { gamebookMarks, gamebookOf } from "$lib/core/gamebook/marks";
   import { styleReport, type Place, type StyleReport } from "$lib/core/style";
-  import { novelChecks, type Check, type CheckItem, type CheckKind } from "$lib/core/checks";
+  import { parseView } from "$lib/core/views";
+  import { novelChecks, type Check, type CheckItem, type CheckKind, type DateSpan } from "$lib/core/checks";
   import { projectStatus } from "$lib/core/settings";
   import { showMatch } from "./find.svelte";
   import { app, num, saveAppSettings, t, tu } from "$lib/state.svelte";
@@ -35,6 +36,16 @@
   /** In a gamebook, the pages as the tree counts them: with each paragraph on a new page, if so set. */
   let gamePages = $state<number | null>(null);
 
+  /** The starts and ends the novel's timelines go by. */
+  async function spans() {
+    const found: DateSpan[] = [];
+    for (const path of p.project.views) {
+      const view = parseView(await p.project.fs.readText(path).catch(() => ""));
+      if (view.type === "timeline" && view.date && view.end && !found.some((s) => s.date === view.date && s.end === view.end)) found.push({ date: view.date, end: view.end });
+    }
+    return found;
+  }
+
   $effect(() => {
     void p.rev;
     void p.diskRev;
@@ -47,7 +58,7 @@
         const s = manuscriptStats(p.project.manuscript, index, p.project.settings);
         stats = s;
         named = mentions(s, index, p.project.settings);
-        checks = novelChecks(s, index, p.project.settings, named);
+        checks = novelChecks(s, index, p.project.settings, named, await spans());
         words = frequentWords(s.scenes.map((x) => x.text), p.project.settings.language, 40);
         style = styleReport(s.scenes, p.project.settings.language, { longSentence: p.project.settings.style.longSentence, window: p.project.settings.style.repetitionWindow });
         logs = await readLogs(p.project.fs);
@@ -235,6 +246,8 @@
     }
     if (kind === "spelling") return t("checks.spelling.line", { word: v.word, count: n(Number(v.count)), name: v.name, times: n(Number(v.times)) });
     if (kind === "vanished") return t("checks.vanished.line", { scenes: n(Number(v.scenes)), last: v.last, next: v.next });
+    if (kind === "dates") return v.how === "ends" ? t("checks.dates.ends", { start: v.start, end: v.end }) : t("checks.dates.invalid", { name: v.name, date: v.date });
+    if (kind === "backwards") return t("checks.backwards.line", { date: v.date, before: v.before, scene: v.scene });
     return "";
   }
   const checkTitle = (kind: CheckKind) => t(`checks.${kind}`, { name: projectStatus(p.project.settings).name });

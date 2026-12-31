@@ -2,6 +2,8 @@
   import Icon from "./Icon.svelte";
   import { coerce, problem, type PropertyDef } from "$lib/core/properties";
   import { t } from "$lib/state.svelte";
+  import { writeDate } from "$lib/core/calendar";
+  import CalendarDate from "./CalendarDate.svelte";
   import PropertyInput from "./PropertyInput.svelte";
   import { displayValue, isList, parseValue } from "./propertyText";
   import { navigator } from "./navigation";
@@ -18,12 +20,13 @@
   }
   let p: Props = $props();
 
-  const issue = $derived(p.def ? problem(p.value, p.def) : null);
+  const nav = navigator();
+  const calendar = $derived(nav?.calendar?.() ?? null);
+  const issue = $derived(p.def ? problem(p.value, p.def, calendar) : null);
   const text = $derived(displayValue(p.value));
   const listed = $derived(Array.isArray(p.value) ? p.value.map(String) : text ? [text] : []);
   const has = (value: string) => listed.some((v) => v.toLowerCase() === value.toLowerCase());
 
-  const nav = navigator();
   const isAliases = $derived(["aliases", "alias"].includes(p.name.toLowerCase()));
   /** An alias another note already answers to, refused when typed. */
   let refused = $state("");
@@ -38,7 +41,7 @@
   });
 
   function fromText(input: string) {
-    let value = p.def ? coerce(input, p.def) : parseValue(input, p.value, p.name);
+    let value = p.def ? coerce(input, p.def, calendar) : parseValue(input, p.value, p.name);
     refused = "";
     if (isAliases && nav?.aliasOwner) {
       const before = new Set(listed.map((v) => v.toLowerCase()));
@@ -80,6 +83,8 @@
         if (v !== text) p.onChange(v === "" ? "" : Number(v));
       }}
     />
+  {:else if p.def?.kind === "date" && !issue && calendar}
+    <CalendarDate {calendar} value={text} label={p.name} onChange={(v) => p.onChange(v)} />
   {:else if p.def?.kind === "date" && !issue}
     <!-- Saved when the field is left: while a date is typed, the browser already reports
          partial ones such as year 2 or 20, which would be written and reload the field. -->
@@ -117,7 +122,7 @@
       from={p.from}
       link={p.def?.kind === "link"}
       noteType={p.def?.kind === "link" ? p.def.note_type : ""}
-      placeholder={p.def?.kind === "list" || (!p.def && isList(p.name, p.value)) ? t("panel.listHint") : p.def?.kind === "date" ? "YYYY-MM-DD" : ""}
+      placeholder={p.def?.kind === "list" || (!p.def && isList(p.name, p.value)) ? t("panel.listHint") : p.def?.kind === "date" ? (calendar ? t("calendar.example", { date: writeDate({ era: calendar.eras.length - 1, year: 412, month: 1, day: 3 }, calendar) }) : "YYYY-MM-DD") : ""}
       onCommit={fromText}
     />
   {/if}

@@ -1,4 +1,5 @@
 import { getContext, setContext } from "svelte";
+import type { CalendarSettings } from "$lib/core/calendar";
 import type { LinkHandler } from "$lib/editor/links";
 
 /** What every view can ask of the workspace: opening a path wherever it belongs. */
@@ -14,6 +15,8 @@ export interface Navigator {
    * two notes never share one; null when it is free.
    */
   aliasOwner?(alias: string, from: string): string | null;
+  /** The novel's own calendar, for its dates; null when it uses ours. */
+  calendar?(): CalendarSettings | null;
   /** A URL to show a picture embedded in `from`, read once per file; null when it is not found. */
   imageUrl?(target: string, wiki: boolean, from: string): Promise<string | null>;
 }

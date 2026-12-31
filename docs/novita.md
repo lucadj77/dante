@@ -6,6 +6,10 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **Un carattere per chi è dislessico**: tra i font dell'editor c'è OpenDyslexic, già dentro Dante (Impostazioni > Il testo nell'editor).
+- **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana ed ere. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
+- **Date che non tornano**: i controlli prima di consegnare segnalano le date che non esistono, ciò che finisce prima di cominciare e le scene ambientate prima di quella che le precede.
+
 ### Cambiato
 
 - **Sincronizzazione più leggera**: sul computer Dante rilegge solo i file cambiati dall'ultima sincronizzazione con Google Drive, non più tutto il romanzo ogni volta.

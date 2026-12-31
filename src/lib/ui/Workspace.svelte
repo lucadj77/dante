@@ -21,6 +21,7 @@
   import { backupOnClose, startTimedBackups } from "$lib/backups";
   import { help, openHelp } from "./help.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
+  import { calendarOf } from "$lib/core/calendar";
   import { provideNavigator } from "./navigation";
   import { besideText, closeOverlays, layout, toggle } from "./layout.svelte";
   import { edgeSwipe } from "./edgeSwipe";
@@ -283,6 +284,10 @@
     open,
     reload,
     imageUrl,
+    calendar() {
+      void rev;
+      return calendarOf(project.settings);
+    },
     aliasOwner(alias, from) {
       const wanted = alias.trim().toLowerCase();
       if (!wanted) return null;

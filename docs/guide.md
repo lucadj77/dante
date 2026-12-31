@@ -279,7 +279,7 @@ Open **Settings**: in the list on the left, under **Dante on this computer**, ar
 - **From the start screen**: the **Settings** button, below the choices for opening a novel, opens Dante's settings on this computer with no novel open.
 - **Interface size**: enlarges or shrinks the whole window of Dante, from 80% to 200%: menus, tree, panels, buttons, windows and their text. It is useful if your sight is poor or you work on a very large screen. The text in the editor grows by the same measure, besides its **Font size** (which stays separate and also changes with Cmd/Ctrl + and −).
 - **The text in the editor** (the page with this name):
-  - **Editor font**: five ready choices, or **Another installed font…**, which lists the book fonts present on the computer and with **Other…** accepts the name of any installed font.
+  - **Editor font**: six ready choices (the last is **OpenDyslexic**, a typeface drawn for readers with dyslexia, with letters heavier at the bottom: it comes inside Dante and needs no installing), or **Another installed font…**, which lists the book fonts present on the computer and with **Other…** accepts the name of any installed font.
   - **Font size** and **Line width** (in characters).
   - **Line spacing**: the space between the lines of a paragraph, from 1.4 to 2.4; 1.7 is the usual one.
   - **Space between paragraphs**: an empty line, half a line or a little. In the file an empty line stays between two paragraphs all the same: only how tall it is on screen changes.
@@ -461,6 +461,10 @@ The panel is divided into sections: the scene (title, file name, synopsis, goal)
 
   *Example:* you want to note in which season each scene takes place. Press **+ New**, write "season", choose **Text** and **Every scene of the novel**, then **Add property**. Click the **T** beside the name and write "spring, summer, autumn, winter" in the allowed values. From then on, in every scene, "season" is a menu with those four values, and a view can group the scenes by season. If you later prefer to call it "period", you rename it from the same definition.
 
+- **Dates of an invented world**: if your story does not use our calendar, open **Settings** > **Calendar** and tick **This novel has a calendar of its own**. You start from our months, to rename: you can change their days, add and remove them, choose the **days of the week** and the **eras**. From then on every date property has the day, month, year and era of your calendar, and the timeline and sorting follow it.
+
+  *Example:* a year of ten months of 36 days, with the eras “BTE” (years count backwards) and “TE”. The coronation scene has the date “3 Brumaire 412 TE”, and on the timeline it comes after “20 Nivose 12 BTE”.
+
 All the properties with a type are listed in **Settings → Scenes and properties**, under **Note properties**.
 
 ### In depth
@@ -511,10 +515,27 @@ properties:
 | number (`number`) | # | number | `42` |
 | date (`date`) | ◷ | calendar | `2026-10-15` |
 | checkbox (`checkbox`) | ☑ | checkbox | `true` / `false` |
+| date, with a calendar of the novel | ◷ | day, month, year, era | `3 Brumaire 412 TE` |
 | list (`list`) | ≡ | switches for the allowed values | YAML list |
 | link (`link`) | ↗ | suggestions, also of one type of note only | `"[[Name]]"` |
 
 A value that does not respect the definition stays as it is and is flagged in the panel.
+
+The **calendar of the novel** is in `dante.yaml` under `calendar`:
+
+```yaml
+calendar:
+  enabled: true
+  months:
+    - { name: Nivose, days: 30 }
+    - { name: Brumaire, days: 20 }
+  weekdays: [First, Middle, Rest]
+  eras:
+    - { name: BTE, backwards: true, years: 0 }
+    - { name: TE, backwards: false, years: 0 }
+```
+
+Dates can also be written by hand in the file or in a cell: `3 Brumaire 412 TE`, `Brumaire 412`, `412 TE`, or in numbers `412-2-3` (year, month, day); Dante rewrites them in the first form. The day of the week is worked out: the first of the list is the one year 1 begins with. If you rename a month or an era, Dante changes its name in the dates of the notes too; if you remove a month or shorten it, dates that no longer exist stay as written and are marked. All years are the same length: there are no leap years, nor months that follow the moon. **lasts years** is needed only when several eras follow one another, to count days from one to the next. A novel has one calendar. Deadlines and writing goals always use ours.
 
 The properties **for every scene** are those of the template of new scenes (`Templates/Scene.md`): the panel shows those a scene does not have yet. The colours chosen for the dots are in `dante.yaml`, by property and value:
 
@@ -624,7 +645,7 @@ widths: {name: 320, pov: 140, lane: 260}   # widths in pixels chosen by dragging
 - When you change the settings from the app the file is rewritten at once, without any comments written by hand.
 - The rows of the chapters read and write the properties of the folder note and count the words and the characters of their scenes. In a board grouped by chapter, moving a scene really moves it into that chapter.
 - If a grouping uses a property with allowed values, the columns are those values.
-- Dates allowed in the timeline: `1987`, `1987-03`, `1987-03-12`, negative years, or plain numbers such as the day of the story.
+- Dates allowed in the timeline: `1987`, `1987-03`, `1987-03-12`, negative years, or plain numbers such as the day of the story. With a calendar of the novel (chapter 11), its dates count.
 - Each item shows the synopsis under the name, unless the file of the view says `synopsis: false`.
 - Conflict copies, templates and the views themselves never appear.
 
@@ -645,7 +666,8 @@ The section **Statistics** shows:
 - **Length**: how long each scene, each chapter or each part is, with its share of the total, a bar, the average, the median, the shortest and the longest. Two groups of buttons above the table choose the measure (**Words** or **Characters with spaces**) and the level (**Scenes**, **Chapters**, **Parts**; Parts appears only if the novel has parts). Until you choose, the measure is that of the project; then the choice stays for the next times.
 - **Mentions**: how many times the scenes name each character, place or other card of the Story Bible, with the first and the last scene where it appears, and the cards never named.
 - **Most used words**: without articles, prepositions and other very common words.
-- **Checks before handing in**: a list of things to look at before sending the novel to someone. It shows only the lines that have something to say: empty scenes, scenes without a synopsis or without a status, comments and revisions still open, chapters more than twice as long or less than half as long as the others (in words or in characters, as the project measures), names of the Story Bible written another way (a capitalised word one letter away from a name, for example "Bennett" for "Bennet"), names that go missing for half the novel and then return, cards never named in the text. A click on a line opens the scene, the chapter or the card. They are things to look at, not errors: a character may go missing on purpose.
+- **Checks before handing in**: a list of things to look at before sending the novel to someone. It shows only the lines that have something to say: empty scenes, scenes without a synopsis or without a status, comments and revisions still open, chapters more than twice as long or less than half as long as the others (in words or in characters, as the project measures), names of the Story Bible written another way (a capitalised word one letter away from a name, for example "Bennett" for "Bennet"), names that go missing for half the novel and then return, cards never named in the text, dates that do not add up and scenes set before the one that precedes them. A click on a line opens the scene, the chapter or the card. They are things to look at, not errors: a character may go missing on purpose.
+  For **dates** Dante looks at three things. A date that does not exist, such as 31 February or a month the novel's calendar has not. A scene or a card that ends before it starts, when a timeline says which property is the end (chapter 13). A scene with a date earlier than that of the dated scene that comes before it in the book: it may be a flashback on purpose, so it is told once, where it begins. "March 1628" and "7 March 1628" do not clash. Scenes without a date do not count.
 - **Style**: a few numbers on how the text is written, to find the passages to read again: the average length of the sentences, the **long sentences** (more than 40 words), the **adverbs** in -ly and the most used ones, the share of text in **dialogue** and the **close repetitions**, that is the same word used again within 30 words. Below are the closest repetitions and the longest sentences, with the scene: a click opens the scene right at that point and selects the passage, from the first to the second time the repeated word appears, or the whole long sentence. For a repetition the search bar also opens with the word, so Enter goes to the other times it appears. They are estimates made on the words alone, not rules. The thresholds (a sentence is long above 40 words, a repetition comes back within 30 words) and the reading speed (230 words a minute) are changed for each novel in **Settings** > **Measures and goals** > **Statistics on style**; in `dante.yaml` they are under `style`.
 
   *Example:* in the sample project the longest sentence is in *Lo scartafaccio* and exceeds 130 words: Manzoni imitates the style of the seventeenth century. A repetition made on purpose, such as "hush, hush" or "always and always", is not counted.

@@ -38,6 +38,7 @@
   import { navigator } from "./navigation";
   import { displayValue, parseValue } from "./propertyText";
   import { SYNOPSIS, TITLE } from "$lib/core/manuscript";
+  import { calendarOf } from "$lib/core/calendar";
   import { coerce, propertyDef } from "$lib/core/properties";
   import { readableLinks } from "$lib/core/wikilinks";
   import ViewInspector from "./ViewInspector.svelte";
@@ -101,7 +102,12 @@
     void p.rev;
     return index ? collect(spec, index, p.project.manuscript, p.project.settings) : [];
   });
-  const rows = $derived(arrange(spec, all));
+  /** The novel's own calendar, when it has one. */
+  const calendar = $derived.by(() => {
+    void p.rev;
+    return calendarOf(p.project.settings);
+  });
+  const rows = $derived(arrange(spec, all, spec.sort, calendar));
 
   /** Fields offered in the settings: the built-in ones, the type's, and those the notes use. */
   const choices = $derived.by(() => {
@@ -358,7 +364,7 @@
   /** A typed value back from the cell's text, by the property's definition when there is one. */
   function readValue(text: string, previous: unknown, field: string): unknown {
     const def = propertyDef(p.project.settings.properties, field);
-    return def ? coerce(text, def) : parseValue(text, previous, field);
+    return def ? coerce(text, def, calendar) : parseValue(text, previous, field);
   }
 
   function focus(node: HTMLInputElement) {
@@ -426,7 +432,7 @@
         changes[spec.date] = to.date;
         const end = spec.end && !builtIn(spec.end) ? (values(row, spec.end)[0] ?? "") : "";
         if (end) {
-          const moved = shiftEnd(start, end, to.date);
+          const moved = shiftEnd(start, end, to.date, calendar);
           if (moved !== end) changes[spec.end] = moved;
         }
       }
@@ -683,9 +689,9 @@
             </form>
           </div>
         {:else if spec.type === "timeline" && spec.group_by}
-          {@render lanesOf(timeline(spec, rows))}
+          {@render lanesOf(timeline(spec, rows, calendar))}
         {:else if spec.type === "timeline"}
-          {@render timelineOf(timeline(spec, rows))}
+          {@render timelineOf(timeline(spec, rows, calendar))}
         {/if}
       </div>
     {/if}

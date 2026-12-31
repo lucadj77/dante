@@ -3,12 +3,15 @@
 
 import { isChange, parseCritic } from "./critic";
 import { SYNOPSIS } from "./manuscript";
-import type { NoteIndex } from "./notes";
+import { noteTitle, type NoteIndex } from "./notes";
+import { calendarOf, type CalendarSettings } from "./calendar";
+import { isWithin } from "./path";
+import { dateKey } from "./views";
 import { projectStatus, type NovelSettings } from "./settings";
 import type { ManuscriptStats, Mention } from "./statistics";
 
-export type CheckKind = "empty" | "synopsis" | "status" | "open" | "length" | "spelling" | "vanished" | "unused";
-export const CHECKS: CheckKind[] = ["empty", "synopsis", "status", "open", "length", "spelling", "vanished", "unused"];
+export type CheckKind = "empty" | "synopsis" | "status" | "open" | "length" | "spelling" | "vanished" | "unused" | "dates" | "backwards";
+export const CHECKS: CheckKind[] = ["empty", "synopsis", "status", "open", "length", "spelling", "vanished", "unused", "dates", "backwards"];
 
 export interface CheckItem {
   /** The scene, chapter or note to open. */
@@ -37,11 +40,42 @@ export function oneLetterApart(a: string, b: string): boolean {
   return a.length > b.length ? rest("x", "") : rest("", "x");
 }
 
+/** The properties a timeline reads as the start and the end of what it shows. */
+export interface DateSpan {
+  date: string;
+  end: string;
+}
+
+/** Whether a date can exist: a day its month has, in our calendar or in the novel's. */
+export function existingDate(value: string, calendar: CalendarSettings | null): boolean {
+  if (!dateKey(value, calendar)) return false;
+  if (calendar) return true;
+  const m = /^(-?\d+)-(\d{1,2})(?:-(\d{1,2}))?/.exec(value.trim());
+  if (!m) return true;
+  const month = Number(m[2]);
+  if (month < 1 || month > 12) return false;
+  if (m[3] === undefined) return true;
+  // Year 2000 stands for any leap year; whether 1900 was one is left to the writer.
+  return Number(m[3]) >= 1 && Number(m[3]) <= new Date(Date.UTC(2000, month, 0)).getUTCDate();
+}
+
+/** Whether `a` comes before `b` for certain: "March 1628" is not before "7 March 1628". */
+export function earlier(a: string, b: string, calendar: CalendarSettings | null): boolean {
+  const [x, y] = [dateKey(a, calendar), dateKey(b, calendar)];
+  if (!x || !y) return false;
+  const [p, q] = [x.split("-"), y.split("-")];
+  for (let i = 0; i < p.length; i++) {
+    if (i > 0 && (!Number(p[i]) || !Number(q[i]))) return false;
+    if (p[i] !== q[i]) return p[i] < q[i];
+  }
+  return false;
+}
+
 const CAPITAL = /(?:^|[^\p{L}\p{N}])(\p{Lu}[\p{L}]{4,})(?![\p{L}\p{N}])/gu;
 
 /** What to look at in the novel, check by check; a check with nothing to show has no items. */
-export function novelChecks(stats: ManuscriptStats, index: NoteIndex, settings: NovelSettings, named: Mention[]): Check[] {
-  const items: Record<CheckKind, CheckItem[]> = { empty: [], synopsis: [], status: [], open: [], length: [], spelling: [], vanished: [], unused: [] };
+export function novelChecks(stats: ManuscriptStats, index: NoteIndex, settings: NovelSettings, named: Mention[], spans: DateSpan[] = []): Check[] {
+  const items: Record<CheckKind, CheckItem[]> = { empty: [], synopsis: [], status: [], open: [], length: [], spelling: [], vanished: [], unused: [], dates: [], backwards: [] };
   const status = projectStatus(settings).name;
 
   for (const scene of stats.scenes) {
@@ -115,6 +149,39 @@ export function novelChecks(stats: ManuscriptStats, index: NoteIndex, settings: 
       if (gap < longGap) continue;
       items.vanished.push({ path: m.scenes[i], title: m.title, find: m.title, values: { scenes: gap, last: stats.scenes[at[i - 1]].title, next: stats.scenes[at[i]].title } });
       break;
+    }
+  }
+
+  const calendar = calendarOf(settings);
+  const dateNames = new Set(Object.entries(settings.properties).filter(([, def]) => def.kind === "date").map(([name]) => name.toLowerCase()));
+  const dateOf = (path: string, name: string) => {
+    const found = Object.entries(index.notes.get(path)?.properties ?? {}).find(([key]) => key.toLowerCase() === name.toLowerCase());
+    return typeof found?.[1] === "string" || typeof found?.[1] === "number" ? String(found[1]).trim() : "";
+  };
+
+  // A date that is not one, or that no year has, and something that ends before it starts.
+  for (const [path, note] of index.notes) {
+    if (isWithin(path, settings.folders.templates)) continue;
+    const at = { path, title: stats.scenes.find((s) => s.path === path)?.title ?? noteTitle(path, settings.folders.manuscript) };
+    for (const [name, value] of Object.entries(note.properties)) {
+      if (!dateNames.has(name.toLowerCase()) || (typeof value !== "string" && typeof value !== "number") || String(value).trim() === "") continue;
+      if (!existingDate(String(value), calendar)) items.dates.push({ ...at, values: { how: "invalid", name, date: String(value) } });
+    }
+    for (const span of spans) {
+      const [start, end] = [dateOf(path, span.date), dateOf(path, span.end)];
+      if (start && end && earlier(end, start, calendar)) items.dates.push({ ...at, values: { how: "ends", start, end } });
+    }
+  }
+
+  // A scene dated before the one that precedes it in the novel: a flashback, or a slip.
+  // Each scene is held against the last dated one, so a long flashback is told once.
+  for (const name of dateNames) {
+    let last: { title: string; date: string } | null = null;
+    for (const scene of stats.scenes) {
+      const date = dateOf(scene.path, name);
+      if (!date || !existingDate(date, calendar)) continue;
+      if (last && earlier(date, last.date, calendar)) items.backwards.push({ path: scene.path, title: scene.title, values: { date, before: last.date, scene: last.title } });
+      last = { title: scene.title, date };
     }
   }
 

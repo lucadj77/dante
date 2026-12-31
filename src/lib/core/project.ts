@@ -1,4 +1,5 @@
 import type { ProjectFs } from "./fs";
+import { renamer } from "./calendar";
 import { readProperties, renameProperty, replaceBody, splitNote, writeProperties, type Properties } from "./frontmatter";
 import {
   enclosing,
@@ -329,8 +330,27 @@ export class Project {
 
   async saveSettings(settings: NovelSettings): Promise<void> {
     const previous = (await this.fs.exists(SETTINGS_FILE)) ? await this.fs.readText(SETTINGS_FILE) : "";
+    await this.renameDates(settings);
     await this.fs.writeText(SETTINGS_FILE, serializeSettings(settings, previous));
     await this.reload();
+  }
+
+  /** A month or an era that changes name changes it in the dates of the notes too. */
+  private async renameDates(settings: NovelSettings): Promise<void> {
+    const rename = renamer(this.settings.calendar, settings.calendar);
+    if (!rename) return;
+    await this.beforeMove?.();
+    const dates = Object.entries(settings.properties).filter(([, def]) => def.kind === "date").map(([name]) => name.toLowerCase());
+    for (const path of this.files.filter(isMarkdown)) {
+      const text = await this.fs.readText(path);
+      const changes: Properties = {};
+      for (const [key, value] of Object.entries(readProperties(text))) {
+        if (!dates.includes(key.toLowerCase()) || typeof value !== "string") continue;
+        const written = rename(value);
+        if (written) changes[key] = written;
+      }
+      if (Object.keys(changes).length) await this.fs.writeText(path, writeProperties(text, changes));
+    }
   }
 
   node(path: string): ManuscriptNode {
