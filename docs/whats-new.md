@@ -14,6 +14,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Lenses for rereading**: from the **More** menu of the manuscript, **Reread highlighting** colours the dialogue, the close repetitions or the long sentences in the text, one thing at a time.
 - **Checks before handing in**: in the Statistics, a list of things to look at before sending the novel: empty scenes or scenes without a synopsis, open comments and revisions, chapters out of scale, names written two ways, characters who go missing for long, cards never used. Each line opens the right place.
 - **Outline and Story Bible to export**: in **Export**, **What to export** also makes the outline (chapters and scenes with synopsis, status and length) and the Story Bible (the cards by type, with properties and text), in Word, PDF, EPUB or Markdown.
+- **Reading aloud**: from the **More** menu of the manuscript, **Read aloud from here** has the system's voice read the scene, with the sentence being read highlighted, pause and speed.
 
 ### Changed
 

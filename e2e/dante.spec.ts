@@ -150,6 +150,47 @@ test("exports the outline of the novel as a document of its own", async ({ page 
   expect(xml).not.toContain("Quel ramo del lago di Como");
 });
 
+test("reads a scene aloud from the cursor, a sentence at a time, and stops", async ({ page }) => {
+  // The system's voice is replaced by one that only notes what it is given to say.
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { said: string[] }).said = said;
+    let waiting: SpeechSynthesisUtterance | null = null;
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [],
+        speak(u: SpeechSynthesisUtterance) {
+          said.push(u.text);
+          waiting = u;
+        },
+        cancel() {
+          waiting = null;
+        },
+        pause() {},
+        resume() {},
+      },
+    });
+    (window as unknown as { endSentence: () => void }).endSentence = () => waiting?.onend?.(new Event("end") as SpeechSynthesisEvent);
+  });
+  await openSample(page);
+  await page.getByRole("treeitem", { name: "Perpetua" }).click();
+  await page.locator(".cm-content").first().click();
+  await page.keyboard.press("ControlOrMeta+Home");
+  await page.getByRole("button", { name: "Altro" }).click();
+  await page.getByRole("menuitem", { name: "Leggi ad alta voce da qui" }).click();
+  const mark = page.locator(".cm-reading").first();
+  await expect(mark).toBeVisible();
+  const first = await page.evaluate(() => (window as unknown as { said: string[] }).said[0]);
+  expect(first.length).toBeGreaterThan(10);
+  expect(first).not.toMatch(/[*_\[\]{}]/);
+  // The end of a sentence brings the next one.
+  await page.evaluate(() => (window as unknown as { endSentence: () => void }).endSentence());
+  await expect.poll(() => page.evaluate(() => (window as unknown as { said: string[] }).said.length)).toBe(2);
+  await page.getByRole("button", { name: "Ferma la lettura" }).click();
+  await expect(page.locator(".cm-reading")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Ferma la lettura" })).toHaveCount(0);
+});
+
 test("shows the scenes on a board, with a card to change them", async ({ page }) => {
   await openSample(page);
   await page.locator('nav button[data-section="views"]').click();
