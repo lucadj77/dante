@@ -18,7 +18,7 @@
   import QuickSearch from "./QuickSearch.svelte";
   import ReplacePanel from "./ReplacePanel.svelte";
   import TrashDialog from "./TrashDialog.svelte";
-  import { backupOnClose } from "$lib/backups";
+  import { backupOnClose, startTimedBackups } from "$lib/backups";
   import { help, openHelp } from "./help.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import { provideNavigator } from "./navigation";
@@ -26,7 +26,7 @@
   import { edgeSwipe } from "./edgeSwipe";
   import type { NoteIndex } from "$lib/core/notes";
   import { noteType } from "$lib/core/notes";
-  import { basename, dirname, isMarkdown, isWithin } from "$lib/core/path";
+  import { basename, dirname, isMarkdown, isWithin, join } from "$lib/core/path";
   import { linkTarget, resolveAlias, resolveLink } from "$lib/core/wikilinks";
   import LinkMenu, { type LinkMenuRequest } from "./LinkMenu.svelte";
   import { bibleNames, knownWords, NameMatcher } from "$lib/core/mentions";
@@ -125,9 +125,11 @@
   const commands = $derived.by(() => {
     const list: { label: string; run: () => void }[] = sections.map((s) => ({ label: t("command.go", { name: t(`section.${s.id}` as MessageKey) }), run: () => go(s.id) }));
     list.push({ label: t("command.go", { name: t("section.settings") }), run: () => go("settings") });
+    list.push({ label: t("quick.new"), run: () => void quickNote() });
     list.push({ label: t("help.title"), run: () => openHelp() });
     list.push({ label: t("trash.title"), run: () => (showTrash = true) });
     list.push({ label: t("sync.title"), run: () => (showSync = true) });
+    list.push({ label: t("corrected.open"), run: () => (showCorrected = true) });
     const flag = (on: boolean, name: string, run: () => void) => list.push({ label: t(on ? "command.hide" : "command.show", { name }), run });
     const setting = (key: "formatBar" | "statusBar" | "lineHighlight" | "namedNotes", name: string) =>
       flag(app.settings[key], name, () => saveAppSettings({ ...app.settings, [key]: !app.settings[key] }));
@@ -183,6 +185,20 @@
     opened[target.section] = shown;
     section = target.section;
     byLink = true;
+  }
+
+  /**
+   * A new note for a thought not to lose, named by the day and the time and opened at once. They
+   * gather in one folder of the Laboratory, to be sorted out later; on a phone it is one tap away.
+   */
+  async function quickNote() {
+    const now = new Date();
+    const two = (n: number) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}.${two(now.getMinutes())}`;
+    const path = await project.createNote(join(project.settings.folders.laboratory, t("quick.folder")), t("quick.name", { date: stamp }));
+    await reload();
+    searching = false;
+    open(path);
   }
 
   /** Kept for link suggestions and for telling typed notes apart; refreshed after reloads. */
@@ -643,6 +659,7 @@
     };
   });
   onMount(() => startSessions(project));
+  onMount(() => startTimedBackups(project, () => flushAll(project)));
 
   /** Copies made by a sync service, shown above the sections until settled. */
   const conflicts = $derived.by(() => {
@@ -650,6 +667,7 @@
     return project.conflicts;
   });
   let showConflicts = $state(false);
+  let showCorrected = $state(false);
   let showSync = $state(false);
   /** A dot on the cloud: a sync running, or one that needs the writer. */
   const syncMark = $derived(syncStatus.phase ? "running" : syncStatus.error ? "error" : syncStatus.needsTap ? "tap" : undefined);
@@ -776,6 +794,19 @@
   />
 {/if}
 
+{#if showCorrected}
+  {#await import("./CorrectedDialog.svelte") then { default: CorrectedDialog }}
+    <CorrectedDialog
+      {project}
+      onClose={() => (showCorrected = false)}
+      onDone={async () => {
+        await reload();
+        diskRev++;
+      }}
+    />
+  {/await}
+{/if}
+
 {#if showConflicts && conflicts.length}
   <ConflictsDialog
     {project}
@@ -838,6 +869,7 @@
             go(s.id);
           })}
         {/each}
+        {@render entry("notes", t("quick.new"), () => void quickNote())}
         {@render entry("help", t("help.title"), () => openHelp())}
         {@render entry("cloud", t("sync.title"), () => (showSync = true))}
         {@render entry("trash", t("trash.title"), () => (showTrash = true))}
@@ -977,7 +1009,7 @@
         />
       {/key}
     {:else if section === "export"}
-      {#await import("./ExportView.svelte") then { default: ExportView }}<ExportView {project} onSaved={reload} />{/await}
+      {#await import("./ExportView.svelte") then { default: ExportView }}<ExportView {project} onSaved={reload} onBringBack={() => (showCorrected = true)} />{/await}
     {:else if section === "settings"}
       {#await import("./SettingsView.svelte") then { default: SettingsView }}<SettingsView {project} onSaved={reload} onGo={go} {onOpenProject} />{/await}
     {:else if section === "gamebook"}

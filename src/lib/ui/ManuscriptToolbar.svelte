@@ -2,6 +2,7 @@
   import { app, appearance, saveAppSettings, t, zoom } from "$lib/state.svelte";
   import Icon from "./Icon.svelte";
   import { panes, SCENE_SHEETS, toggleSceneSheets } from "./panes.svelte";
+  import { LENSES, type Lens } from "$lib/core/lenses";
   import { canReadAloud, changeRate, pauseReading, reader, stopReading } from "./readAloud.svelte";
 
   // The bar above the manuscript: how much of it to show, the writing modes, the text size
@@ -13,6 +14,8 @@
     level: Level;
     focusMode: boolean;
     typewriter: boolean;
+    /** What the text is being reread for, marked in it. */
+    lens: Lens | null;
     /** The Altro menu is open. */
     moreOpen: boolean;
     /** The novel has parts, so they can be shown one at a time. */
@@ -25,7 +28,7 @@
     /** Reads aloud from the cursor of the scene being written; absent when no scene has it. */
     onReadAloud?: () => void;
   }
-  let { level = $bindable(), focusMode = $bindable(), typewriter = $bindable(), moreOpen = $bindable(), parts, fullscreen, raw, onToggleFullscreen, onToggleRaw, onReadAloud }: Props = $props();
+  let { level = $bindable(), focusMode = $bindable(), typewriter = $bindable(), lens = $bindable(), moreOpen = $bindable(), parts, fullscreen, raw, onToggleFullscreen, onToggleRaw, onReadAloud }: Props = $props();
 </script>
 
 <div class="toolbar" role="toolbar">
@@ -45,6 +48,9 @@
   <!-- What changes how the text is written stays in sight while it is on. -->
   {#if app.settings.revisions && app.settings.userName.trim()}
     <button class="chip tracking" title={t("tip.revisionsOn")} onclick={() => saveAppSettings({ ...app.settings, revisions: false })}><Icon name="revisions" /><span class="label">{t("mode.revisionsOn")}</span></button>
+  {/if}
+  {#if lens}
+    <button class="chip" aria-pressed="true" title={t("tip.lensOn")} onclick={() => (lens = null)}><Icon name="focus" /><span class="label">{t("lens.on", { name: t(`lens.${lens}`) })}</span></button>
   {/if}
   {#if reader.on}
     <div class="reading" role="group" aria-label={t("read.title")}>
@@ -89,6 +95,14 @@
         <button role="menuitemcheckbox" aria-checked={app.settings.namedNotes} title={t("tip.namedNotes")} onclick={() => saveAppSettings({ ...app.settings, namedNotes: !app.settings.namedNotes })}
           ><span class="tick">{app.settings.namedNotes ? "✓" : ""}</span><Icon name="named" />{t("more.namedNotes")}</button
         >
+        <hr />
+        <!-- Rereading with one thing marked at a time. -->
+        <span class="heading">{t("more.lenses")}</span>
+        {#each LENSES as l (l)}
+          <button role="menuitemcheckbox" aria-checked={lens === l} title={t(`tip.lens.${l}`)} onclick={() => { moreOpen = false; lens = lens === l ? null : l; }}
+            ><span class="tick">{lens === l ? "✓" : ""}</span><Icon name="focus" />{t(`lens.${l}`)}</button
+          >
+        {/each}
         <hr />
         <button role="menuitem" disabled={!canReadAloud() || !onReadAloud} title={t(canReadAloud() ? "tip.readAloud" : "tip.readAloudNone")} onclick={() => { moreOpen = false; onReadAloud?.(); }}
           ><span class="tick"></span><Icon name="focus" />{t("read.start")}</button
@@ -209,6 +223,11 @@
   .more-menu .tick {
     width: 12px;
     color: var(--accent);
+  }
+  .more-menu .heading {
+    padding: 2px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
   }
   .more-menu hr {
     width: 100%;

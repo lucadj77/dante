@@ -116,6 +116,8 @@ export interface SyncReport {
   merged: string[];
   /** The conflict copies made, with Drive's version. */
   conflicts: string[];
+  /** Written here while the sync ran: left as they are, for the next sync to compare again. */
+  postponed: string[];
 }
 
 export class SyncRefusedError extends Error {}
@@ -188,7 +190,7 @@ async function trash(fs: ProjectFs, path: string): Promise<void> {
 
 /** Brings this device and Drive to the same files, and says what it did. */
 export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOptions): Promise<SyncReport> {
-  const report: SyncReport = { uploaded: [], downloaded: [], trashedHere: [], removedThere: [], renamed: [], merged: [], conflicts: [] };
+  const report: SyncReport = { uploaded: [], downloaded: [], trashedHere: [], removedThere: [], renamed: [], merged: [], conflicts: [], postponed: [] };
   const state = await readState(fs);
   const remoteFiles = (await remote.list()).filter((f) => isSynced(f.path));
   // Drive answering with nothing for a project synced before is more likely an error than
@@ -220,6 +222,17 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     if (isMergeable(path)) {
       const text = decode(bytes);
       if (text !== null) await fs.writeText(join(SYNC_BASE, path), text);
+    }
+  };
+  // The files were read when the sync started, and sending and fetching takes a while: what
+  // was typed and saved meanwhile must not be covered by Drive's version. Before a file here
+  // is replaced or moved to the trash it is read again; if it is not as it was, it stays.
+  const sameHere = async (path: string, sum: string | undefined): Promise<boolean> => {
+    try {
+      if (sum === undefined) return !(await fs.exists(path));
+      return md5(await fs.readBytes(path)) === sum;
+    } catch {
+      return false;
     }
   };
   const forget = async (path: string) => {
@@ -286,6 +299,10 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
         report.removedThere.push(path);
       } else {
         const bytes = await remote.download(theirs.id);
+        if (!(await sameHere(path, undefined))) {
+          report.postponed.push(path);
+          return;
+        }
         await write(fs, path, bytes);
         await settle(path, theirs, bytes);
         report.downloaded.push(path);
@@ -296,6 +313,10 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     if (!theirs) {
       if (base === mine) {
         // Deleted there, unchanged here.
+        if (!(await sameHere(path, mine))) {
+          report.postponed.push(path);
+          return;
+        }
         await trash(fs, path);
         await forget(path);
         report.trashedHere.push(path);
@@ -309,6 +330,10 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     // Both have it, with different contents.
     if (base === mine) {
       const fetched = await remote.download(theirs.id);
+      if (!(await sameHere(path, mine))) {
+        report.postponed.push(path);
+        return;
+      }
       await write(fs, path, fetched);
       await settle(path, theirs, fetched);
       report.downloaded.push(path);
@@ -330,6 +355,10 @@ export async function syncProject(fs: ProjectFs, remote: Remote, options: SyncOp
     const merged = myText !== null && theirText !== null && (before !== null || isLog(path)) ? mergeText(before ?? "", myText, theirText) : null;
     if (merged !== null) {
       const mergedBytes = encoder.encode(merged);
+      if (!(await sameHere(path, mine))) {
+        report.postponed.push(path);
+        return;
+      }
       await fs.writeText(path, merged);
       const sent = await remote.upload(path, mergedBytes, theirs.id);
       await settle(path, sent, mergedBytes);

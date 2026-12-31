@@ -872,6 +872,11 @@
           </div>
           <label class="check"><input type="checkbox" checked={app.settings.backupOnClose} onchange={(e) => setApp({ backupOnClose: e.currentTarget.checked })} /> {t("backup.onClose")}</label>
           <label class="narrow"
+            >{t("backup.every")}
+            <input type="number" min="0" max="720" value={app.settings.backupEvery} onchange={(e) => setApp({ backupEvery: clamp(e.currentTarget.value, 0, 720, app.settings.backupEvery) })} />
+          </label>
+          <p class="hint">{t("backup.everyHint")}</p>
+          <label class="narrow"
             >{t("backup.keep")}
             <input type="number" min="1" max="100" value={app.settings.backupKeep} onchange={(e) => setApp({ backupKeep: clamp(e.currentTarget.value, 1, 100, app.settings.backupKeep) })} />
           </label>

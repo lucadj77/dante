@@ -5,9 +5,11 @@
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { projectKey } from "$lib/platform";
-  import { tick, type Snippet } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
+  import { lastPlace, rememberPlace, type Level } from "./lastPlace";
   import { enclosing, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
   import { splitNote } from "$lib/core/frontmatter";
+  import type { Lens } from "$lib/core/lenses";
   import { StaleUndoError, type Project, type StructureChange } from "$lib/core/project";
   import { app, appearance, t } from "$lib/state.svelte";
   import Icon from "./Icon.svelte";
@@ -69,9 +71,11 @@
   }
   let { project, rev, diskRev, fullscreen = $bindable(), onReload, onDiskChange, reveal, onShow, beside = null, onGamebookChecks }: Props = $props();
 
-  type Level = "scene" | "chapter" | "part" | "novel";
-  let level = $state<Level>("chapter");
-  let selected = $state<string | null>(null);
+  // The novel opens where it was left on this computer.
+  const placeKey = untrack(() => projectKey(project.fs));
+  const leftAt = placeKey ? lastPlace(placeKey) : null;
+  let level = $state<Level>(leftAt?.level ?? "chapter");
+  let selected = $state<string | null>(leftAt?.selected ?? null);
   /** Scenes chosen together with Cmd/Ctrl+click, to merge them. */
   let chosen = $state<string[]>([]);
   let active = $state<string | null>(null);
@@ -81,6 +85,7 @@
   let raw = $state(false);
   let typewriter = $state(false);
   let focusMode = $state(false);
+  let lens = $state<Lens | null>(null);
   let dragging = $state<string | null>(null);
   let error = $state("");
   let texts = $state<Record<string, string>>({});
@@ -141,6 +146,13 @@
   }
   $effect(() => {
     if (selected) onShow(selected);
+  });
+  $effect(() => {
+    if (placeKey && selected) rememberPlace(placeKey, { selected, level });
+  });
+  // The text scrolls to the scene left last time, unless a link asks for another place.
+  onMount(() => {
+    if (leftAt && !reveal && findIn(tree, leftAt.selected)) void bringIntoView(leftAt.selected);
   });
   // The scene sheets and the views beside follow the scene picked or written.
   $effect(() => {
@@ -1042,6 +1054,7 @@
       bind:level
       bind:focusMode
       bind:typewriter
+      bind:lens
       bind:moreOpen
       parts={project.settings.structure.parts}
       {fullscreen}
@@ -1102,6 +1115,7 @@
               {raw}
               {typewriter}
               {focusMode}
+              {lens}
               {diskRev}
               {register}
               onSplitScene={splitScene}
