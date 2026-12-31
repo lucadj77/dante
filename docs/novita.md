@@ -15,12 +15,15 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Trova nomi nel testo**: Dante elenca i nomi che tornano nel manoscritto e non hanno ancora una scheda; scegli tu se creare la scheda, aggiungerli come altri nomi o metterli da parte. Si apre anche dopo un'importazione.
 - **Pagine a fronte per la stampa.** Nell'esportazione in Word e PDF i margini si specchiano fra pagina sinistra e destra, le intestazioni si alternano e i capitoli possono aprirsi sempre a destra.
 - **Importare un ebook.** **Importa da altro formato…** e **Importa** nel manoscritto leggono anche i file EPUB: capitoli dall'indice del libro, corsivi, note ed elenchi, con la stessa anteprima dei documenti Word.
+- **Vista essenziale.** In **Impostazioni > Aspetto**, o da **Altro**, Dante mostra solo quello che serve per scrivere. Il resto si raggiunge dai comandi della ricerca (`>`) e torna con un clic.
 
 ### Cambiato
 
 - **Sincronizzazione più leggera**: sul computer Dante rilegge solo i file cambiati dall'ultima sincronizzazione con Google Drive, non più tutto il romanzo ogni volta.
 
 ### Corretto
+
+- La ricerca riaperta dopo un comando (`>`) mostrava ancora il comando precedente, e il nuovo testo finiva in coda.
 
 ## 1.4.0-beta.2 · 31 dicembre 2026
 

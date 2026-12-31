@@ -701,3 +701,28 @@ test("proposes cards for the names of a text just imported", async ({ page }) =>
   // The shorter form found in the text is among the card's other names.
   await expect(page.locator(".codex")).toContainText("Tonio");
 });
+
+test("keeps only what writing needs in the essential view, and gives the rest back", async ({ page }) => {
+  await openSample(page);
+  const nav = page.getByRole("navigation", { name: "Sections" });
+  await page.getByRole("button", { name: "Altro" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Vista essenziale" }).click();
+  await expect(nav.getByRole("button", { name: "Tabelle e bacheche" })).toHaveCount(0);
+  await expect(nav.getByRole("button", { name: "Bibbia" })).toBeVisible();
+  await expect(page.getByLabel("Sinossi")).toHaveCount(0);
+  // The panel, when asked for, holds the status, the synopsis and the length.
+  await page.getByRole("button", { name: "Mostra il pannello a destra" }).click();
+  await expect(page.getByLabel("Sinossi")).toBeVisible();
+  await expect(page.getByText("Istantanee", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Mostra tutto" }).click();
+  await expect(page.getByText("Istantanee", { exact: true })).toBeVisible();
+  // What left the bar is still among the commands, and shows in the bar while it is open.
+  await nav.getByRole("button", { name: "Cerca" }).click();
+  await page.keyboard.type(">tabelle");
+  await page.keyboard.press("Enter");
+  await expect(nav.getByRole("button", { name: "Tabelle e bacheche" })).toBeVisible();
+  await nav.getByRole("button", { name: "Cerca" }).click();
+  await page.keyboard.type(">completa");
+  await page.keyboard.press("Enter");
+  await expect(nav.getByRole("button", { name: "Statistiche" })).toBeVisible();
+});

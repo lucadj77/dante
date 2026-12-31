@@ -12,6 +12,8 @@ export interface AppSettings {
   uiZoom: number;
   /** The look of the window: flat panels ("plain") or the page and the panels as cards ("cards"). */
   style: "plain" | "cards";
+  /** Only what writing needs is in sight; the rest stays in the commands of the search. */
+  essential: boolean;
   fontFamily: string;
   fontSize: number;
   /** Maximum line length in the editor, in characters. */
@@ -91,6 +93,7 @@ function defaults(): AppSettings {
     accent: "",
     uiZoom: 1,
     style: "plain",
+    essential: false,
     fontFamily: "Georgia, 'Iowan Old Style', 'Palatino Linotype', serif",
     fontSize: 18,
     lineWidth: 68,

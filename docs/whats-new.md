@@ -15,12 +15,15 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Find names in the text**: Dante lists the names that come back in the manuscript and have no card yet; you choose whether to make the card, add them as other names or set them aside. It also opens after an import.
 - **Facing pages for printing.** When exporting to Word and PDF the margins mirror each other on the left and right page, the headers alternate and chapters can always open on the right.
 - **Importing an ebook.** **Import from another format…** and **Import** in the manuscript read EPUB files too: chapters from the table of contents, italics, notes and lists, with the same preview as Word documents.
+- **Essential view.** In **Settings > Appearance**, or from **More**, Dante shows only what you need to write. The rest is reached from the commands of the search (`>`) and comes back with a click.
 
 ### Changed
 
 - **Lighter sync**: on a computer Dante reads again only the files changed since the last sync with Google Drive, no longer the whole novel every time.
 
 ### Fixed
+
+- The search opened again after a command (`>`) still showed the previous command, and the new text ended up after it.
 
 ## 1.4.0-beta.2 · December 31, 2026
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setEssential } from "./essential";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import type { Project } from "$lib/core/project";
@@ -99,7 +100,7 @@
     { id: "gamebook", group: "novel", title: "gamebook.title", keys: ["gamebook.enable", "gamebook.enableHint", "gamebook.folder", "gamebook.boxes", "gamebook.onePerPage", "gamebook.showLinks"] },
     { id: "upkeep", group: "novel", title: "settings.sec.upkeep", keys: ["whole.title", "whole.hint", "whole.take", "snap.cleanTitle", "snap.cleanHint", "snap.clean"] },
     { id: "you", group: "app", title: "settings.sec.you", keys: ["settings.userName", "settings.userNameHint", "comments.revisionMode", "settings.interfaceLanguage"] },
-    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "appearance.style", "appearance.stylePlain", "appearance.styleCards", "appearance.uiZoom"] },
+    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "essential.legend", "essential.only", "essential.hint", "appearance.style", "appearance.stylePlain", "appearance.styleCards", "appearance.uiZoom"] },
     { id: "text", group: "app", title: "appearance.page", keys: ["settings.font", "settings.fontSize", "settings.lineWidth", "appearance.lineHeight", "appearance.gap", "appearance.indent", "appearance.justify"] },
     { id: "writing", group: "app", title: "toolbar.writing", keys: ["appearance.paragraphs", "appearance.paragraphsHint", "appearance.askBlankLines", "appearance.spelling", "appearance.spellcheck", "dictionary.title", "dictionary.hint"] },
     { id: "shortcuts", group: "app", title: "settings.sec.shortcuts", keys: ["shortcuts.hint", ...SHORTCUT_IDS.map((id) => `shortcut.${id}` as MessageKey)] },
@@ -819,6 +820,12 @@
           </div>
         {/if}
         <ThemePicker value={app.settings} set={setApp} />
+        <fieldset class="styles">
+          <legend>{t("essential.legend")}</legend>
+          <label class="check"><input type="radio" name="ui-essential" checked={!app.settings.essential} onchange={() => setEssential(false)} /> {t("essential.full")}</label>
+          <label class="check"><input type="radio" name="ui-essential" checked={app.settings.essential} onchange={() => setEssential(true)} /> {t("essential.only")}</label>
+          <p class="hint">{t("essential.hint")}</p>
+        </fieldset>
         <fieldset class="styles">
           <legend>{t("appearance.style")}</legend>
           <label class="check"><input type="radio" name="ui-style" checked={app.settings.style !== "cards"} onchange={() => setApp({ style: "plain" })} /> {t("appearance.stylePlain")}</label>
