@@ -437,3 +437,13 @@ test("brings the bars out at the top edge in full screen and hides them again", 
   await page.keyboard.press("Escape");
   await expect(page.locator(".bars.edge-top")).toHaveCount(0);
 });
+
+test("deletes a card of the Bible from its right-click menu", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="codex"]').click();
+  page.on("dialog", (d) => void d.accept());
+  const card = page.locator(".card", { hasText: "Perpetua" }).first();
+  await card.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Elimina…" }).click();
+  await expect(page.locator(".card .card-title", { hasText: "Perpetua" })).toHaveCount(0);
+});
