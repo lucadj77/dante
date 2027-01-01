@@ -2,6 +2,7 @@ import { parseDocument } from "yaml";
 import { COVER_PALETTES, COVER_TEMPLATES, hexColor, type CoverSettings } from "./cover";
 import { authorsOf } from "./export/files";
 import { parsePropertyDefs, serializePropertyDefs, type PropertyDef } from "./properties";
+import { emptyCalendar, parseCalendar, serializeCalendar, type CalendarSettings } from "./calendar";
 import { defaultBoxTypes, type BoxType } from "./gamebook/boxes";
 
 export const SETTINGS_FILE = "dante.yaml";
@@ -260,6 +261,10 @@ export interface DocxSettings {
   toc: boolean;
   /** Page header: author, title and page number, or the title in a typeset book. */
   header: boolean;
+  /** Printed on both sides: `left` is the inner margin and `right` the outer one, on both pages. */
+  facing: boolean;
+  /** With facing pages, parts and chapters that open a page always open a right-hand one. */
+  rightPage: boolean;
   partBreak: Separator;
   chapterBreak: Separator;
   sceneBreak: Separator;
@@ -359,6 +364,10 @@ export interface NovelSettings {
   language: string;
   /** Words of this novel the spelling checker leaves alone, besides the names of the Story Bible. */
   dictionary: string[];
+  /** Capitalised words of the text the writer said are not names to make cards of. */
+  ignored_names: string[];
+  /** The order the properties are shown in, by name; the others follow as the file has them. */
+  property_order: string[];
   folders: {
     codex: string;
     research: string;
@@ -372,9 +381,13 @@ export interface NovelSettings {
    * takes the type of the Codex folder it is in.
    */
   types: Record<string, NoteType>;
+  /** The novel's own calendar, for a world where dates are not ours. */
+  calendar: CalendarSettings;
   /** Properties with a kind and allowed values, by name, shared by every note. */
   properties: Record<string, PropertyDef>;
   structure: {
+    /** When true, the project is a series: the folders at the top of the manuscript are its books. */
+    books: boolean;
     /** When true, the first level of folders in the manuscript are parts. */
     parts: boolean;
     part: LevelSettings;
@@ -637,11 +650,15 @@ export function defaultSettings(language = "en"): NovelSettings {
     subtitle: "",
     authors: [],
     dictionary: [],
+    ignored_names: [],
+    property_order: [],
     language,
     folders: defaultFolders(language),
     types: defaultTypes(language),
+    calendar: emptyCalendar(),
     properties: defaultPropertyDefs(language),
     structure: {
+      books: false,
       parts: false,
       part: { numbering: "roman", showLabel: true, label: labels.part, showTitle: true, separator: ": " },
       chapter: {
@@ -679,6 +696,8 @@ export function defaultSettings(language = "en"): NovelSettings {
         titlePage: true,
         toc: false,
         header: true,
+        facing: false,
+        rightPage: true,
         partBreak: "pageBreak",
         chapterBreak: "pageBreak",
         sceneBreak: "characters",
@@ -760,6 +779,7 @@ export function parseSettings(text: string): NovelSettings {
   // Types are a free list: the user's replace the defaults instead of being merged into them.
   settings.types = parseTypes(isObject(raw) ? raw.types : undefined, language);
   settings.properties = parsePropertyDefs(isObject(raw) ? raw.properties : undefined);
+  settings.calendar = parseCalendar(isObject(raw) ? raw.calendar : undefined);
   settings.gamebook.boxes = parseBoxTypes(isObject(raw) && isObject(raw.gamebook) ? raw.gamebook.boxes : undefined, language);
   if (!Number.isInteger(settings.gamebook.start) || settings.gamebook.start < 1) settings.gamebook.start = 1;
   if (!(settings.gamebook.short >= 0)) settings.gamebook.short = 400;
@@ -803,8 +823,11 @@ export function parseSettings(text: string): NovelSettings {
     const value = Math.round(Number(settings.style[key]));
     settings.style[key] = value > 0 ? value : usual[key];
   }
-  const dictionary = isObject(raw) ? raw.dictionary : undefined;
-  settings.dictionary = Array.isArray(dictionary) ? [...new Set(dictionary.filter((w): w is string => typeof w === "string").map((w) => w.trim()).filter(Boolean))] : [];
+  const words = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter((w): w is string => typeof w === "string").map((w) => w.trim()).filter(Boolean))] : []);
+  settings.dictionary = words(isObject(raw) ? raw.dictionary : undefined);
+  settings.ignored_names = words(isObject(raw) ? raw.ignored_names : undefined);
+  const order = isObject(raw) && Array.isArray(raw.property_order) ? raw.property_order : [];
+  settings.property_order = [...new Set(order.map((n) => String(n ?? "").trim()).filter(Boolean))];
   // Files written before chapterBreak existed said only whether chapters start a new page.
   const docx = isObject(raw) && isObject(raw.export) && isObject(raw.export.docx) ? raw.export.docx : {};
   if (docx.chapterBreak === undefined && docx.chapterNewPage === false) settings.export.docx.chapterBreak = "blankLine";
@@ -863,6 +886,13 @@ export function serializeSettings(settings: NovelSettings, previous = ""): strin
       else doc.deleteIn(path);
       return;
     }
+    // A calendar is in the file once it has been made, and is written whole.
+    if (path.length === 1 && path[0] === "calendar") {
+      const calendar = value as CalendarSettings;
+      if (calendar.enabled || calendar.months.length || calendar.weekdays.length || calendar.eras.length) doc.setIn(path, doc.createNode(serializeCalendar(calendar)));
+      else doc.deleteIn(path);
+      return;
+    }
     // The gamebook's settings stay out of a novel's file until the module is turned on.
     if (path.length === 1 && path[0] === "gamebook") {
       const gamebook = value as GamebookSettings;
@@ -877,7 +907,7 @@ export function serializeSettings(settings: NovelSettings, previous = ""): strin
       return;
     }
     // The novel's own words leave the file with the last of them.
-    if (path.length === 1 && path[0] === "dictionary") {
+    if (path.length === 1 && (path[0] === "dictionary" || path[0] === "ignored_names" || path[0] === "property_order")) {
       if ((value as string[]).length) doc.setIn(path, doc.createNode(value));
       else doc.deleteIn(path);
       return;

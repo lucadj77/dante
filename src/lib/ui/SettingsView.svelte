@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setEssential } from "./essential";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import type { Project } from "$lib/core/project";
@@ -9,6 +10,12 @@
   import { SHORTCUT_IDS } from "$lib/editor/shortcuts";
   import HeadingLevel from "./HeadingLevel.svelte";
   import PropertyDefEditor from "./PropertyDefEditor.svelte";
+  import CalendarEditor from "./CalendarEditor.svelte";
+  import SeriesPanel from "./SeriesPanel.svelte";
+  import OutlinePicker from "./OutlinePicker.svelte";
+  import OutlineRemove from "./OutlineRemove.svelte";
+  import { outlineOf, outlineProperty, type OutlineId } from "$lib/core/moments";
+  import { defaultView, parseView } from "$lib/core/views";
   import CoverPicker from "./CoverPicker.svelte";
   import ThemePicker from "./ThemePicker.svelte";
   import EditorTextSettings from "./EditorTextSettings.svelte";
@@ -76,7 +83,7 @@
 
   // The sections: those of the novel, saved in the project, and those of this computer. Each
   // is a short page; `keys` are the texts it holds, which the search field looks through.
-  type SectionId = "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates";
+  type SectionId = "book" | "cover" | "structure" | "series" | "scenes" | "calendar" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates";
   interface SectionDef {
     id: SectionId;
     group: "novel" | "app";
@@ -86,15 +93,17 @@
   const SECTIONS: SectionDef[] = [
     { id: "book", group: "novel", title: "settings.sec.book", keys: ["settings.title", "settings.subtitle", "settings.authors", "settings.language"] },
     { id: "cover", group: "novel", title: "cover.title", keys: ["cover.hint", "cover.imageChoose", "cover.template", "cover.palette", "cover.texts", "cover.textColor", "cover.outline"] },
-    { id: "structure", group: "novel", title: "settings.structure", keys: ["settings.parts", "settings.numbering", "settings.label", "heading.separator", "settings.restart", "kind.part", "kind.chapter"] },
+    { id: "structure", group: "novel", title: "settings.structure", keys: ["settings.parts", "settings.numbering", "settings.label", "heading.separator", "settings.restart", "outline.title", "outline.acts", "outline.hero", "outline.seven", "outline.cat", "kind.part", "kind.chapter"] },
+    { id: "series", group: "novel", title: "series.title", keys: ["series.hint", "series.make", "series.add", "series.join", "series.end"] },
     { id: "scenes", group: "novel", title: "settings.sec.scenes", keys: ["settings.sceneTemplate", "settings.sceneTemplateEdit", "property.defined", "property.definedHint", "settings.tree", "settings.treeDot"] },
+    { id: "calendar", group: "novel", title: "calendar.title", keys: ["calendar.enable", "calendar.months", "calendar.weekdays", "calendar.eras"] },
     { id: "measures", group: "novel", title: "settings.sec.measures", keys: ["settings.pages", "settings.pageUnit", "settings.pageCharacters", "settings.pageWords", "settings.style", "settings.longSentence", "settings.repetitionWindow", "settings.readingSpeed", "statsView.goals", "statsView.goalWords", "statsView.deadline", "statsView.daily", "statsView.writingDays"] },
     { id: "typography", group: "novel", title: "export.typography", keys: ["export.typographyHint", "export.quotes", "export.dialogueDash", "export.apostrophes", "export.ellipsis", "export.spaces", "export.whileTyping"] },
     { id: "look", group: "novel", title: "settings.sec.look", keys: ["look.own", "look.ownHint", "settings.theme", "appearance.accent", "settings.font"] },
     { id: "gamebook", group: "novel", title: "gamebook.title", keys: ["gamebook.enable", "gamebook.enableHint", "gamebook.folder", "gamebook.boxes", "gamebook.onePerPage", "gamebook.showLinks"] },
     { id: "upkeep", group: "novel", title: "settings.sec.upkeep", keys: ["whole.title", "whole.hint", "whole.take", "snap.cleanTitle", "snap.cleanHint", "snap.clean"] },
     { id: "you", group: "app", title: "settings.sec.you", keys: ["settings.userName", "settings.userNameHint", "comments.revisionMode", "settings.interfaceLanguage"] },
-    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "appearance.style", "appearance.stylePlain", "appearance.styleCards", "appearance.uiZoom"] },
+    { id: "appearance", group: "app", title: "appearance.title", keys: ["settings.theme", "settings.themeLight", "settings.themeSepia", "settings.themeDark", "settings.themeNight", "appearance.accent", "essential.legend", "essential.only", "essential.hint", "appearance.style", "appearance.stylePlain", "appearance.styleCards", "appearance.uiZoom"] },
     { id: "text", group: "app", title: "appearance.page", keys: ["settings.font", "settings.fontSize", "settings.lineWidth", "appearance.lineHeight", "appearance.gap", "appearance.indent", "appearance.justify"] },
     { id: "writing", group: "app", title: "toolbar.writing", keys: ["appearance.paragraphs", "appearance.paragraphsHint", "appearance.askBlankLines", "appearance.spelling", "appearance.spellcheck", "dictionary.title", "dictionary.hint"] },
     { id: "shortcuts", group: "app", title: "settings.sec.shortcuts", keys: ["shortcuts.hint", ...SHORTCUT_IDS.map((id) => `shortcut.${id}` as MessageKey)] },
@@ -144,6 +153,36 @@
     if (look.own) saveLook(look.id, { ...look.own, ...patch });
   }
   const ownLook = $derived(look.own ? ({ ...lookOf(app.settings), ...look.own } as Look) : null);
+
+  // The moments of the story: a property for the scenes, and a view that follows them.
+  const outline = $derived(outlineOf(propertyDef(novel.properties, outlineProperty(novel))?.values ?? [], novel.language));
+  let outlining = $state(false);
+  let droppingOutline = $state(false);
+  /** What was changed on the page goes to the file first. */
+  async function flush() {
+    if (timer === undefined) return;
+    clearTimeout(timer);
+    await save(JSON.stringify($state.snapshot(novel)));
+  }
+  async function useOutline(id: OutlineId) {
+    error = "";
+    outlining = true;
+    try {
+      await flush();
+      const name = await project.useOutline(id);
+      let path = "";
+      for (const view of project.views) if (parseView(await project.fs.readText(view)).type === "structure") path = view;
+      if (!path) path = await project.createView(t("outline.viewName"), { ...defaultView("structure"), items: "scene", group_by: name });
+      novel = structuredClone(project.settings);
+      written = JSON.stringify($state.snapshot(novel));
+      await onSaved();
+      nav?.open(path);
+    } catch (e) {
+      error = failure(e);
+    } finally {
+      outlining = false;
+    }
+  }
 
   // What the previews draw.
   const headings = $derived.by(() => {
@@ -414,7 +453,7 @@
 
 <script lang="ts" module>
   /** The page shown, kept while the app is open. */
-  const lastSection = { id: "book" as "book" | "cover" | "structure" | "scenes" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates" };
+  const lastSection = { id: "book" as "book" | "cover" | "structure" | "series" | "scenes" | "calendar" | "measures" | "typography" | "look" | "gamebook" | "upkeep" | "you" | "appearance" | "text" | "writing" | "shortcuts" | "drive" | "backup" | "updates" };
 </script>
 
 {#snippet group(id: "novel" | "app", title: MessageKey, hint: MessageKey)}
@@ -492,6 +531,23 @@
             ><input type="checkbox" bind:checked={novel.structure.chapter.restartEachPart} /> {t("settings.restart")}</label
           >
         {/if}
+        {#if !novel.gamebook.enabled}
+          <h3>{t("outline.title")}</h3>
+          <p class="hint">{t("outline.settingsHint")}</p>
+          <OutlinePicker language={novel.language} current={outline} busy={outlining} onUse={useOutline} />
+          {#if outline}<button type="button" onclick={() => void flush().then(() => (droppingOutline = true))}>{t("outline.drop")}…</button>{/if}
+          {#if droppingOutline}
+            <OutlineRemove
+              {project}
+              onDone={async () => {
+                novel = structuredClone(project.settings);
+                written = JSON.stringify($state.snapshot(novel));
+                await onSaved();
+              }}
+              onClose={() => (droppingOutline = false)}
+            />
+          {/if}
+        {/if}
       </div>
       <aside class="preview" aria-label={t("settings.previewStructure")}>
         <span class="caption">{t("settings.previewStructure")}</span>
@@ -503,6 +559,12 @@
           {/each}
         </div>
       </aside>
+    {:else if section === "series"}
+      <SeriesPanel {project} before={flush} after={async () => {
+        novel = structuredClone(project.settings);
+        written = JSON.stringify($state.snapshot(novel));
+        await onSaved();
+      }} />
     {:else if section === "scenes"}
       <div class="fields">
         <h3>{t("settings.sceneTemplate")}</h3>
@@ -560,6 +622,8 @@
           {/each}
         </div>
       </aside>
+    {:else if section === "calendar"}
+      <CalendarEditor calendar={novel.calendar} language={novel.language} onChange={(calendar) => (novel.calendar = calendar)} />
     {:else if section === "measures"}
       <div class="fields">
         <h3>{t("settings.pages")}</h3>
@@ -780,6 +844,12 @@
           </div>
         {/if}
         <ThemePicker value={app.settings} set={setApp} />
+        <fieldset class="styles">
+          <legend>{t("essential.legend")}</legend>
+          <label class="check"><input type="radio" name="ui-essential" checked={!app.settings.essential} onchange={() => setEssential(false)} /> {t("essential.full")}</label>
+          <label class="check"><input type="radio" name="ui-essential" checked={app.settings.essential} onchange={() => setEssential(true)} /> {t("essential.only")}</label>
+          <p class="hint">{t("essential.hint")}</p>
+        </fieldset>
         <fieldset class="styles">
           <legend>{t("appearance.style")}</legend>
           <label class="check"><input type="radio" name="ui-style" checked={app.settings.style !== "cards"} onchange={() => setApp({ style: "plain" })} /> {t("appearance.stylePlain")}</label>

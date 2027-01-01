@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { EpubError } from "$lib/core/import/epub";
   import { edgeReveal } from "./edgeReveal.svelte";
   import { withShortcut } from "./formatLabels";
   import { keepInView } from "./keepInView";
@@ -7,7 +8,8 @@
   import { projectKey } from "$lib/platform";
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import { lastPlace, rememberPlace, type Level } from "./lastPlace";
-  import { enclosing, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
+  import { addBook } from "$lib/core/series";
+  import { bookOf, booksOf, enclosing, flatten, firstChapter, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, mayHold, mustSayChapter, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
   import { splitNote } from "$lib/core/frontmatter";
   import type { Lens } from "$lib/core/lenses";
   import { StaleUndoError, type Project, type StructureChange } from "$lib/core/project";
@@ -16,13 +18,13 @@
   import { viewport } from "./viewport.svelte";
   import FormatBar from "./FormatBar.svelte";
   import ManuscriptToolbar from "./ManuscriptToolbar.svelte";
-  import { rebase } from "$lib/core/path";
+  import { isWithin, rebase } from "$lib/core/path";
   import PropertiesPanel from "./PropertiesPanel.svelte";
   import SidePanel from "./SidePanel.svelte";
   import BulkPropertyDialog from "./BulkPropertyDialog.svelte";
   import { columns, layout, width } from "./layout.svelte";
   import Resizer from "./Resizer.svelte";
-  import { markOnly } from "./folding.svelte";
+  import { mark, markOnly } from "./folding.svelte";
   import { inTauri, TauriFs } from "$lib/tauriFs";
   import SceneBlock, { type SceneHandle } from "./SceneBlock.svelte";
   import TreeItem, { type DropPosition } from "./TreeItem.svelte";
@@ -36,6 +38,7 @@
   import NewParagraphDialog from "./NewParagraphDialog.svelte";
   import { panes } from "./panes.svelte";
   import { navigator } from "./navigation";
+  import { names } from "./NamesDialog.svelte";
   import WordImport from "./WordImport.svelte";
   import StatusBar from "./StatusBar.svelte";
   import { textStats } from "$lib/core/stats";
@@ -109,6 +112,30 @@
       void bringIntoView(target);
     }
   });
+
+  /** The scene being read: the one over the upper part of the page, or the one with the cursor. */
+  function sceneOnScreen(): string | null {
+    const box = page?.getBoundingClientRect();
+    if (box) {
+      const line = box.top + Math.min(box.height / 3, 220);
+      for (const el of page!.querySelectorAll<HTMLElement>("[data-scene]")) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line && findIn(tree, el.dataset.scene!)) return el.dataset.scene!;
+      }
+    }
+    return active ?? selected;
+  }
+
+  /** Opens the branches over the scene being read and scrolls the tree to it. */
+  async function showInTree() {
+    const path = sceneOnScreen();
+    if (!path) return;
+    mark(foldScope, flatten(tree).filter((n) => n.path !== path && isWithin(path, n.path)).map((n) => n.path), false);
+    selected = path;
+    active = path;
+    await tick();
+    treeList?.querySelector(`.row[data-path="${CSS.escape(path)}"]`)?.scrollIntoView({ block: "center" });
+  }
 
   /**
    * Scrolls the text to an item picked in the tree and marks its scene, so the tree and the
@@ -246,7 +273,7 @@
     const goal = root.kind === "manuscript" ? project.settings.goals.words : (marks.get(root.path)?.goal ?? 0);
     // A chapter of one scene: the same number is already there under Scene.
     if (!goal && shownScenes.length === 1 && shownScenes[0] === active) return null;
-    const label = root.kind === "manuscript" ? t("level.novel") : (headingMap.get(root.path) ?? root.title).replace(/\n/g, " · ");
+    const label = root.kind === "manuscript" ? t("level.novel") : root.kind === "book" ? root.title : (headingMap.get(root.path) ?? root.title).replace(/\n/g, " · ");
     return { label, words, goal };
   });
   const selectedWords = $derived.by(() => {
@@ -283,7 +310,8 @@
     if (!selected) return null;
     const node = findNode(selected);
     if (!node) return null;
-    if (level === "novel") return tree;
+    // In a series the whole novel is the book.
+    if (level === "novel") return bookOf(tree, node.path) ?? tree;
     if (level === "scene") return node.kind === "scene" ? node : (scenesOf(node)[0] ?? node);
     const kinds: ManuscriptNode["kind"][] = level === "chapter" ? ["chapter", "prologue", "epilogue"] : ["part", "prologue", "epilogue"];
     return enclosing(tree, node.path, kinds) ?? (level === "part" ? enclosing(tree, node.path, ["chapter"]) : null) ?? node;
@@ -464,7 +492,7 @@
     if (gamebook) return;
     const node = selected ? findNode(selected) : null;
     if (node && node.kind === "scene") return addAfter(node.path);
-    const holder = node && node.kind !== "part" ? node : (node?.children.find((c) => c.kind !== "scene") ?? node ?? tree);
+    const holder = firstChapter(node ?? booksOf(tree).at(-1) ?? tree);
     void run(() => project.createScene(holder.path, holder.children.length, t("untitledScene")), "start");
   }
 
@@ -478,11 +506,16 @@
   let wordContinues = $state(false);
   let wordBusy = $state(false);
   let wordError = $state("");
-  const topParts = $derived(tree.children.filter((c) => c.kind === "part"));
+  const series = $derived.by(() => {
+    void rev;
+    return project.settings.structure.books;
+  });
+  /** Where an imported book can go: at the end of a book of the series, or of a part. */
+  const topParts = $derived(series ? booksOf(tree).flatMap((b) => [b, ...b.children.filter((c) => c.kind === "part")]) : tree.children.filter((c) => c.kind === "part"));
   /** The last chapter of the manuscript, which the book's opening text can continue. */
   const lastChapter = $derived.by(() => {
-    const all = (node: ManuscriptNode): ManuscriptNode[] => node.children.flatMap((c) => (c.kind === "scene" ? [] : [...(c.kind === "part" ? [] : [c]), ...all(c)]));
-    return all(tree).at(-1) ?? null;
+    const all = (node: ManuscriptNode): ManuscriptNode[] => node.children.flatMap((c) => (c.kind === "scene" ? [] : [...(c.kind === "part" || c.kind === "book" ? [] : [c]), ...all(c)]));
+    return all(bookOf(tree, wordInto || selected) ?? booksOf(tree).at(-1) ?? tree).at(-1) ?? null;
   });
 
   async function chooseWord() {
@@ -496,12 +529,12 @@
       wordRoles = defaultRoles(content.blocks);
       wordBlanks = defaultBlankLines(content.blocks);
       wordMarks = {};
-      wordInto = "";
+      wordInto = (bookOf(tree, selected) ?? booksOf(tree).at(-1))?.path ?? "";
       wordContinues = false;
       wordError = "";
       word = { content, fileName: file.name };
     } catch (e) {
-      error = t("import.failed", { name: picked || t("import.documents"), message: e instanceof Error ? e.message : String(e) });
+      error = t("import.failed", { name: picked || t("import.documents"), message: e instanceof EpubError ? t(`epub.${e.reason}`) : e instanceof Error ? e.message : String(e) });
     }
   }
 
@@ -514,6 +547,7 @@
       localRev++;
       await onReload();
       word = null;
+      names.afterImport = true;
     } catch (e) {
       wordError = failure(e);
     } finally {
@@ -521,15 +555,25 @@
     }
   }
 
+  /** A new book at the end of the series, with a chapter and a scene. */
+  async function newBook() {
+    await run(async () => {
+      const path = await addBook(project, t("series.newBook", { n: booksOf(tree).length + 1 }), { chapter: t("untitled"), scene: t("untitledScene") });
+      return scenesOf(project.node(path))[0].path;
+    }, "start");
+  }
+
   function newContainer(kind: "chapter" | "part") {
     if (gamebook) return;
     const node = selected ? findNode(selected) : null;
-    let holder: ManuscriptNode = tree;
-    let index = tree.children.length;
+    // In a series, in the book of the selection.
+    const top = bookOf(tree, node?.path ?? null) ?? booksOf(tree).at(-1) ?? tree;
+    let holder: ManuscriptNode = top;
+    let index = top.children.length;
     if (kind === "part") {
       // A part goes after the top-level item holding the selection.
-      const top = node ? tree.children.findIndex((c) => findIn(c, node.path)) : -1;
-      if (top >= 0) index = top + 1;
+      const at = node ? top.children.findIndex((c) => findIn(c, node.path)) : -1;
+      if (at >= 0) index = at + 1;
     } else if (node) {
       // A chapter goes after the selected one, in the same part; with a part (or a scene loose
       // in it) selected, at the end of that part.
@@ -550,7 +594,7 @@
         const chapter = await project.createContainer(part, 0, t("untitled"));
         return project.createScene(chapter, 0, t("untitledScene"));
       }
-      const created = await project.createContainer(holder.path, index, t("untitled"));
+      const created = await project.createContainer(holder.path, index, t("untitled"), mustSayChapter(holder, project.settings) ? "chapter" : undefined);
       return project.createScene(created, 0, t("untitledScene"));
     }, "start");
   }
@@ -627,11 +671,12 @@
     const targetNode = findNode(target);
     if (!targetNode) return;
     if (position === "inside" && targetNode.kind !== "scene") {
+      if (!mayHold(targetNode, findNode(source), project.settings)) return;
       void run(() => project.move(source, target, targetNode.children.length));
       return;
     }
     const parent = parentOf(tree, target);
-    if (!parent) return;
+    if (!parent || !mayHold(parent, findNode(source), project.settings)) return;
     const siblings = parent.children.filter((c) => c.path !== source);
     const index = siblings.findIndex((c) => c.path === target) + (position === "after" ? 1 : 0);
     void run(() => project.move(source, parent.path, index));
@@ -755,7 +800,8 @@
     const node = findNode(path);
     if (!node) return;
     if (node.kind === "scene") return addAfter(path);
-    void run(() => project.createScene(node.path, node.children.length, t("untitledScene")), "start");
+    const holder = node.kind === "book" ? firstChapter(node) : node;
+    void run(() => project.createScene(holder.path, holder.children.length, t("untitledScene")), "start");
   }
 
   function menuRename(path: string) {
@@ -881,6 +927,7 @@
           <div class="caption-row">
             <span class="caption" id="tree-add">{gamebook ? "" : t("tree.add")}</span>
             <span class="fold">
+              <button class="icon-only" title={t("tip.reveal")} aria-label={t("tree.reveal")} onclick={() => void showInTree()}><Icon name="focus" /></button>
               <button class="icon-only" title={t("tip.foldAll")} aria-label={t("tree.foldAll")} onclick={() => markOnly(foldScope, containers(tree))}><Icon name="collapse" /></button>
               <button class="icon-only" title={t("tip.unfoldAll")} aria-label={t("tree.unfoldAll")} onclick={() => markOnly(foldScope, [])}><Icon name="expand" /></button>
             </span>
@@ -889,6 +936,9 @@
           <div class="add">
             <button title={withShortcut(t("tip.newScene"), "newScene")} aria-label={t("tree.newScene")} onclick={newScene}><Icon name="scene" /><span>{t("level.scene")}</span></button>
             <button title={withShortcut(t("tip.newChapter"), "newChapter")} aria-label={t("tree.newChapter")} onclick={() => newContainer("chapter")}><Icon name="chapter" /><span>{t("level.chapter")}</span></button>
+            {#if series}
+              <button title={t("tip.newBook")} aria-label={t("tree.newBook")} onclick={newBook}><Icon name="novel" /><span>{t("level.book")}</span></button>
+            {/if}
             {#if project.settings.structure.parts}
               <button title={t("tip.newPart")} aria-label={t("tree.newPart")} onclick={() => newContainer("part")}><Icon name="part" /><span>{t("level.part")}</span></button>
             {/if}
@@ -979,13 +1029,13 @@
     >
       {#snippet footer(book: ImportedBook)}
         <div class="word-where">
-          {#if topParts.length && !book.hasParts}
+          {#if topParts.some((c) => c.kind === "book" || !book.hasParts)}
             <label
               >{t("import.where")}
               <select bind:value={wordInto}>
-                <option value="">{t("import.where.end")}</option>
-                {#each topParts as part (part.path)}
-                  <option value={part.path}>{t("import.where.part", { part: part.title })}</option>
+                {#if !series}<option value="">{t("import.where.end")}</option>{/if}
+                {#each topParts.filter((c) => c.kind === "book" || !book.hasParts) as part (part.path)}
+                  <option value={part.path}>{part.kind === "book" ? t("import.where.book", { book: part.title }) : t("import.where.part", { part: part.title })}</option>
                 {/each}
               </select>
             </label>
@@ -1057,6 +1107,7 @@
       bind:lens
       bind:moreOpen
       parts={project.settings.structure.parts}
+      books={series}
       {fullscreen}
       {raw}
       onToggleFullscreen={toggleFullscreen}

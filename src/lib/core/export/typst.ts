@@ -88,7 +88,7 @@ export function bookToTypst(book: Book, opts: DocxSettings, labels: { words: str
 
   emit(`// Made by Dante from the manuscript of ${str(title)}. Edit the novel, not this file.`);
   emit(`#set document(title: ${str(title)}, author: (${book.authors.map((a) => `${str(a)},`).join(" ")}))`);
-  emit(`#set page(width: ${cm(width)}, height: ${cm(height)}, margin: (top: ${cm(m.top)}, bottom: ${cm(m.bottom)}, left: ${cm(m.left)}, right: ${cm(m.right)}), header: none, footer: none)`);
+  emit(`#set page(width: ${cm(width)}, height: ${cm(height)}, margin: (top: ${cm(m.top)}, bottom: ${cm(m.bottom)}, ${opts.facing ? "inside" : "left"}: ${cm(m.left)}, ${opts.facing ? "outside" : "right"}: ${cm(m.right)})${opts.facing ? ", binding: left" : ""}, header: none, footer: none)`);
   emit(`#set text(font: ${fonts(opts.font)}, size: ${size}pt, lang: ${str(book.language.slice(0, 2) || "en")}, hyphenate: ${typeset}, top-edge: "ascender", bottom-edge: "descender")`);
   // A gamebook's paragraphs have their own alignment, indent and space after.
   const gx = book.gamebook;
@@ -124,10 +124,16 @@ export function bookToTypst(book: Book, opts: DocxSettings, labels: { words: str
   const picture = coverImage ? `, background: image(${str("/" + coverImage)}, width: 100%, height: 100%, fit: "cover")` : "";
   if (coverSvg) emit(`#page(margin: 0pt, header: none, footer: none${picture}, image(bytes(${str(coverSvg)}), format: "svg", width: 100%, height: 100%, fit: "cover"))`);
 
+  // On facing pages a right-hand page may leave the one before it blank: truly blank, no header.
+  const toRight = opts.facing && opts.rightPage;
+  const breakTo = (right: boolean) => emit(right ? `#[#set page(header: none, footer: none);#pagebreak(weak: true, to: "odd")]` : "#pagebreak(weak: true)");
+
   // Front matter: title page, dedication, epigraph, each on its own page.
   let pages = 0;
   const page = (content: () => void) => {
-    if (pages++) emit("#pagebreak()");
+    if (opts.facing) breakTo(true);
+    else if (pages) emit("#pagebreak()");
+    pages++;
     content();
   };
   if (opts.titlePage) {
@@ -172,13 +178,14 @@ export function bookToTypst(book: Book, opts: DocxSettings, labels: { words: str
 
   // The novel: the header and page numbers start here, from page 1 in a typeset book.
   const surname = surnames(book.authors);
-  const header = !opts.header
-    ? "none"
-    : typeset
-      ? `align(center, text(size: 0.85em, style: "italic", ${str(title)}))`
-      : `align(right, ${str(`${surname} / ${title.toUpperCase()} / `)} + context counter(page).display())`;
+  const centred = (text: string) => `align(center, text(size: 0.85em, style: "italic", ${str(text)}))`;
+  const odd = typeset ? centred(title) : `align(right, ${str(`${surname} / ${title.toUpperCase()} / `)} + context counter(page).display())`;
+  // On facing pages the left one mirrors the right one; a typeset book has the author there.
+  const even = typeset ? centred(book.author || title) : `align(left, context counter(page).display() + ${str(` / ${surname} / ${title.toUpperCase()}`)})`;
+  const header = !opts.header ? "none" : opts.facing ? `context if calc.odd(here().page()) { ${odd} } else { ${even} }` : odd;
   const footer = typeset ? `align(center, text(size: 0.85em, context counter(page).display()))` : "none";
   emit("");
+  if (opts.facing) breakTo(true);
   // A new page setting always starts a new page.
   emit(`#set page(header: ${header}, footer: ${footer})`);
   if (typeset) emit(`#counter(page).update(1)`);
@@ -195,12 +202,12 @@ export function bookToTypst(book: Book, opts: DocxSettings, labels: { words: str
     if (parts.lines.length) emit(`#separator[${lines(parts.lines.join("\n"))}]`);
     blank(parts.after);
   };
-  const separate = (separator: Separator): boolean => {
+  const separate = (separator: Separator, right = false): boolean => {
     if (!started) return true;
     if (separator === "blankLine") blank(1);
     if (separator === "twoBlankLines") blank(2);
     if (separator === "characters") characters();
-    if (separator === "pageBreak") emit("#pagebreak(weak: true)");
+    if (separator === "pageBreak") breakTo(right && toRight);
     return separator === "pageBreak";
   };
   const heading = (level: number, text: string, newPage: boolean, part = false) => {
@@ -263,16 +270,16 @@ export function bookToTypst(book: Book, opts: DocxSettings, labels: { words: str
   };
   const entry = (e: BookEntry) => {
     if (e.kind === "part") {
-      heading(1, e.heading, separate(opts.partBreak), true);
+      heading(1, e.heading, separate(opts.partBreak, true), true);
       started = true;
       return;
     }
     if (e.heading) {
-      heading(chapterLevel, e.heading, separate(opts.chapterBreak));
+      heading(chapterLevel, e.heading, separate(opts.chapterBreak, true));
       started = true;
     }
     e.scenes.forEach((scene, i) => {
-      if (started && (i > 0 || !e.heading)) separate(i > 0 ? opts.sceneBreak : opts.chapterBreak);
+      if (started && (i > 0 || !e.heading)) separate(i > 0 ? opts.sceneBreak : opts.chapterBreak, i === 0);
       started = true;
       if (scene.heading && book.gamebook) {
         const gx = book.gamebook;
@@ -288,7 +295,8 @@ export function bookToTypst(book: Book, opts: DocxSettings, labels: { words: str
   // Back matter, each on its own page.
   const backPage = (label: string, text: string) => {
     if (!text.trim()) return;
-    emit("#pagebreak()");
+    if (toRight) breakTo(true);
+    else emit("#pagebreak()");
     if (opts.headings.chapter.top > 0) emit(`#v(${cm(opts.headings.chapter.top)})`);
     emit(`#heading(level: ${chapterLevel}, outlined: false)[#${str(label)}]`);
     for (const p of paragraphs(text)) emit(`${lines(p)}\n`);

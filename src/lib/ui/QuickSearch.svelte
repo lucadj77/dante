@@ -53,6 +53,8 @@
 
   function runCommand(command: { run: () => void }) {
     query = "";
+    // The panel closes before the effect above can run: a command done is not searched again.
+    lastQuery = "";
     p.onOpened?.();
     command.run();
   }

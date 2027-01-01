@@ -8,7 +8,7 @@ export interface PickedFile {
 }
 
 /**
- * Asks for a document to import (Word, OpenDocument, RTF, Markdown or plain text): with
+ * Asks for a document to import (Word, OpenDocument, EPUB, RTF, Markdown or plain text): with
  * the system's dialog in the app, with the browser's file picker elsewhere. Null when the
  * writer picks nothing.
  */

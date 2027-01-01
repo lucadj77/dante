@@ -455,6 +455,10 @@ html[data-width="narrow"] .workspace > nav [data-section="more"] {
 html[data-width="narrow"] .workspace > nav {
   justify-content: space-around;
 }
+/* The notices stay clear of the sections and of the counts, or they take their taps. */
+html[data-width="narrow"]:has(.workspace) :is(.update, .gamebook-error) {
+  bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
 .more-backdrop {
   position: fixed;
   inset: 0;

@@ -90,8 +90,12 @@
 
   const headingMap = headings(project.manuscript, project.settings);
 
+  /** In a series the books stand at the top, and nothing else does. */
+  const series = project.settings.structure.books;
+  const movingBooks = sources.every((s) => findNode(project.manuscript, s)?.kind === "book");
+
   function manuscriptRows(): Row[] {
-    const rows: Row[] = [{ path: manuscriptRoot, label: t("section.manuscript"), depth: 0, icon: "manuscript", scene: false, disabled: false }];
+    const rows: Row[] = [{ path: manuscriptRoot, label: t("section.manuscript"), depth: 0, icon: "manuscript", scene: false, disabled: series && !movingBooks }];
     const walk = (node: ManuscriptNode, depth: number) => {
       for (const child of node.children) {
         const scene = child.kind === "scene";
@@ -101,9 +105,9 @@
           path: child.path,
           label: (headingMap.get(child.path) ?? child.title).replace(/\n/g, " · "),
           depth,
-          icon: scene ? "scene" : child.kind === "part" ? "part" : "chapter",
+          icon: scene ? "scene" : child.kind === "book" ? "novel" : child.kind === "part" ? "part" : "chapter",
           scene,
-          disabled: blocked(child.path),
+          disabled: blocked(child.path) || (series && movingBooks && child.kind !== "book"),
         });
         if (!scene) walk(child, depth + 1);
       }
@@ -140,6 +144,7 @@
   const choices = $derived.by((): Where[] => {
     if (!ordered || !pickedRow) return [];
     if (pickedRow.path === manuscriptRoot) return ["start", "end"];
+    if (series && findNode(project.manuscript, pickedRow.path)?.kind === "book") return movingBooks ? ["before", "after"] : ["start", "end"];
     if (pickedRow.scene || isSource(pickedRow.path)) return ["before", "after"];
     return ["start", "end", "before", "after"];
   });
@@ -150,6 +155,7 @@
     if (!ordered) return;
     if (row.scene || isSource(row.path)) where = "after";
     else if (row.path === manuscriptRoot) where = "end";
+    else if (series && findNode(project.manuscript, row.path)?.kind === "book") where = movingBooks ? "after" : "end";
     else where = containers && row.depth > 0 ? "after" : "end";
   }
 

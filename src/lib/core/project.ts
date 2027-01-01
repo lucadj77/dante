@@ -1,4 +1,10 @@
 import type { ProjectFs } from "./fs";
+import { dateDef, missingDates } from "./ages";
+import { outlineDef, outlineProperty, type OutlineId } from "./moments";
+import { propertyDef, withDef } from "./properties";
+import { withoutLink } from "./relations";
+import { noteTitle } from "./notes";
+import { renamer } from "./calendar";
 import { readProperties, renameProperty, replaceBody, splitNote, writeProperties, type Properties } from "./frontmatter";
 import {
   enclosing,
@@ -7,6 +13,7 @@ import {
   folderNotePath,
   GOAL,
   loadManuscript,
+  mustSayChapter,
   NUMBERED,
   parentOf,
   scenesOf,
@@ -40,7 +47,7 @@ import * as gamebook from "./projectGamebook";
 import type { GamebookOperation } from "./projectGamebook";
 export type { GamebookOperation } from "./projectGamebook";
 import type { TextSize } from "./sessions";
-import { rewriteLinks } from "./wikilinks";
+import { linkTarget, readableLinks, rewriteLinks } from "./wikilinks";
 import { findConflicts, mergeAsRevisions, type ConflictCopy } from "./conflicts";
 import { today } from "./critic";
 import { isView, parseView, serializeView, starterViews, VIEW_EXT, type ViewSpec } from "./views";
@@ -183,6 +190,7 @@ export class Project {
       const { structure, export: exp } = settings;
       settings.structure = {
         ...merged.structure,
+        books: structure.books,
         parts: structure.parts,
         part: { ...merged.structure.part, label: structure.part.label },
         chapter: { ...merged.structure.chapter, label: structure.chapter.label },
@@ -329,8 +337,27 @@ export class Project {
 
   async saveSettings(settings: NovelSettings): Promise<void> {
     const previous = (await this.fs.exists(SETTINGS_FILE)) ? await this.fs.readText(SETTINGS_FILE) : "";
+    await this.renameDates(settings);
     await this.fs.writeText(SETTINGS_FILE, serializeSettings(settings, previous));
     await this.reload();
+  }
+
+  /** A month or an era that changes name changes it in the dates of the notes too. */
+  private async renameDates(settings: NovelSettings): Promise<void> {
+    const rename = renamer(this.settings.calendar, settings.calendar);
+    if (!rename) return;
+    await this.beforeMove?.();
+    const dates = Object.entries(settings.properties).filter(([, def]) => def.kind === "date").map(([name]) => name.toLowerCase());
+    for (const path of this.files.filter(isMarkdown)) {
+      const text = await this.fs.readText(path);
+      const changes: Properties = {};
+      for (const [key, value] of Object.entries(readProperties(text))) {
+        if (!dates.includes(key.toLowerCase()) || typeof value !== "string") continue;
+        const written = rename(value);
+        if (written) changes[key] = written;
+      }
+      if (Object.keys(changes).length) await this.fs.writeText(path, writeProperties(text, changes));
+    }
   }
 
   node(path: string): ManuscriptNode {
@@ -528,6 +555,23 @@ export class Project {
     return this.createNote(dir, title, text);
   }
 
+  /** Other names for a note, added to those it has. */
+  async addAliases(path: string, names: string[]): Promise<void> {
+    const properties = readProperties(await this.fs.readText(path));
+    const key = "alias" in properties && !("aliases" in properties) ? "alias" : "aliases";
+    const have = (Array.isArray(properties[key]) ? (properties[key] as unknown[]) : properties[key] ? [properties[key]] : []).map(String);
+    const taken = new Set([noteTitle(path), ...have].map((n) => n.toLowerCase()));
+    const added = names.filter((n) => !taken.has(n.toLowerCase()));
+    if (added.length) await this.setProperties(path, { [key]: [...have, ...added] });
+  }
+
+  /** Capitalised words of the text not to propose as names again. */
+  async ignoreNames(names: string[]): Promise<void> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    settings.ignored_names = [...new Set([...settings.ignored_names, ...names])];
+    await this.saveSettings(settings);
+  }
+
   /** Adds, changes or (with null) removes a note type. Notes keep what they say. */
   async setType(id: string, type: NoteType | null): Promise<void> {
     const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
@@ -594,6 +638,130 @@ export class Project {
   async addSceneProperty(name: string, value: unknown): Promise<void> {
     const path = await this.ensureSceneTemplate();
     await this.setProperties(path, { [name]: value });
+  }
+
+  /**
+   * Takes a story outline: its moments become the values of a list property every scene is
+   * offered, and scenes keep the moments they had. Returns the property's name.
+   */
+  async useOutline(id: OutlineId): Promise<string> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    const name = outlineProperty(settings);
+    settings.properties = withDef(settings.properties, name, outlineDef(id, settings.language));
+    await this.saveSettings(settings);
+    if (!Object.keys(await this.sceneProperties()).some((k) => k.toLowerCase() === name.toLowerCase())) await this.addSceneProperty(name, []);
+    await this.reload();
+    return name;
+  }
+
+  /**
+   * Makes ready the dates the ages are counted from: defined as dates, suggested on the cards
+   * of the type and offered to every scene. What is there already is left alone.
+   */
+  async prepareAges(typeId: string, names: { date: string; birth: string; death: string }): Promise<void> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    for (const name of missingDates(settings, [names.date, names.birth, names.death])) settings.properties = withDef(settings.properties, name, dateDef());
+    const type = settings.types[typeId];
+    const has = (list: string[], name: string) => list.some((n) => n.toLowerCase() === name.toLowerCase());
+    if (type) for (const name of [names.birth, names.death]) if (!has(type.properties, name)) type.properties.push(name);
+    await this.saveSettings(settings);
+    if (!has(Object.keys(await this.sceneProperties()), names.date)) await this.addSceneProperty(names.date, "");
+    await this.reload();
+  }
+
+  /**
+   * Ties a card to another with a link in the property `name`, next to those it has. With
+   * `back` the other card says what it is to the first, with the same name or its own.
+   */
+  async addRelation(from: string, name: string, to: string, back = ""): Promise<void> {
+    const items = [await this.tie(from, name, to)];
+    if (back.trim()) items.push(await this.tie(to, back, from));
+    const changed = items.filter((i) => i !== null);
+    if (changed.length) await this.setPropertiesEach(changed);
+  }
+
+  private async tie(from: string, name: string, to: string): Promise<{ path: string; changes: Properties } | null> {
+    const properties = await this.properties(from);
+    const key = Object.keys(properties).find((k) => k.toLowerCase() === name.trim().toLowerCase()) ?? name.trim();
+    if (!key || RESERVED_PROPERTIES.includes(key.toLowerCase())) throw new Error(`The property "${key}" cannot hold a relation`);
+    const target = linkTarget(to, from, this.files);
+    const link = target === noteTitle(to) ? `[[${target}]]` : `[[${target}|${noteTitle(to)}]]`;
+    const value = properties[key];
+    const have = (Array.isArray(value) ? value : value ? [value] : []).map(String);
+    return have.includes(link) ? null : { path: from, changes: { [key]: have.length ? [...have, link] : link } };
+  }
+
+  /** Takes a tie off: the links to the other card in the property `name`; `both` from either side. */
+  async removeRelation(from: string, name: string, to: string, both = false): Promise<void> {
+    const index = await this.index();
+    const items: { path: string; changes: Properties }[] = [];
+    for (const [one, other] of both ? [[from, to], [to, from]] : [[from, to]]) {
+      for (const [key, value] of Object.entries(await this.properties(one))) if (key.toLowerCase() === name.toLowerCase()) items.push({ path: one, changes: { [key]: withoutLink(value, one, other, index) } });
+    }
+    await this.setPropertiesEach(items);
+  }
+
+  /**
+   * Makes the cards given the members of a group: a value of `property`, which becomes a
+   * list if it is not defined. `was` is the group's value before, to rename it or, with no
+   * members, to take it apart. Cards outside `among` are left alone.
+   */
+  async setCircle(property: string, was: string, name: string, members: string[], among: string[]): Promise<void> {
+    if (!property.trim() || RESERVED_PROPERTIES.includes(property.trim().toLowerCase())) throw new Error(`The property "${property}" cannot hold a group`);
+    const def = propertyDef(this.settings.properties, property);
+    if (!def) await this.saveSettings({ ...this.settings, properties: withDef(this.settings.properties, property, { kind: "list", values: [], note_type: "" }) });
+    const plain = (v: unknown) => readableLinks(String(v)).trim().toLowerCase();
+    // A group that is a link to a card stays one, unless it changes name.
+    const value = was && plain(was) === name.trim().toLowerCase() ? was : def?.kind === "link" ? `[[${name.trim()}]]` : name.trim();
+    const items: { path: string; changes: Properties }[] = [];
+    for (const path of among) {
+      const properties = await this.properties(path);
+      const key = Object.keys(properties).find((k) => k.toLowerCase() === property.toLowerCase()) ?? property;
+      const old = properties[key];
+      const have = Array.isArray(old) ? old : old === undefined || old === null || old === "" ? [] : [old];
+      const mine = have.some((v) => plain(v) === plain(value) || (!!was && plain(v) === plain(was)));
+      const member = members.includes(path);
+      if (!mine && !member) continue;
+      const rest = have.filter((v) => plain(v) !== plain(value) && (!was || plain(v) !== plain(was)));
+      const next = member ? [...rest, value] : rest;
+      const written = !next.length ? undefined : !def || def.kind === "list" || next.length > 1 || Array.isArray(old) ? next : next[0];
+      if (JSON.stringify(written) !== JSON.stringify(old)) items.push({ path, changes: { [key]: written } });
+    }
+    await this.setPropertiesEach(items);
+  }
+
+  /** How many scenes have a moment of the outline in use. */
+  async outlineScenes(): Promise<number> {
+    return (await this.scenesWith(outlineProperty(this.settings))).length;
+  }
+
+  /** The scenes with a property, and the name as each writes it. */
+  private async scenesWith(name: string): Promise<{ path: string; changes: Properties }[]> {
+    const out: { path: string; changes: Properties }[] = [];
+    for (const scene of scenesOf(this.manuscript)) {
+      const key = Object.keys(await this.properties(scene.path)).find((k) => k.toLowerCase() === name.toLowerCase());
+      if (key) out.push({ path: scene.path, changes: { [key]: undefined } });
+    }
+    return out;
+  }
+
+  /**
+   * Gives up the story outline: its property is no longer defined nor offered to the scenes.
+   * With `clear` the moments given to the scenes go too; otherwise they stay as written, and
+   * taking an outline again finds them.
+   */
+  async removeOutline(clear: boolean): Promise<void> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    const name = outlineProperty(settings);
+    if (clear) {
+      await this.beforeMove?.();
+      await this.setPropertiesEach(await this.scenesWith(name));
+    }
+    const offered = Object.keys(await this.sceneProperties()).find((k) => k.toLowerCase() === name.toLowerCase());
+    if (offered) await this.setProperties(this.sceneTemplatePath(), { [offered]: undefined });
+    settings.properties = withDef(settings.properties, name, null);
+    await this.saveSettings(settings);
+    await this.reload();
   }
 
   /** View files in the Views folder, by name. */
@@ -932,10 +1100,15 @@ export class Project {
         fields: view.fields.map(swap),
         date: swap(view.date),
         end: swap(view.end),
+        birth: swap(view.birth),
+        death: swap(view.death),
+        circles: swap(view.circles),
+        relations: view.relations.map(swap),
       };
       if (serializeView(next) !== serializeView(view)) await this.fs.writeText(path, serializeView(next));
     }
     const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    settings.property_order = settings.property_order.map(swap);
     const key = Object.keys(settings.properties).find(same);
     if (key) {
       settings.properties = Object.fromEntries(Object.entries(settings.properties).map(([k, v]) => [k === key ? to : k, v]));
@@ -957,6 +1130,13 @@ export class Project {
   /** Puts `path` at `index` among the children of `parentPath`. */
   async move(path: string, parentPath: string, index: number): Promise<string> {
     return this.tracked("move", () => this.moveNow(path, parentPath, index));
+  }
+
+  /** Renames folders and files as given, all at once, fixing links, snapshots and history. */
+  async moveAll(moves: Move[]): Promise<(path: string) => string> {
+    const moved = await this.apply(moves);
+    this.forgetChange();
+    return moved;
   }
 
   private async moveNow(path: string, parentPath: string, index: number): Promise<string> {
@@ -1281,7 +1461,7 @@ export class Project {
 
     await this.writeKeptHalf(path, before, after);
     // At the top of a manuscript with parts, a folder reads as a part unless it says otherwise.
-    const kind = holder.kind === "manuscript" && this.settings.structure.parts ? "chapter" : undefined;
+    const kind = mustSayChapter(holder, this.settings) ? "chapter" : undefined;
     const newChapter = await this.createContainer(holder.path, chapterIndex + 1, chapterTitle, kind);
     const first = await this.createScene(newChapter, 0, sceneTitle, after);
     // Renumbering can rename folders, so positions are looked up again at each step.
@@ -1548,8 +1728,28 @@ export class Project {
     this.steps?.push({ moves, texts });
     await this.reload();
     const moved = (path: string) => renames.get(path) ?? moves.reduce((p, m) => rebase(p, m.from, m.to), path);
+    await this.moveInViews(moved, texts);
     this.onMoved?.(moved);
     return moved;
+  }
+
+  /** Views that name notes and folders by their paths follow them. */
+  private async moveInViews(moved: (path: string) => string, texts: Rewrite[]): Promise<void> {
+    for (const path of this.views) {
+      const old = await this.fs.readText(path);
+      const view = parseView(old);
+      const next: ViewSpec = {
+        ...view,
+        source: view.source.map(moved),
+        order: view.order.map(moved),
+        only_cards: view.only_cards.map(moved),
+        places: Object.fromEntries(Object.entries(view.places).map(([p, at]) => [moved(p), at])),
+      };
+      const now = serializeView(next);
+      if (now === serializeView(view)) continue;
+      await this.fs.writeText(path, now);
+      texts.push({ path, old, now });
+    }
   }
 }
 

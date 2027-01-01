@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Properties } from "$lib/core/frontmatter";
   import { canRenameProperty, type Project } from "$lib/core/project";
-  import { KIND_ICONS, propertyDef, withDef, type PropertyDef } from "$lib/core/properties";
+  import { inOrder, KIND_ICONS, mergeOrder, propertyDef, withDef, type PropertyDef } from "$lib/core/properties";
   import { dotLegend, dotProperty, treeMarks, type DotValue } from "$lib/core/statistics";
   import type { MessageKey } from "$lib/i18n";
   import { t } from "$lib/state.svelte";
@@ -21,6 +21,9 @@
     onUpdate: (changes: Properties) => Promise<void>;
     onChanged: () => Promise<void>;
     onError: (message: string) => void;
+    /** The rows are being put in order instead of filled in. */
+    sorting?: boolean;
+    onSorted?: () => void;
   }
   let p: Props = $props();
 
@@ -83,11 +86,75 @@
     }
   }
 
-  const rows = $derived([...p.entries.map(([k, v]) => ({ key: k, value: v, offered: false })), ...(p.offered ?? []).map((k) => ({ key: k, value: "" as unknown, offered: true }))]);
+  /** The order as just changed here: the project's settings are not followed on their own. */
+  let order = $state.raw<string[] | null>(null);
+  const all = $derived([...p.entries.map(([k, v]) => ({ key: k, value: v, offered: false })), ...(p.offered ?? []).map((k) => ({ key: k, value: "" as unknown, offered: true }))]);
+  const rows = $derived(inOrder(all, (r) => r.key, order ?? p.project.settings.property_order));
+
+  async function reorder(next: string[]) {
+    order = next;
+    await save({ ...p.project.settings, property_order: next });
+    order = null;
+  }
+  function move(from: number, to: number) {
+    const names = rows.map((r) => r.key);
+    if (from < 0 || to < 0 || from === to || to >= names.length) return;
+    names.splice(to, 0, ...names.splice(from, 1));
+    void reorder(mergeOrder(p.project.settings.property_order, names));
+  }
+  const alphabetical = () => void reorder(mergeOrder(p.project.settings.property_order, rows.map((r) => r.key).sort((a, b) => a.localeCompare(b))));
+  let dragging = $state(-1);
+  let over = $state(-1);
+
+  /** With many properties, a field finds one by its name. */
+  const MANY = 8;
+  let wanted = $state("");
+  const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const shown = $derived(wanted.trim() && rows.length > MANY ? rows.filter((r) => plain(r.key).includes(plain(wanted.trim()))) : rows);
 </script>
 
+{#if p.sorting}
+  <p class="hint">{t("property.sortHint")}</p>
+  <ol class="sort">
+    {#each rows as row, i (row.key)}
+      <li
+        draggable="true"
+        class:over={over === i && dragging !== i}
+        ondragstart={(e) => {
+          dragging = i;
+          e.dataTransfer?.setData("text/plain", row.key);
+        }}
+        ondragover={(e) => {
+          if (dragging < 0) return;
+          e.preventDefault();
+          over = i;
+        }}
+        ondrop={(e) => {
+          e.preventDefault();
+          move(dragging, i);
+          dragging = over = -1;
+        }}
+        ondragend={() => (dragging = over = -1)}
+      >
+        <span class="grip" aria-hidden="true">⠿</span>
+        <span class="name">{row.key}</span>
+        <button type="button" disabled={i === 0} aria-label={t("property.up", { name: row.key })} onclick={() => move(i, i - 1)}>↑</button>
+        <button type="button" disabled={i === rows.length - 1} aria-label={t("property.down", { name: row.key })} onclick={() => move(i, i + 1)}>↓</button>
+      </li>
+    {/each}
+  </ol>
+  <div class="sort-actions">
+    <button type="button" onclick={alphabetical}>{t("property.sortAlpha")}</button>
+    {#if (order ?? p.project.settings.property_order).length}<button type="button" onclick={() => void reorder([])}>{t("property.sortReset")}</button>{/if}
+    <button type="button" class="primary" onclick={() => p.onSorted?.()}>{t("property.sortDone")}</button>
+  </div>
+{:else}
+{#if rows.length > MANY}
+  <input class="find" type="search" bind:value={wanted} placeholder={t("property.filter")} aria-label={t("property.filter")} />
+  {#if !shown.length}<p class="hint">{t("property.filterNone")}</p>{/if}
+{/if}
 <dl>
-  {#each rows as row (row.key)}
+  {#each shown as row (row.key)}
     {@const def = propertyDef(p.project.settings.properties, row.key)}
     {@const kind = def ? t(`property.kind.${def.kind}` as MessageKey) : t("property.free")}
     <div class="prop" class:offered={row.offered}>
@@ -122,8 +189,49 @@
     </div>
   {/each}
 </dl>
+{/if}
 
 <style>
+  .hint {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .find {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .sort {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+  }
+  .sort li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 13px;
+    cursor: grab;
+    border-top: 2px solid transparent;
+  }
+  .sort li.over {
+    border-top-color: var(--accent);
+  }
+  .sort .name {
+    flex: 1;
+  }
+  .sort button {
+    padding: 1px 8px;
+  }
+  .grip {
+    color: var(--text-muted);
+  }
+  .sort-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
   dl {
     margin: 0;
   }

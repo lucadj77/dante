@@ -48,7 +48,9 @@ export function writeProperties(text: string, changes: Properties): string {
   const doc = parseDocument(parts.frontmatter ?? "");
   if (doc.errors.length > 0) throw new Error("The note's frontmatter is not valid YAML");
   for (const [key, value] of Object.entries(changes)) {
-    if (value === undefined) doc.delete(key);
+    if (value === undefined) {
+      if (doc.has(key)) doc.delete(key);
+    }
     else doc.set(key, value);
   }
   const empty = doc.contents === null || (doc.toJS() && Object.keys(doc.toJS()).length === 0);

@@ -65,6 +65,10 @@ export const layout = {
   get widths() {
     return kept.widths;
   },
+  /** The right panel as it is kept for a window with room for it. */
+  get keptRight() {
+    return kept.right;
+  },
 };
 
 /** Closes the panels open over the text, if any. */
@@ -89,6 +93,12 @@ export function toggle(key: "wideNav" | "left" | "right") {
     return;
   }
   kept[key] = !kept[key];
+  save();
+}
+
+/** Shows or hides the right panel where it sits beside the text. */
+export function keepRight(shown: boolean) {
+  kept.right = shown;
   save();
 }
 

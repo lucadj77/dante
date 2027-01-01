@@ -60,7 +60,7 @@
   {#if p.selected > 0}
     <span class="item"><span class="what">{t("status.selected")}</span> {amount(p.selected, 0)}</span>
   {/if}
-  {#if p.view}
+  {#if p.view && !app.settings.essential}
     <span class="item"><span class="what label" title={p.view.label}>{p.view.label}</span> {amount(p.view.words, p.view.goal)}</span>
   {/if}
   <span class="item" data-tip={tu("tip.status.today", p.unit)}>
@@ -90,7 +90,7 @@
       <button class="small icon-only" aria-label={t("help.close")} onclick={dismissSprint}>×</button>
     </span>
   {/if}
-  {#if !sprint.running}
+  {#if !sprint.running && !app.settings.essential}
     <div class="sprint-start">
       <button class="small" aria-expanded={choosing} title={tu("tip.sprint", p.unit)} onclick={() => {
           target = remembered() || "";

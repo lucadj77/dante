@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app, appearance, saveAppSettings, t, zoom } from "$lib/state.svelte";
+  import { setEssential } from "./essential";
   import Icon from "./Icon.svelte";
   import { panes, SCENE_SHEETS, toggleSceneSheets } from "./panes.svelte";
   import { LENSES, type Lens } from "$lib/core/lenses";
@@ -20,6 +21,8 @@
     moreOpen: boolean;
     /** The novel has parts, so they can be shown one at a time. */
     parts: boolean;
+    /** A series: the whole novel is one of its books. */
+    books?: boolean;
     fullscreen: boolean;
     /** The text is shown as Markdown. */
     raw: boolean;
@@ -28,14 +31,14 @@
     /** Reads aloud from the cursor of the scene being written; absent when no scene has it. */
     onReadAloud?: () => void;
   }
-  let { level = $bindable(), focusMode = $bindable(), typewriter = $bindable(), lens = $bindable(), moreOpen = $bindable(), parts, fullscreen, raw, onToggleFullscreen, onToggleRaw, onReadAloud }: Props = $props();
+  let { level = $bindable(), focusMode = $bindable(), typewriter = $bindable(), lens = $bindable(), moreOpen = $bindable(), parts, books = false, fullscreen, raw, onToggleFullscreen, onToggleRaw, onReadAloud }: Props = $props();
 </script>
 
-<div class="toolbar" role="toolbar">
+<div class="toolbar" class:essential={app.settings.essential} role="toolbar">
   <div class="segmented" role="group" aria-label={t("toolbar.show")}>
     {#each ["scene", "chapter", "part", "novel"] as const as l (l)}
       {#if l !== "part" || parts}
-        <button aria-pressed={level === l} title={t(`tip.level.${l}`)} onclick={() => (level = l)}><Icon name={l} /><span class="label">{t(`level.${l}`)}</span></button>
+        <button aria-pressed={level === l} title={t(books && l === "novel" ? "tip.level.book" : `tip.level.${l}`)} onclick={() => (level = l)}><Icon name={l} /><span class="label">{t(books && l === "novel" ? "level.book" : `level.${l}`)}</span></button>
       {/if}
     {/each}
   </div>
@@ -118,6 +121,10 @@
         >
         <button role="menuitemcheckbox" aria-checked={raw} title={t("tip.raw")} onclick={() => { moreOpen = false; onToggleRaw(); }}
           ><span class="tick">{raw ? "✓" : ""}</span><Icon name="raw" />{t("more.raw")}</button
+        >
+        <hr />
+        <button role="menuitemcheckbox" aria-checked={app.settings.essential} title={t("essential.hint")} onclick={() => { moreOpen = false; setEssential(!app.settings.essential); }}
+          ><span class="tick">{app.settings.essential ? "✓" : ""}</span><Icon name="manuscript" />{t("essential.title")}</button
         >
         <!-- The size of the text, here too: on a narrow bar its buttons leave the row. -->
         <hr class="narrow" />
@@ -237,6 +244,16 @@
   }
   .narrow {
     display: none;
+  }
+  /* The essential view keeps the size of the text in the menu. */
+  .toolbar.essential .zoom {
+    display: none;
+  }
+  .essential .more-menu hr.narrow {
+    display: block;
+  }
+  .essential .more-menu .menu-zoom.narrow {
+    display: flex;
   }
   .more-menu .menu-zoom {
     align-items: center;

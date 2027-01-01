@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { MemoryFs } from "$lib/core/fs";
 import { Project } from "$lib/core/project";
-import { novelChecks, oneLetterApart, type CheckKind } from "$lib/core/checks";
+import { novelChecks, oneLetterApart, type CheckKind, type DateSpan } from "$lib/core/checks";
 import { manuscriptStats, mentions } from "$lib/core/statistics";
 import { sampleProject } from "$lib/sample";
 
-async function checks(fs: MemoryFs) {
+async function checks(fs: MemoryFs, spans: DateSpan[] = []) {
   if (!(await fs.exists("dante.yaml"))) await fs.writeText("dante.yaml", "language: it\n");
   const project = await Project.open(fs);
   const index = await project.index();
   const stats = manuscriptStats(project.manuscript, index, project.settings);
-  const found = novelChecks(stats, index, project.settings, mentions(stats, index, project.settings));
+  const found = novelChecks(stats, index, project.settings, mentions(stats, index, project.settings), spans);
   return Object.fromEntries(found.map((c) => [c.kind, c.items])) as Record<CheckKind, (typeof found)[number]["items"]>;
 }
 
@@ -40,6 +40,32 @@ describe("checks on the novel", () => {
     expect(found.status.map((i) => i.title)).toEqual(["Scena 2"]);
     expect(found.empty.map((i) => i.title)).toEqual(["Scena 3"]);
     expect(found.open.map((i) => [i.title, i.values])).toEqual([["Scena 2", { changes: 1, comments: 1 }]]);
+  });
+
+  it("finds dates that do not exist, ends before starts, and scenes that go back in time", async () => {
+    const dated = (n: number, props: string) => scene(n, "Pioveva.", `synopsis: x\nstato: bozza\n${props}`);
+    const found = await checks(
+      new MemoryFs({
+        "dante.yaml": "language: it\nproperties:\n  data: date\n  fine: date\n",
+        ...Object.fromEntries([
+          dated(1, "data: 1628-11-07\n"),
+          dated(2, "data: 1628-11\nfine: 1628-10-01\n"),
+          dated(3, "data: 1601-05-01\n"),
+          dated(4, "data: 1601-06-01\n"),
+          dated(5, "data: 1628-02-31\n"),
+          dated(6, "data: 1628-11-08\n"),
+        ]),
+        "Bibbia/Eventi/Peste.md": "---\ndata: presto\n---\n",
+      }),
+      [{ date: "data", end: "fine" }],
+    );
+    expect(found.dates.map((i) => [i.title, i.values.how, i.values.date ?? i.values.end])).toEqual([
+      ["Scena 2", "ends", "1628-10-01"],
+      ["Scena 5", "invalid", "1628-02-31"],
+      ["Peste", "invalid", "presto"],
+    ]);
+    // November 1628 may well follow the seventh; the flashback is told once, where it starts.
+    expect(found.backwards.map((i) => [i.title, i.values.scene])).toEqual([["Scena 3", "Scena 2"]]);
   });
 
   it("points at a chapter far longer or shorter than the others, in words and in characters", async () => {

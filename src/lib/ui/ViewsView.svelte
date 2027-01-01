@@ -2,13 +2,15 @@
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { writeProperties } from "$lib/core/frontmatter";
-  import { findNode, folderNotePath } from "$lib/core/manuscript";
+  import { booksOf, findNode, folderNotePath } from "$lib/core/manuscript";
   import type { NoteIndex } from "$lib/core/notes";
   import { basename, stripExt } from "$lib/core/path";
   import type { Project } from "$lib/core/project";
   import {
     arrange,
+    BOOK_FIELD,
     BUILT_IN,
+    viewRoot,
     collect,
     defaultView,
     display,
@@ -38,8 +40,16 @@
   import { navigator } from "./navigation";
   import { displayValue, parseValue } from "./propertyText";
   import { SYNOPSIS, TITLE } from "$lib/core/manuscript";
+  import { calendarOf } from "$lib/core/calendar";
   import { coerce, propertyDef } from "$lib/core/properties";
   import { readableLinks } from "$lib/core/wikilinks";
+  import { ageProperties } from "$lib/core/ages";
+  import { outlineProperty } from "$lib/core/moments";
+  import StructureView from "./StructureView.svelte";
+  import AgeGrid from "./AgeGrid.svelte";
+  import PresenceGrid from "./PresenceGrid.svelte";
+  import RelationGraph from "./RelationGraph.svelte";
+  import { relationNames } from "$lib/core/relations";
   import ViewInspector from "./ViewInspector.svelte";
   import ViewSettings from "./ViewSettings.svelte";
   import { panes } from "./panes.svelte";
@@ -59,7 +69,7 @@
   let p: Props = $props();
   const nav = navigator();
 
-  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶" };
+  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶", presence: "▚", ages: "◔", graph: "⚭", structure: "△" };
 
   const views = $derived.by(() => {
     void p.rev;
@@ -101,12 +111,23 @@
     void p.rev;
     return index ? collect(spec, index, p.project.manuscript, p.project.settings) : [];
   });
-  const rows = $derived(arrange(spec, all));
+  /** The novel's own calendar, when it has one. */
+  const calendar = $derived.by(() => {
+    void p.rev;
+    return calendarOf(p.project.settings);
+  });
+  const rows = $derived(arrange(spec, all, spec.sort, calendar));
+
+  const series = $derived.by(() => {
+    void p.rev;
+    return p.project.settings.structure.books;
+  });
+  const builtIns = $derived<readonly string[]>(series ? [...BUILT_IN, BOOK_FIELD] : BUILT_IN);
 
   /** Fields offered in the settings: the built-in ones, the type's, and those the notes use. */
   const choices = $derived.by(() => {
     const type = p.project.settings.types[spec.items];
-    const names = new Set<string>([...BUILT_IN, ...(type?.properties ?? []), ...propertyNames(all)]);
+    const names = new Set<string>([...BUILT_IN, ...(series ? [BOOK_FIELD] : []), ...(type?.properties ?? []), ...propertyNames(all)]);
     for (const f of [...spec.fields, spec.group_by, spec.date, spec.end, spec.sort.replace(/^-/, ""), ...Object.keys(spec.filter)]) if (f) names.add(f);
     names.delete("aliases");
     return [...names];
@@ -133,7 +154,7 @@
   const groupDef = $derived(spec.group_by ? propertyDef(p.project.settings.properties, spec.group_by) : null);
   const chapters = $derived.by(() => {
     void rows;
-    return chapterPaths(p.project.manuscript, p.project.settings);
+    return chapterPaths(viewRoot(spec, p.project.manuscript), p.project.settings);
   });
   /** The groups the view lists, else the property's allowed values, else every chapter. */
   const defaultGroups = $derived(groupDef?.values.length ? groupDef.values : spec.group_by === "chapter" ? [...chapters.keys()] : []);
@@ -142,13 +163,13 @@
   const groupOf = $derived(new Map(groups.map((g) => g.rows.map((r) => [r.path, g.key] as const)).flat()));
 
   function label(field: string): string {
-    return (BUILT_IN as readonly string[]).includes(field) ? t(`views.field.${field}` as MessageKey) : field;
+    return builtIns.includes(field) ? t(`views.field.${field}` as MessageKey) : field;
   }
 
   /** A field as shown: types by their names, the rest as written. */
   function shown(row: ViewRow, field: string): string {
     if (field === "type" && row.type) {
-      if (["part", "chapter", "prologue", "epilogue", "scene"].includes(row.type)) return t(`kind.${row.type}` as MessageKey);
+      if (["book", "part", "chapter", "prologue", "epilogue", "scene"].includes(row.type)) return t(`kind.${row.type}` as MessageKey);
       return p.project.settings.types[row.type]?.name ?? row.type;
     }
     if (field === "words") return num(row.words);
@@ -236,7 +257,7 @@
     if (!name) return;
     creating = false;
     newName = "";
-    const view = viewTemplate(template, p.project.settings, projectStatus(p.project.settings));
+    const view = viewTemplate(template, p.project.settings, projectStatus(p.project.settings), p.project.settings.language);
     // An empty table opens its settings, where everything is still to choose.
     if ((await create(name, view)) && template === "empty") settingsOpen = true;
     template = "empty";
@@ -339,7 +360,7 @@
   const sortMark = (field: string) => (spec.sort === field ? " ▲" : spec.sort === `-${field}` ? " ▼" : "");
 
   let editing = $state<{ path: string; field: string; text: string } | null>(null);
-  const editable = (field: string) => !(BUILT_IN as readonly string[]).includes(field);
+  const editable = (field: string) => !builtIns.includes(field);
 
   function startEdit(row: ViewRow, field: string) {
     editing = { path: row.path, field, text: displayValue(row.properties[field]) };
@@ -358,7 +379,7 @@
   /** A typed value back from the cell's text, by the property's definition when there is one. */
   function readValue(text: string, previous: unknown, field: string): unknown {
     const def = propertyDef(p.project.settings.properties, field);
-    return def ? coerce(text, def) : parseValue(text, previous, field);
+    return def ? coerce(text, def, calendar) : parseValue(text, previous, field);
   }
 
   function focus(node: HTMLInputElement) {
@@ -381,7 +402,7 @@
   let target = $state<Target | null>(null);
   let newColumn = $state("");
 
-  const builtIn = (field: string) => (BUILT_IN as readonly string[]).includes(field);
+  const builtIn = (field: string) => builtIns.includes(field);
   const byChapter = $derived(spec.group_by === "chapter" && spec.items === "scene");
   const canRegroup = $derived(!!spec.group_by && (!builtIn(spec.group_by) || byChapter));
   /** Whether dragging means something in this view. */
@@ -426,7 +447,7 @@
         changes[spec.date] = to.date;
         const end = spec.end && !builtIn(spec.end) ? (values(row, spec.end)[0] ?? "") : "";
         if (end) {
-          const moved = shiftEnd(start, end, to.date);
+          const moved = shiftEnd(start, end, to.date, calendar);
           if (moved !== end) changes[spec.end] = moved;
         }
       }
@@ -487,6 +508,14 @@
     if (!name || spec.groups.some((g) => g.toLowerCase() === name.toLowerCase())) return;
     const shown = groups.map((g) => g.key).filter(Boolean);
     void save({ groups: [...new Set([...spec.groups, ...shown, name])] });
+  }
+
+  /** Shows the view another way; presences and ties are of cards, never of scenes. */
+  function show(kind: ViewKind) {
+    if (kind === "structure") return save({ type: kind, items: "scene", group_by: outlineProperty(p.project.settings) });
+    const cards = kind === "presence" || kind === "graph" || kind === "ages";
+    if (!cards || !["scene", "chapter"].includes(spec.items)) return save({ type: kind });
+    return save({ ...viewTemplate(kind as "presence" | "graph" | "ages", p.project.settings, projectStatus(p.project.settings)) });
   }
 
   const count = (n: number) => (n === 1 ? t("views.countOne") : t("views.count", { count: n }));
@@ -562,7 +591,7 @@
             <button
               aria-pressed={spec.type === kind}
               data-tip={t("tip.views.kind", { kind: t(`views.kind.${kind}`).toLowerCase() })}
-              onclick={() => save({ type: kind })}><span aria-hidden="true">{ICONS[kind]}</span> {t(`views.kind.${kind}`)}</button
+              onclick={() => show(kind)}><span aria-hidden="true">{ICONS[kind]}</span> {t(`views.kind.${kind}`)}</button
             >
           {/each}
         </div>
@@ -573,7 +602,7 @@
 
       {#if settingsOpen && !p.embedded}
         <div class="settings">
-          <ViewSettings {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} />
+          <ViewSettings dates={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "date").map(([n]) => n)} usual={ageProperties(p.project.settings)} {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} ties={index && spec.type === "graph" ? relationNames(rows.map((r) => r.path), index) : []} lists={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "list" && d.values.length).map(([n]) => n)} parts={p.project.settings.structure.parts} books={series ? booksOf(p.project.manuscript).map((b) => b.title) : []} />
           <p class="remove"><button class="danger" onclick={remove}>{t("views.deleteThis")}</button></p>
         </div>
       {/if}
@@ -585,8 +614,16 @@
           {@render need(t("views.needGroup"), "group_by")}
         {:else if spec.type === "timeline" && !spec.date}
           {@render need(t("views.needDate"), "date")}
+        {:else if spec.type === "structure"}
+          <StructureView {spec} project={p.project} {index} onError={fail} onReload={p.onReload} {save} />
         {:else if rows.length === 0 && spec.type !== "kanban"}
           <p class="muted">{t("views.empty")}</p>
+        {:else if spec.type === "presence"}
+          <PresenceGrid {spec} {rows} project={p.project} {index} onInspect={inspect} />
+        {:else if spec.type === "ages"}
+          <AgeGrid {spec} {rows} project={p.project} {index} {save} onInspect={inspect} onError={fail} onReload={p.onReload} />
+        {:else if spec.type === "graph"}
+          <RelationGraph {spec} {rows} project={p.project} {index} onInspect={inspect} {save} onReload={p.onReload} onError={fail} />
         {:else if spec.type === "table"}
           <table class:fixed={tableWidth > 0} style:width={tableWidth ? `${tableWidth}px` : undefined}>
             <thead>
@@ -683,9 +720,9 @@
             </form>
           </div>
         {:else if spec.type === "timeline" && spec.group_by}
-          {@render lanesOf(timeline(spec, rows))}
+          {@render lanesOf(timeline(spec, rows, calendar))}
         {:else if spec.type === "timeline"}
-          {@render timelineOf(timeline(spec, rows))}
+          {@render timelineOf(timeline(spec, rows, calendar))}
         {/if}
       </div>
     {/if}
@@ -834,7 +871,13 @@
   }
   aside form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+  aside form > * {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
   .view-link {
     width: 100%;

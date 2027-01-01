@@ -1,13 +1,14 @@
-// One door for every document Dante can read as a book: Word, OpenDocument, RTF, and
+// One door for every document Dante can read as a book: Word, OpenDocument, EPUB, RTF, and
 // Markdown or plain text. Each gives the same headings and paragraphs, shown in the same
 // preview before anything is written.
 
 import { escapeStart, readDocx, type DocBlock, type DocxContent } from "./docx";
+import { readEpub } from "./epub";
 import { readOdt } from "./odt";
 import { rtfParagraphs } from "./rtf";
 
 /** The extensions of the documents that can be imported, without the dot. */
-export const DOCUMENT_EXTENSIONS = ["docx", "odt", "rtf", "md", "markdown", "txt"];
+export const DOCUMENT_EXTENSIONS = ["docx", "odt", "epub", "rtf", "md", "markdown", "txt"];
 
 const extension = (name: string) => (/\.([^./\\]+)$/.exec(name)?.[1] ?? "").toLowerCase();
 
@@ -82,6 +83,8 @@ export async function readDocumentFile(bytes: Uint8Array, name: string, labels: 
       return readDocx(bytes, labels);
     case "odt":
       return readOdt(bytes);
+    case "epub":
+      return readEpub(bytes);
     case "rtf":
       // RTF is ASCII: every other character is written as an escape.
       return { title: "", author: "", blocks: rtfParagraphs(new TextDecoder("latin1").decode(bytes)).map((text) => ({ kind: "paragraph", text })) };

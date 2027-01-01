@@ -1,5 +1,7 @@
 <script lang="ts" module>
   /** The page shown, kept while the app is open. */
+  /** In a series, the book chosen, by its folder; null until one is, "" for the whole series. */
+  const lastBook = { path: null as string | null };
   const lastPage = { id: "format" as "format" | "page" | "structure" | "gamebook" | "typography" | "paratext" };
 </script>
 
@@ -32,12 +34,16 @@
     type ExportFormat,
     type ExportProfile,
     type HeadingStyle,
+    type NovelSettings,
     type ParatextSettings,
     type TypographySettings,
   } from "$lib/core/settings";
   import { untrack } from "svelte";
   import { cleanSource } from "$lib/core/export/book";
-  import { scenesOf } from "$lib/core/manuscript";
+  import { bookOf, booksOf, scenesOf } from "$lib/core/manuscript";
+  import { bookProperties, settingsOfBook } from "$lib/core/series";
+  import { lastPlace } from "./lastPlace";
+  import { projectKey } from "$lib/platform";
   import { splitNote } from "$lib/core/frontmatter";
   import { dialogueSample } from "$lib/core/typography";
   import HeadingFormat from "./HeadingFormat.svelte";
@@ -78,6 +84,43 @@
     });
   });
 
+  // In a series each book is exported on its own, with what its folder note says of it.
+  const books = $derived(booksOf(project.manuscript));
+  /** The book being written, or the first one. */
+  function usualBook(): string {
+    const key = projectKey(project.fs);
+    return (bookOf(project.manuscript, key ? (lastPlace(key)?.selected ?? null) : null) ?? booksOf(project.manuscript)[0])?.path ?? "";
+  }
+  // svelte-ignore state_referenced_locally
+  let bookPath = $state(lastBook.path !== null && (lastBook.path === "" || booksOf(project.manuscript).some((b) => b.path === lastBook.path)) ? lastBook.path : usualBook());
+  const book = $derived(books.find((b) => b.path === bookPath) ?? null);
+  $effect(() => {
+    lastBook.path = bookPath;
+  });
+  /** The settings of what is exported: the project's, or the book's. */
+  // svelte-ignore state_referenced_locally
+  let own = $state.raw<NovelSettings>(project.settings);
+  /** The book whose front matter is on the page; what is typed goes to it. */
+  let ownOf = $state("");
+  $effect(() => {
+    const chosen = book;
+    void (async () => {
+      try {
+        // What was typed for the book left goes to it first.
+        await untrack(() => persist());
+        const settings = chosen ? await settingsOfBook(project, chosen) : project.settings;
+        if (book?.path !== chosen?.path) return;
+        own = settings;
+        ownOf = chosen?.path ?? "";
+        paratext = structuredClone($state.snapshot(settings.export.paratext));
+        epubId = settings.export.epubId;
+        lastSaved = JSON.stringify([chosenSettings(), bookNote()]);
+      } catch (e) {
+        error = failure(e);
+      }
+    })();
+  });
+
   // svelte-ignore state_referenced_locally
   let options = $state<DocxSettings>(structuredClone($state.snapshot(project.settings.export.docx)));
   // svelte-ignore state_referenced_locally
@@ -116,7 +159,7 @@
   // Margins left as the page gives them follow the size of the page.
   const usualMargins = $derived(defaultMargins(options));
   const SIDES = ["top", "bottom", "left", "right"] as const;
-  const SIDE_LABELS = { top: "export.marginTop", bottom: "export.marginBottom", left: "export.marginLeft", right: "export.marginRight" } as const;
+  const SIDE_LABELS = $derived({ top: "export.marginTop", bottom: "export.marginBottom", left: options.facing ? "export.marginInner" : "export.marginLeft", right: options.facing ? "export.marginOuter" : "export.marginRight" } as const);
   const marginsChanged = $derived(SIDES.some((side) => options.margins[side] !== usualMargins[side]));
   // svelte-ignore state_referenced_locally
   let followedMargins = usualMargins;
@@ -154,10 +197,10 @@
   /** The cover's picture, read from the project, as a data: URL; "" without one. */
   let picture = $state("");
   $effect(() => {
-    const cover = project.settings.cover;
+    const cover = own.cover;
     void coverPicture(project.fs, cover).then((url) => (picture = url));
   });
-  const coverUrl = $derived(svgUrl(coverSvg(project.settings, project.settings.cover, picture ? { url: picture } : undefined)));
+  const coverUrl = $derived(svgUrl(coverSvg(own, own.cover, picture ? { url: picture } : undefined)));
   // svelte-ignore state_referenced_locally
   let epubCss = $state(project.settings.export.epubCss.trim() ? project.settings.export.epubCss : EPUB_CSS);
 
@@ -244,14 +287,14 @@
   const folder = desktop || web;
 
   /** The choices on this page, as the project stores them. */
-  function chosen() {
+  function chosenSettings() {
     const settings = $state.snapshot(project.settings);
     settings.export.docx = $state.snapshot(options);
     settings.export.typography = $state.snapshot(typography);
-    settings.export.paratext = $state.snapshot(paratext);
+    if (!ownOf) settings.export.paratext = $state.snapshot(paratext);
     settings.export.revisions = revisions;
     settings.export.format = format;
-    settings.export.epubId = epubId;
+    if (!ownOf) settings.export.epubId = epubId;
     settings.export.cover = useCover;
     settings.export.profiles = $state.snapshot(profiles);
     // The default stylesheet is not copied into the project, so later versions of Dante can improve it.
@@ -265,11 +308,21 @@
 
   // Every change is kept in the project right away, so the next export starts from it
   // even if this one never happens.
-  let lastSaved = JSON.stringify(chosen());
+  /** Front and back matter of the book shown, as its note keeps them. */
+  function bookNote() {
+    if (!ownOf) return null;
+    const settings: NovelSettings = structuredClone($state.snapshot(own) as NovelSettings);
+    settings.export.paratext = $state.snapshot(paratext);
+    settings.export.epubId = epubId;
+    return bookProperties(settings, project.settings);
+  }
+  let lastSaved = JSON.stringify([chosenSettings(), bookNote()]);
   let saving: Promise<void> = Promise.resolve();
   function persist(): Promise<void> {
-    const settings = chosen();
-    const json = JSON.stringify(settings);
+    const settings = chosenSettings();
+    const note = bookNote();
+    const path = ownOf;
+    const json = JSON.stringify([settings, note]);
     if (json === lastSaved) return saving;
     lastSaved = json;
     rememberExportPreferences({
@@ -279,6 +332,10 @@
       revisions: settings.export.revisions,
     });
     saving = saving.then(async () => {
+      if (note) {
+        const { subtitle: _s, language: _l, cover: _c, goal: _g, deadline: _d, ...matter } = note;
+        await project.setProperties(path, matter);
+      }
       await project.saveSettings(settings);
       await onSaved();
     });
@@ -304,7 +361,7 @@
   let what = $state<"novel" | "outline" | "bible">("novel");
   // Where the files go: the export folder, a place chosen in a dialog, or a download.
   // svelte-ignore state_referenced_locally
-  const { fileName, destination, save, root } = exportSaver(project, () => FORMATS[format], () => (what === "novel" ? "" : `_${t(`export.what.${what}Name`)}`));
+  const { fileName, destination, save, root } = exportSaver(project, () => FORMATS[format], () => (what === "novel" ? "" : `_${t(`export.what.${what}Name`)}`), () => (what === "bible" ? project.settings : own));
 
   let saved = $state<Saved | null>(null);
 
@@ -353,14 +410,16 @@
     try {
       if (format === "epub" && !epubId) epubId = crypto.randomUUID();
       await persist();
+      const settings = book ? await settingsOfBook(project, project.node(book.path)) : project.settings;
+      const part = book ? { root: project.node(book.path), settings } : {};
       // Only Word has revisions and comments of its own: the other formats read them as accepted.
       const unitLength = (words: number, characters: number) => (project.settings.goals.unit === "characters" ? `${num(characters)} ${t("export.characters")}` : `${num(words)} ${t("export.words")}`);
-      const book =
+      const made =
         what === "outline"
-          ? await buildOutline(project, { title: t("export.what.outlineName"), noSynopsis: t("export.what.noSynopsis"), length: unitLength })
+          ? await buildOutline(project, { title: t("export.what.outlineName"), noSynopsis: t("export.what.noSynopsis"), length: unitLength }, part)
           : what === "bible"
             ? await buildBible(project, { title: t("export.what.bibleName") }, { convert: imageToPng })
-            : await buildBook(project, { revisions: revisions === "keep" && format !== "docx" ? "accept" : revisions, convert: imageToPng });
+            : await buildBook(project, { ...part, revisions: revisions === "keep" && format !== "docx" ? "accept" : revisions, convert: imageToPng });
       // In a gamebook what parts the paragraphs is chosen in its own section.
       const gx = project.settings.gamebook.export;
       // A document about the novel is a plain list: nothing between its entries, no contents page.
@@ -372,26 +431,26 @@
             : project.settings.export.docx;
       // The title page and the summary give the length in the unit the project measures in.
       const inCharacters = project.settings.goals.unit === "characters";
-      const labels = { words: t("export.words"), length: inCharacters ? `${approxWords(book.characters, book.language)} ${t("export.characters")}` : undefined };
-      const pages = num(pageCount(book, project.settings.pages), 1);
+      const labels = { words: t("export.words"), length: inCharacters ? `${approxWords(made.characters, made.language)} ${t("export.characters")}` : undefined };
+      const pages = num(pageCount(made, project.settings.pages), 1);
       const withCover = useCover && format !== "md" && what === "novel";
-      const photo = withCover ? await coverPicture(project.fs, project.settings.cover) : "";
+      const photo = withCover ? await coverPicture(project.fs, settings.cover) : "";
       // With a picture the texts are drawn apart and laid over it, as a PNG or by Typst.
-      const cover = withCover ? coverSvg(project.settings, project.settings.cover, photo ? { url: photo, textOnly: true } : undefined) : "";
+      const cover = withCover ? coverSvg(settings, settings.cover, photo ? { url: photo, textOnly: true } : undefined) : "";
       /** The whole cover in one SVG, for where the picture cannot be drawn apart. */
-      const wholeCover = photo ? coverSvg(project.settings, project.settings.cover, { url: photo }) : cover;
+      const wholeCover = photo ? coverSvg(settings, settings.cover, { url: photo }) : cover;
       // Typst reads the picture from the project's folder when it can, else takes it inside the SVG.
       const typstWithCover = () =>
-        photo && typstImage(project.settings.cover.image ?? "") ? bookToTypst(book, layout, labels, cover, project.settings.cover.image) : bookToTypst(book, layout, labels, wholeCover);
+        photo && typstImage(settings.cover.image ?? "") ? bookToTypst(made, layout, labels, cover, settings.cover.image) : bookToTypst(made, layout, labels, wholeCover);
       let where: Saved | "" | null;
       if (format === "docx") {
-        where = await save(await docxBytes(bookToDocx(book, layout, labels, (cover && (await coverPng(cover, photo))) || undefined)), elsewhere);
+        where = await save(await docxBytes(bookToDocx(made, layout, labels, (cover && (await coverPng(cover, photo))) || undefined)), elsewhere);
       } else if (format === "md") {
-        where = await save(bookToMarkdown(book, layout), elsewhere);
+        where = await save(bookToMarkdown(made, layout), elsewhere);
       } else if (format === "epub") {
         const png = cover ? await coverPng(cover, photo) : null;
         const image = png ? { data: png, mediaType: "image/png" as const } : cover ? { data: wholeCover, mediaType: "image/svg+xml" as const } : undefined;
-        where = await save(bookToEpub(book, layout, epubId, new Date(), epubCss, image), elsewhere);
+        where = await save(bookToEpub(made, layout, epubId, new Date(), epubCss, image), elsewhere);
       } else if (desktop) {
         // Typst, inside the app, turns the source into the PDF at the chosen path. Files the
         // text refers to are looked up in the project's folder; the sample project has none.
@@ -413,7 +472,7 @@
       }
       if (where !== null) {
         saved = where || null;
-        message = inCharacters ? t("export.doneCharacters", { characters: num(book.characters), pages }) : t("export.done", { words: num(book.words), pages });
+        message = inCharacters ? t("export.doneCharacters", { characters: num(made.characters), pages }) : t("export.done", { words: num(made.words), pages });
       }
     } catch (e) {
       fail(e);
@@ -450,6 +509,15 @@
         <option value="bible">{t("export.what.bible")}</option>
       </select>
     </label>
+    {#if books.length && what !== "bible"}
+      <label
+        >{t("level.book")}
+        <select bind:value={bookPath}>
+          {#each books as b (b.path)}<option value={b.path}>{b.title}</option>{/each}
+          <option value="">{t("series.all")}</option>
+        </select>
+      </label>
+    {/if}
     {#if what !== "novel"}<p class="hint">{t(`export.what.${what}Hint`)}</p>{/if}
     <div class="formats" role="radiogroup" aria-label={t("export.format")}>
       {#each EXPORT_FORMATS.filter((f) => !(web && f === "pdf")) as f (f)}
@@ -544,6 +612,11 @@
       </div>
       {#if marginsChanged}<button type="button" class="link" onclick={() => (options.margins = { ...usualMargins })}>{t("export.marginsReset")}</button>{/if}
     </fieldset>
+    <label class="check"><input type="checkbox" bind:checked={options.facing} /> {t("export.facing")}</label>
+    {#if options.facing}
+      <p class="hint">{t("export.facingHint")}</p>
+      <label class="check"><input type="checkbox" bind:checked={options.rightPage} /> {t("export.rightPage")}</label>
+    {/if}
     <label class="check"><input type="checkbox" bind:checked={options.header} /> {t("export.header")}</label>
     {/if}
     <label class="check"><input type="checkbox" bind:checked={options.titlePage} /> {t("export.titlePage")}</label>
@@ -728,7 +801,7 @@
     <label class="check"><input type="checkbox" bind:checked={typography.spaces} /> {t("export.spaces")}</label>
     <label class="check"><input type="checkbox" bind:checked={typography.whileTyping} /> {t("export.whileTyping")}</label>
     {:else if shown === "paratext"}
-    <p class="hint">{t("export.paratextHint")}</p>
+    <p class="hint">{t("export.paratextHint")}{#if book}{" "}{t("series.paratext", { title: book.title })}{/if}</p>
     <label>{t("export.dedication")} <textarea rows="2" bind:value={paratext.dedication}></textarea></label>
     <label>{t("export.epigraph")} <textarea rows="3" bind:value={paratext.epigraph}></textarea></label>
     <label>{t("export.epigraphSource")} <input bind:value={paratext.epigraphSource} /></label>
@@ -737,7 +810,7 @@
     <label>{t("export.colophon")} <textarea rows="3" bind:value={paratext.colophon}></textarea></label>
     {/if}
     </div>
-    <ExportPreview page={shown} {format} {options} {typography} {paratext} {structure} gamebook={gbx} settings={project.settings} cover={useCover} {coverUrl} dialogue={spoken} />
+    <ExportPreview page={shown} {format} {options} {typography} {paratext} {structure} gamebook={gbx} settings={own} cover={useCover} {coverUrl} dialogue={spoken} />
     </div>
     <footer>
     <div class="actions">

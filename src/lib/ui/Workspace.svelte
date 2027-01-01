@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setEssential } from "./essential";
   import { projectKey } from "$lib/platform";
   import { onMount, untrack } from "svelte";
   import { onDisk } from "$lib/platform";
@@ -21,6 +22,7 @@
   import { backupOnClose, startTimedBackups } from "$lib/backups";
   import { help, openHelp } from "./help.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
+  import { calendarOf } from "$lib/core/calendar";
   import { provideNavigator } from "./navigation";
   import { besideText, closeOverlays, layout, toggle } from "./layout.svelte";
   import { edgeSwipe } from "./edgeSwipe";
@@ -42,6 +44,7 @@
   import { startPresence } from "./presence.svelte";
   import PaneArea from "./PaneArea.svelte";
   import { documents, flushAll } from "./documents.svelte";
+  import NamesDialog, { names as namesFound } from "./NamesDialog.svelte";
   import NewParagraphDialog from "./NewParagraphDialog.svelte";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "./errors";
@@ -68,8 +71,11 @@
   // svelte-ignore state_referenced_locally
   let askName = $state(onDisk(project.fs) && !app.settings.userName.trim() && !app.settings.nameAsked);
   let nameTyped = $state("");
+  /** The other question of the first start: how much of Dante to see. */
+  let startEssential = $state(false);
   function answerName(name: string) {
     askName = false;
+    setEssential(startEssential);
     saveAppSettings({ ...app.settings, userName: name.trim() || app.settings.userName, nameAsked: true });
   }
   /** A reordering cut short was settled when the project opened: said once, until dismissed. */
@@ -89,6 +95,9 @@
     { id: "export" },
   ]);
   let section = $state<Section>("manuscript");
+  /** The essential view leaves these to the commands of the search, unless one of them is open. */
+  const ADVANCED: string[] = ["views", "stats"];
+  const inBar = $derived(app.settings.essential ? sections.filter((s) => !ADVANCED.includes(s.id) || s.id === section) : sections);
   /** On a phone: the sheet with the sections that do not fit the bar at the bottom. */
   let moreSheet = $state(false);
   /** The sections that on a phone wait behind ⋯. */
@@ -129,7 +138,9 @@
     list.push({ label: t("help.title"), run: () => openHelp() });
     list.push({ label: t("trash.title"), run: () => (showTrash = true) });
     list.push({ label: t("sync.title"), run: () => (showSync = true) });
+    list.push({ label: t("names.title"), run: () => (showNames = true) });
     list.push({ label: t("corrected.open"), run: () => (showCorrected = true) });
+    list.push({ label: t(app.settings.essential ? "essential.leave" : "essential.enter"), run: () => setEssential(!app.settings.essential) });
     const flag = (on: boolean, name: string, run: () => void) => list.push({ label: t(on ? "command.hide" : "command.show", { name }), run });
     const setting = (key: "formatBar" | "statusBar" | "lineHighlight" | "namedNotes", name: string) =>
       flag(app.settings[key], name, () => saveAppSettings({ ...app.settings, [key]: !app.settings[key] }));
@@ -283,6 +294,10 @@
     open,
     reload,
     imageUrl,
+    calendar() {
+      void rev;
+      return calendarOf(project.settings);
+    },
     aliasOwner(alias, from) {
       const wanted = alias.trim().toLowerCase();
       if (!wanted) return null;
@@ -668,6 +683,7 @@
   });
   let showConflicts = $state(false);
   let showCorrected = $state(false);
+  let showNames = $state(false);
   let showSync = $state(false);
   /** A dot on the cloud: a sync running, or one that needs the writer. */
   const syncMark = $derived(syncStatus.phase ? "running" : syncStatus.error ? "error" : syncStatus.needsTap ? "tap" : undefined);
@@ -745,7 +761,11 @@
 
 <svelte:window
   onkeydown={onKey}
-  ondragstart={() => (dragActive = true)}
+  ondragstart={(e) => {
+    // Only a note or a folder can be opened beside, not a property being put in order.
+    const path = e.dataTransfer?.getData("text/plain") ?? "";
+    dragActive = project.files.includes(path) || project.folders.includes(path);
+  }}
   ondragend={() => (dragActive = dropOver = false)}
   ondrop={() => (dragActive = dropOver = false)}
 />
@@ -763,6 +783,12 @@
       <p>{t("name.why")}</p>
       <!-- svelte-ignore a11y_autofocus -->
       <input bind:value={nameTyped} aria-label={t("settings.userName")} placeholder={t("settings.userName")} autofocus />
+      <fieldset class="ask-view">
+        <legend>{t("essential.ask")}</legend>
+        <label class="check"><input type="radio" name="start-view" bind:group={startEssential} value={false} /> {t("essential.full")}</label>
+        <label class="check"><input type="radio" name="start-view" bind:group={startEssential} value={true} /> {t("essential.only")}</label>
+        <p>{t("essential.askHint")}</p>
+      </fieldset>
       <div class="ask-actions">
         <button type="button" onclick={() => answerName("")}>{t("name.later")}</button>
         <button type="submit" class="primary" disabled={!nameTyped.trim()}>{t("name.save")}</button>
@@ -807,6 +833,22 @@
   {/await}
 {/if}
 
+{#if showNames || namesFound.afterImport}
+  <NamesDialog
+    {project}
+    quiet={!showNames}
+    onOpen={open}
+    onClose={() => {
+      showNames = false;
+      namesFound.afterImport = false;
+    }}
+    onDone={async () => {
+      await reload();
+      diskRev++;
+    }}
+  />
+{/if}
+
 {#if showConflicts && conflicts.length}
   <ConflictsDialog
     {project}
@@ -821,7 +863,7 @@
 
 <div class="workspace" class:fullscreen>
   {#if !fullscreen}
-    <nav aria-label="Sections" class:wide={layout.wideNav}>
+    <nav aria-label={t("nav.sections")} class:wide={layout.wideNav}>
       {#snippet item(id: string, icon: IconName, label: string, pressed: boolean | undefined, onclick: () => void, tip = label)}
         <button
           class="section"
@@ -839,16 +881,17 @@
       {/snippet}
       {@render item("search", "search", t("side.search"), searching, () => (searching = !searching), t("tip.search"))}
       <hr />
-      {#each sections as s (s.id)}
+      {#each inBar as s (s.id)}
         {@render item(s.id, s.id, t(`section.${s.id}` as MessageKey), section === s.id && !searching, () => { searching = false; go(s.id); }, t(`tip.section.${s.id}` as MessageKey))}
       {/each}
       <div class="spacer"></div>
       {@render item("help", "help", t("help.title"), help.open, () => openHelp(), t("tip.help"))}
-      {@render item("sync", "cloud", t("sync.title"), showSync, () => (showSync = true), t("tip.sync"))}
-      {@render item("trash", "trash", t("trash.title"), showTrash, () => (showTrash = true), t("tip.trash"))}
+      <!-- In the essential view the cloud shows when it has something to say. -->
+      {#if !app.settings.essential || syncMark}{@render item("sync", "cloud", t("sync.title"), showSync, () => (showSync = true), t("tip.sync"))}{/if}
+      {#if !app.settings.essential}{@render item("trash", "trash", t("trash.title"), showTrash, () => (showTrash = true), t("tip.trash"))}{/if}
       {@render item("settings", "settings", t("section.settings"), section === "settings", () => go("settings"), t("tip.section.settings"))}
       {@render item("close", "close", t("app.close"), undefined, close, t("tip.close"))}
-      {@render item("names", layout.wideNav ? "hideNames" : "showNames", t(layout.wideNav ? "nav.hideNames" : "nav.showNames"), undefined, () => toggle("wideNav"))}
+      {#if !app.settings.essential}{@render item("names", layout.wideNav ? "hideNames" : "showNames", t(layout.wideNav ? "nav.hideNames" : "nav.showNames"), undefined, () => toggle("wideNav"))}{/if}
       {@render item("more", "more", t("toolbar.more"), moreSheet || MORE.includes(section) || section === "settings", () => (moreSheet = !moreSheet))}
     </nav>
     {#if moreSheet}
@@ -863,7 +906,7 @@
             }}><Icon name={icon} size={20} /><span>{label}</span></button
           >
         {/snippet}
-        {#each sections.filter((s) => MORE.includes(s.id)) as s (s.id)}
+        {#each inBar.filter((s) => MORE.includes(s.id)) as s (s.id)}
           {@render entry(s.id, t(`section.${s.id}` as MessageKey), () => {
             searching = false;
             go(s.id);
@@ -980,7 +1023,7 @@
         }}
       />
     {:else if section === "codex"}
-      <CodexView {project} {rev} {diskRev} open={opened.codex ?? null} onShow={(path) => (opened.codex = path)} onReload={reload} beside={showPanes ? besidePanes : null} />
+      <CodexView onFindNames={() => (showNames = true)} {project} {rev} {diskRev} open={opened.codex ?? null} onShow={(path) => (opened.codex = path)} onReload={reload} beside={showPanes ? besidePanes : null} />
     {:else if section === "notes"}
       <FilesView
         {project}
@@ -1078,6 +1121,19 @@
 {/snippet}
 
 <style>
+  .ask-view {
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .ask-view .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    font-size: 13px;
+  }
   .gamebook-error {
     position: fixed;
     right: 16px;

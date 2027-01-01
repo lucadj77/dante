@@ -3,7 +3,10 @@
   import { failure } from "$lib/ui/errors";
   import type { Properties } from "$lib/core/frontmatter";
   import { findNode, folderNotePath, GOAL, NUMBERED, SYNOPSIS, TITLE, type ContainerKind } from "$lib/core/manuscript";
+  import { BOOK_PROPERTIES } from "$lib/core/series";
+  import BookDialog from "./BookDialog.svelte";
   import { goalOf } from "$lib/core/statistics";
+  import { projectStatus } from "$lib/core/settings";
   import type { Project } from "$lib/core/project";
   import { readingMinutes, textStats } from "$lib/core/stats";
   import { isWritingDay } from "$lib/core/sessions";
@@ -40,6 +43,10 @@
   /** What the template of new scenes holds: the properties every scene is offered. */
   let offeredProperties = $state<Properties>({});
   let adding = $state(false);
+  let sorting = $state(false);
+  /** The essential view shows status, synopsis and length; the rest after a click. */
+  let everything = $state(false);
+  const short = $derived(app.settings.essential && !everything);
   let error = $state("");
 
   const node = $derived.by(() => {
@@ -69,7 +76,7 @@
   // Title and synopsis have their own fields above the list.
   const entries = $derived(
     Object.entries(properties).filter(
-      ([key]) => key !== TITLE && key !== SYNOPSIS && key !== GOAL && !(node?.kind !== "scene" && (key === "kind" || key === NUMBERED)) && !(gamebook && gamebookKeys.has(key)),
+      ([key]) => key !== TITLE && key !== SYNOPSIS && key !== GOAL && !(node?.kind !== "scene" && (key === "kind" || key === NUMBERED)) && !(node?.kind === "book" && BOOK_PROPERTIES.includes(key)) && !(gamebook && gamebookKeys.has(key)),
     ),
   );
   /** The properties of every scene this scene has not been given yet. */
@@ -78,6 +85,9 @@
       ? Object.keys(offeredProperties).filter((k) => k !== TITLE && k !== SYNOPSIS && k !== GOAL && k !== "type" && !Object.keys(properties).some((own) => own.toLowerCase() === k.toLowerCase()))
       : [],
   );
+  const statusName = $derived(projectStatus(p.project.settings).name);
+  const shownEntries = $derived(short ? entries.filter(([key]) => key === statusName) : entries);
+  const shownOffered = $derived(short ? offered.filter((key) => key === statusName) : offered);
   const goal = $derived(goalOf(properties));
   const unit = $derived(p.project.settings.goals.unit);
   const today = $derived(writtenToday(unit));
@@ -109,6 +119,7 @@
       error = failure(e);
     }
   }
+  let editingBook = $state(false);
   const isContainer = $derived(!!node && node.kind !== "scene" && node.kind !== "manuscript");
   const kinds = $derived<ContainerKind[]>(p.project.settings.structure.parts ? ["part", "chapter", "prologue", "epilogue"] : ["chapter", "prologue", "epilogue"]);
 
@@ -155,7 +166,7 @@
   {/if}
   {#if node && node.kind !== "manuscript"}
     <PanelSection id="details" title={t(`kind.${node.kind}` as MessageKey)}>
-      {#if !(gamebook && node.kind === "scene")}
+      {#if !(gamebook && node.kind === "scene") && !short}
       <label class="title-field">
         <span>{t("panel.title")}</span>
         {#key node.path + node.title}
@@ -171,6 +182,7 @@
         {/key}
       </label>
       {/if}
+      {#if !short}
       <label class="title-field">
         <span>{t("panel.fileName")}</span>
         {#key node.path}
@@ -186,6 +198,7 @@
           />
         {/key}
       </label>
+      {/if}
       <label class="title-field">
         <span>{t("panel.synopsis")}</span>
         {#key node.path + synopsis}
@@ -202,6 +215,7 @@
           ></textarea>
         {/key}
       </label>
+      {#if !short}
       <label class="title-field goal-field">
         <span>{tu("panel.goal", unit)}</span>
         {#key node.path + goal}
@@ -222,7 +236,10 @@
           />
         {/key}
       </label>
-      {#if isContainer && node}
+      {#if node.kind === "book"}
+        <button class="book" onclick={() => (editingBook = true)}>{t("series.bookDetails")}</button>
+        <p class="muted">{t("series.bookDetailsHint")}</p>
+      {:else if isContainer && node}
         <label class="title-field">
           <span>{t("panel.kind")}</span>
           <select value={node.kind} onchange={(e) => update({ kind: (e.currentTarget as HTMLSelectElement).value })}>
@@ -239,26 +256,28 @@
         {/if}
         <p class="muted">{t("panel.kindHint")}</p>
       {/if}
+      {/if}
     </PanelSection>
 
     <PanelSection id="properties" title={t("panel.properties")}>
       {#snippet actions()}
-        <button class="plus" aria-expanded={adding} title={t("panel.newPropertyTip")} aria-label={t("panel.newProperty")} onclick={() => (adding = !adding)}
+        {#if !short && shownEntries.length + shownOffered.length > 1}<button class="plus" aria-expanded={sorting} title={t("property.sortTip")} onclick={() => (sorting = !sorting)}>{t("property.sort")}</button>{/if}
+        {#if !short}<button class="plus" aria-expanded={adding} title={t("panel.newPropertyTip")} aria-label={t("panel.newProperty")} onclick={() => (adding = !adding)}
           >+ {t("panel.newProperty")}</button
-        >
+        >{/if}
       {/snippet}
-      {#if adding}
+      {#if adding && !short}
         <PropertyAdd project={p.project} existing={Object.keys(properties)} scene={node.kind === "scene"} onAdd={add} onClose={() => (adding = false)} />
       {/if}
-      {#if entries.length === 0 && offered.length === 0 && !adding}
+      {#if shownEntries.length === 0 && shownOffered.length === 0 && !adding}
         <p class="muted">{t("panel.noProperties")}</p>
       {/if}
-      <PropertyRows project={p.project} {entries} {offered} from={propertiesPath(node.path)} onUpdate={update} onChanged={p.onChanged} onError={(m) => (error = m)} />
+      <PropertyRows project={p.project} entries={shownEntries} offered={shownOffered} sorting={sorting && !short} onSorted={() => (sorting = false)} from={propertiesPath(node.path)} onUpdate={update} onChanged={p.onChanged} onError={(m) => (error = m)} />
     </PanelSection>
     {#if error}<p class="error"><ErrorText text={error} /></p>{/if}
   {/if}
 
-  {#if node && node.kind === "scene"}
+  {#if node && node.kind === "scene" && !short}
     <PanelSection id="snapshots" title={t("snap.title")}>
       <SnapshotsPanel project={p.project} path={node.path} beforeRead={p.beforeRead} onRestored={p.onRestored} />
     </PanelSection>
@@ -280,6 +299,7 @@
           <td>{sceneStats ? format(sceneStats.characters) : "–"}</td>
           {#if !alone}<td>{format(viewStats.characters)}</td>{/if}
         </tr>
+        {#if !short}
         <tr>
           <th>{t("stats.charactersNoSpaces")}</th>
           <td>{sceneStats ? format(sceneStats.charactersNoSpaces) : "–"}</td>
@@ -290,6 +310,7 @@
           <td>{sceneStats ? t("stats.minutes", { n: readingMinutes(sceneStats.words, p.project.settings.style.readingSpeed) }) : "–"}</td>
           {#if !alone}<td>{t("stats.minutes", { n: readingMinutes(viewStats.words, p.project.settings.style.readingSpeed) })}</td>{/if}
         </tr>
+        {/if}
       </tbody>
     </table>
     {#if p.showToday || !app.settings.statusBar}
@@ -304,9 +325,20 @@
     </p>
     {/if}
   </PanelSection>
+  {#if editingBook && node?.kind === "book"}
+    <BookDialog project={p.project} {node} onSaved={p.onChanged} onClose={() => (editingBook = false)} />
+  {/if}
+  {#if app.settings.essential}
+    <button class="everything" aria-expanded={everything} onclick={() => (everything = !everything)}>{t(everything ? "essential.less" : "essential.more")}</button>
+  {/if}
 </div>
 
 <style>
+  .everything {
+    width: 100%;
+    margin-top: 8px;
+    font-size: 13px;
+  }
   .today {
     font-size: 12px;
     color: var(--text-muted);

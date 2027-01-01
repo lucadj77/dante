@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import "../opendyslexic.css";
   import { app, appearance, t } from "$lib/state.svelte";
   import { applyAppearance } from "$lib/themes";
   import { applyMenuLabels, applyUiZoom } from "$lib/uiZoom.svelte";

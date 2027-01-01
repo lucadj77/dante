@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "./Icon.svelte";
   import TypeIcon from "./TypeIcon.svelte";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
@@ -33,6 +34,8 @@
     open: string | null;
     onShow: (path: string | null) => void;
     onReload: () => Promise<void>;
+    /** Looks in the text for names without a card. */
+    onFindNames?: () => void;
     /** The panes beside the note, if any are open. */
     beside?: Snippet | null;
   }
@@ -493,6 +496,7 @@
         <div class="type-tools">
           <button title={t("tip.editTemplate")} onclick={() => editTemplate(selectedType!)}>{t("codex.editTemplate")}</button>
           <button title={t("tip.editType")} onclick={() => (editing = { id: selectedType!, draft: structuredClone($state.snapshot(type)) })}>{t("codex.editType")}</button>
+          {#if p.onFindNames}<button type="button" class="names" title={t("names.buttonTip")} onclick={p.onFindNames}><Icon name="search" /> {t("names.button")}</button>{/if}
         </div>
       {/if}
       {#if editing && editing.id === selectedType}
@@ -564,13 +568,13 @@
   {@const m = cardMenu}
   <div class="menu-backdrop" role="presentation" onmousedown={() => (cardMenu = null)} oncontextmenu={(e) => { e.preventDefault(); cardMenu = null; }}></div>
   <div class="card-menu" role="menu" style="left: {m.x}px; top: {m.y}px" use:keepInView={m}>
-    <button role="menuitem" onclick={() => { cardMenu = null; p.onShow(m.path); }}>{t("files.open")}</button>
-    <button role="menuitem" title={t("tip.openBeside")} onclick={() => { cardMenu = null; nav?.open(m.path, true); }}>{t("panes.openBeside")}</button>
+    <button role="menuitem" onclick={() => { const path = m.path; cardMenu = null; p.onShow(path); }}>{t("files.open")}</button>
+    <button role="menuitem" title={t("tip.openBeside")} onclick={() => { const path = m.path; cardMenu = null; nav?.open(path, true); }}>{t("panes.openBeside")}</button>
     <hr />
     <button role="menuitem" onclick={() => startTransfer(m.path, "move")}>{t("transfer.moveTo")}</button>
     <button role="menuitem" onclick={() => startTransfer(m.path, "copy")}>{t("transfer.copyTo")}</button>
     <hr />
-    <button role="menuitem" class="danger" onclick={() => { cardMenu = null; void remove(m.path); }}>{t("tree.deleteItem")}</button>
+    <button role="menuitem" class="danger" onclick={() => { const path = m.path; cardMenu = null; void remove(path); }}>{t("tree.deleteItem")}</button>
   </div>
 {/if}
 {#if transferring}
@@ -694,6 +698,12 @@
   }
   .type-tools button {
     font-size: 12px;
+  }
+  .type-tools .names {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
   }
   .type-form {
     display: grid;

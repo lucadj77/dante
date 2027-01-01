@@ -6,9 +6,34 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+- **OpenDyslexic**: è tra i font dell'editor, già dentro Dante (Impostazioni > Il testo nell'editor).
+- **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana, ere, ore e minuti. I mesi possono durare di più o di meno ogni tanti anni o in anni precisi. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
+- **Date che non tornano**: i controlli prima di consegnare segnalano le date che non esistono, ciò che finisce prima di cominciare e le scene ambientate prima di quella che le precede.
+- **Presenze**: una nuova vista mostra in quali scene, capitoli o parti compaiono personaggi, luoghi e oggetti, e quante volte.
+- **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea. Le relazioni si aggiungono anche dal grafo, in una direzione o in tutte e due, e un colore circonda i gruppi, come le famiglie.
+- **Età dei personaggi**: una vista dice quanti anni ha ogni personaggio in ogni scena, dalle date di nascita e di morte: in anni, mesi o giorni, per i personaggi che scegli.
+- **Ora nelle date**: a una data si può aggiungere l'orario, e le scene dello stesso giorno si ordinano anche per ora.
+- **Ordine delle proprietà**: **Ordina**, nel pannello Proprietà, decide in che ordine mostrarle in tutto il romanzo; quando sono molte c'è anche un campo per cercarle.
+- **La scena aperta nell'albero**: un pulsante in cima all'albero mostra dove si trova la scena che stai leggendo.
+- **Modelli di struttura**: tre atti, viaggio dell'eroe, sette punti o Save the Cat. Una vista mostra quali momenti hanno una scena, quali mancano e a che punto del romanzo cadono.
+- **Nomi senza scheda**: dalla Bibbia, Dante elenca i nomi che tornano nel manoscritto e non hanno ancora una scheda; scegli tu se creare la scheda, aggiungerli come altri nomi di una che c'è, cercandola mentre scrivi, o metterli da parte. Si apre anche dopo un'importazione.
+- **Pagine a fronte per la stampa.** Nell'esportazione in Word e PDF i margini si specchiano fra pagina sinistra e destra, le intestazioni si alternano e i capitoli possono aprirsi sempre a destra.
+- **Importare un ebook.** **Importa da altro formato…** e **Importa** nel manoscritto leggono anche i file EPUB: capitoli dall'indice del libro, corsivi, note ed elenchi, con la stessa anteprima dei documenti Word.
+- **Vista essenziale.** In **Impostazioni > Aspetto**, o da **Altro**, Dante mostra solo quello che serve per scrivere. Il resto si raggiunge dai comandi della ricerca (`>`) e torna con un clic.
+- **Serie di romanzi**: più libri in un solo progetto, con la stessa Bibbia. In **Impostazioni** > **Serie** trasformi il romanzo nel primo libro, ne aggiungi di nuovi o porti dentro un romanzo da un altro progetto, unendo le schede che hanno in comune. Ogni libro ha capitoli numerati da capo, obiettivi, copertina ed esportazione propri; viste e statistiche si guardano per libro o per tutta la serie.
+
 ### Cambiato
 
+- **Sincronizzazione più leggera**: sul computer Dante rilegge solo i file cambiati dall'ultima sincronizzazione con Google Drive, non più tutto il romanzo ogni volta.
+- **Viste che seguono i nomi**: rinominando o spostando una scheda o una cartella, le viste che la citano si aggiornano.
+
 ### Corretto
+
+- La ricerca riaperta dopo un comando (`>`) mostrava ancora il comando precedente, e il nuovo testo finiva in coda.
+- Le finestre si chiudono con Esc anche dopo aver premuto un pulsante che poi scompare, come **Collega Google Drive**.
+- Sul telefono gli avvisi, per esempio quello sugli aggiornamenti, non coprono più la barra delle sezioni in basso.
+- A schermo intero le barre e i pannelli non si nascondono più da soli se il mouse si ferma mentre stanno ancora entrando.
+- **Menu delle schede**: nella Bibbia, Apri, Apri a fianco ed Elimina dal clic destro su una scheda ora funzionano.
 
 ## 1.4.0-beta.2 · 31 dicembre 2026
 

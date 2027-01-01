@@ -49,6 +49,9 @@
   let p: Props = $props();
   const nav = navigator();
 
+  /** The essential view shows names and lengths alone; a gamebook keeps its signs. */
+  const plain = $derived(app.settings.essential && !p.game);
+
   let editing = $state(false);
   let draft = $state("");
   let over = $state<DropPosition | null>(null);
@@ -168,7 +171,7 @@
         }}
       />
     {:else}
-      {#if isScene && info?.status}
+      {#if isScene && info?.status && !plain}
         {@const tip = info.property ? t("tree.dot", { property: info.property.charAt(0).toLocaleUpperCase() + info.property.slice(1), value: info.status }) : t("tree.status", { status: info.status })}
         <span class="status" class:own={!!info.color} style:--own={info.color || null} data-tone={info.tone ?? ""} data-hue={info.hue ?? ""} title={tip} aria-label={tip}></span>
       {/if}
@@ -192,7 +195,7 @@
       {#if info && !para && !p.game && app.settings.treeCounts}
         <span class="count" title={tu("tree.length", p.unit, { n: num(info.words) })}>{num(info.words)}</span>
       {/if}
-      {#if info && info.goal}
+      {#if info && info.goal && !plain}
         <span
           class="goal"
           class:reached={share >= 1}
@@ -206,7 +209,7 @@
       {#if p.game && isScene && !para}
         <span class="loose" title={t("gamebook.pageHint")}>{t(p.node.position === "after" ? "gamebook.pageAfter" : "gamebook.pageBefore")}</span>
       {/if}
-      {#if p.loose && !p.game}
+      {#if p.loose && !p.game && !plain}
         <span class="loose" title={t("tree.looseHint")}>{t("tree.loose")}</span>
       {/if}
     {/if}
@@ -233,7 +236,7 @@
   {#if !isScene && !collapsed && p.node.children.length > 0}
     <ul role="group">
       {#each p.node.children as child (child.path)}
-        <TreeItem {...p} node={child} depth={p.depth + 1} loose={child.kind === "scene" && p.node.kind === "part"} />
+        <TreeItem {...p} node={child} depth={p.depth + 1} loose={child.kind === "scene" && (p.node.kind === "part" || p.node.kind === "book")} />
       {/each}
     </ul>
   {/if}
@@ -344,6 +347,10 @@
   }
   .row.selected {
     background: var(--bg-active);
+  }
+  .row.book .label {
+    font-weight: 700;
+    font-size: 1.05em;
   }
   .row.part .label,
   .row.prologue .label,

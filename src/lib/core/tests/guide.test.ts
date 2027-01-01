@@ -11,6 +11,7 @@ describe("guide", () => {
       views: ["Tabelle e bacheche", "Tables and boards"],
       export: ["Esportare in Word, PDF ed EPUB", "Exporting to Word, PDF and EPUB"],
       gamebook: ["Libri game", "Gamebooks"],
+      series: ["Serie di romanzi", "Series of novels"],
     };
     expect(Object.keys(numbers).sort()).toEqual(Object.keys(titles).sort());
     for (const [key, [italian, english]] of Object.entries(titles)) {

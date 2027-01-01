@@ -6,10 +6,10 @@ import { basename, isMarkdown, join, stripExt } from "./path";
 import type { NovelSettings } from "./settings";
 import { conflictOf } from "./conflicts";
 
-export type ContainerKind = "part" | "chapter" | "prologue" | "epilogue";
+export type ContainerKind = "book" | "part" | "chapter" | "prologue" | "epilogue";
 export type NodeKind = ContainerKind | "scene" | "manuscript";
 
-export const CONTAINER_KINDS: ContainerKind[] = ["part", "chapter", "prologue", "epilogue"];
+export const CONTAINER_KINDS: ContainerKind[] = ["book", "part", "chapter", "prologue", "epilogue"];
 
 /** Folder note property: `numbered: false` leaves a chapter or part without a number. */
 export const NUMBERED = "numbered";
@@ -137,7 +137,9 @@ async function loadChildren(fs: ProjectFs, dir: string, depth: number, settings:
 async function loadContainer(fs: ProjectFs, dir: string, depth: number, settings: NovelSettings): Promise<ManuscriptNode> {
   const name = basename(dir);
   const notePath = folderNotePath(dir);
-  let kind: ContainerKind = settings.structure.parts && depth === 1 ? "part" : "chapter";
+  // In a series the folders at the top are the books, and each holds what a novel holds.
+  const level = settings.structure.books ? depth - 1 : depth;
+  let kind: ContainerKind = level === 0 ? "book" : settings.structure.parts && level === 1 ? "part" : "chapter";
   let hasNote = false;
   let unnumbered = false;
   let own: string | null = null;
@@ -147,7 +149,7 @@ async function loadContainer(fs: ProjectFs, dir: string, depth: number, settings
     unnumbered = properties[NUMBERED] === false;
     own = ownTitle(properties);
     const declared = properties.kind;
-    if (typeof declared === "string" && (CONTAINER_KINDS as string[]).includes(declared)) {
+    if (typeof declared === "string" && (CONTAINER_KINDS as string[]).includes(declared) && (declared !== "book" || level === 0)) {
       kind = declared as ContainerKind;
     }
   }
@@ -163,6 +165,35 @@ async function loadContainer(fs: ProjectFs, dir: string, depth: number, settings
     unnumbered,
     children: await loadChildren(fs, dir, depth, settings),
   };
+}
+
+/** Whether a chapter put right in `holder` must say it is one, or it would read as a part or a book. */
+export function mustSayChapter(holder: ManuscriptNode, settings: NovelSettings): boolean {
+  const { parts, books } = settings.structure;
+  return holder.kind === "manuscript" ? parts || books : holder.kind === "book" && parts;
+}
+
+/** Whether `node` can go right into `holder`: in a series the top holds the books and nothing else, and a book goes nowhere else. */
+export function mayHold(holder: ManuscriptNode, node: ManuscriptNode | null, settings: NovelSettings): boolean {
+  if (!settings.structure.books) return true;
+  return (holder.kind === "manuscript") === (node?.kind === "book");
+}
+
+/** Where a new scene goes in a book or a part: its first chapter, or itself when it has none. */
+export function firstChapter(node: ManuscriptNode): ManuscriptNode {
+  if (node.kind !== "manuscript" && node.kind !== "book" && node.kind !== "part") return node;
+  const inner = node.children.find((c) => c.kind !== "scene");
+  return inner ? firstChapter(inner) : node;
+}
+
+/** The books of a series, in order; none in a novel on its own. */
+export function booksOf(root: ManuscriptNode): ManuscriptNode[] {
+  return root.children.filter((c) => c.kind === "book");
+}
+
+/** The book a scene, a chapter or a part is in, or the book itself; null in a novel on its own. */
+export function bookOf(root: ManuscriptNode, path: string | null): ManuscriptNode | null {
+  return path ? (booksOf(root).find((b) => path === b.path || path.startsWith(b.path + "/")) ?? null) : null;
 }
 
 /** Every node of the tree, depth first, in reading order. */
@@ -215,6 +246,11 @@ export function headingInfo(
     for (const child of node.children) {
       if ((child.kind === "part" || child.kind === "chapter") && child.unnumbered) {
         // Shown like a prologue: the title alone, and the count goes on without it.
+        out.set(child.path, { text: titleOf(child), number: "", title: titleOf(child) });
+      } else if (child.kind === "book") {
+        // Each book of a series counts its parts and chapters from the start.
+        part = 0;
+        chapter = 0;
         out.set(child.path, { text: titleOf(child), number: "", title: titleOf(child) });
       } else if (child.kind === "part") {
         part++;

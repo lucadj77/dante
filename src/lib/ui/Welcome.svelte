@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { EpubError } from "$lib/core/import/epub";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
   import { open } from "@tauri-apps/plugin-dialog";
@@ -25,6 +26,7 @@
   import { noteDestination, type NoteDestination } from "$lib/core/project";
   import { defaultTypes } from "$lib/core/settings";
   import { counts, defaultBlankLines, defaultRoles, type BlankLines, type HeadingRole, type ImportedBook, type Mark } from "$lib/core/import/structure";
+  import { names } from "./NamesDialog.svelte";
   import WordImport from "./WordImport.svelte";
   import { pickDocumentFile } from "./wordFile";
   import { pickScrivener } from "./scrivenerFile";
@@ -195,7 +197,7 @@
     try {
       preview(await readDocumentFile(bytes, fileName, { note: t("import.note") }), fileName);
     } catch (e) {
-      error = t("import.failed", { name: fileName, message: e instanceof Error ? e.message : String(e) });
+      error = t("import.failed", { name: fileName, message: e instanceof EpubError ? t(`epub.${e.reason}`) : e instanceof Error ? e.message : String(e) });
     }
   }
 
@@ -287,7 +289,10 @@
       if (!desktop) {
         // In a browser an imported book can be tried, kept only while the page is open.
         const { project } = await Project.create(new MemoryFs({}), { title: title.trim(), subtitle, authors, language, cover: resolveCover(cover, title), coverImage: coverImage ?? undefined }, null, exportPreferences(), starters());
-        if (imported) await project.importBook(imported);
+        if (imported) {
+          await project.importBook(imported);
+          names.afterImport = true;
+        }
         if (imported && content?.notes) await project.importNotes(content.notes, chosenDestinations());
         onOpen(project);
         return;
@@ -319,7 +324,10 @@
       exportPreferences(),
       starters(),
     );
-    if (imported) await project.importBook(imported);
+    if (imported) {
+      await project.importBook(imported);
+      names.afterImport = true;
+    }
     if (imported && content?.notes) await project.importNotes(content.notes, chosenDestinations());
     await addLauncher(project);
     // The first author's name is offered again next time.

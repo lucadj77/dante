@@ -34,6 +34,15 @@ export async function openProjectAt(path: string): Promise<Project> {
   return openProjectIn(fs, path);
 }
 
+/**
+ * Opens a second project only to read it, beside the one at work: it is not remembered
+ * among the recent ones, and nothing in it changes.
+ */
+export async function readProject(fs: ProjectFs): Promise<Project> {
+  if (!(await fs.exists(SETTINGS_FILE))) throw new Refusal(t("series.notProject"));
+  return Project.open(fs, app.settings.language);
+}
+
 /** A project Dante will not open: its message is for the writer as it is. */
 export class Refusal extends Error {}
 

@@ -1,15 +1,19 @@
 import { parse, stringify } from "yaml";
+import { calendarKey, moveEnd, readDate, readTime, writeDate, type CalendarSettings } from "./calendar";
+import { outlineProperty } from "./moments";
 import { conflictOf } from "./conflicts";
 import type { Properties } from "./frontmatter";
-import { flatten, folderNotePath, headings, type ManuscriptNode } from "./manuscript";
+import { bookOf, booksOf, flatten, folderNotePath, headings, type ManuscriptNode } from "./manuscript";
 import { noteTitle, noteType, type NoteIndex } from "./notes";
 import { basename, dirname, isMarkdown, isWithin, join } from "./path";
+import { PRESENCE_LEVELS, type PresenceLevel } from "./presenceLevels";
 import type { NovelSettings } from "./settings";
+import { manuscriptStats, mentions } from "./statistics";
 import { textStats } from "./stats";
 
 /**
  * A view is a YAML file in the Views folder that lists notes as a table, a list, cards,
- * a kanban board or a timeline:
+ * a kanban board, a timeline, a grid of who is in which scene or how old they are there, a graph of ties, or the moments of the story:
  *
  *   type: kanban
  *   source: Manuscript
@@ -18,13 +22,18 @@ import { textStats } from "./stats";
  *   groups: [idea, draft, revised, done]
  *   fields: [pov, words]
  */
-export type ViewKind = "table" | "list" | "cards" | "kanban" | "timeline";
-export const VIEW_KINDS: ViewKind[] = ["table", "list", "cards", "kanban", "timeline"];
+export type ViewKind = "table" | "list" | "cards" | "kanban" | "timeline" | "presence" | "ages" | "graph" | "structure";
+/** How exact an age is: whole years, or with the months and the days since the birthday. */
+export const AGE_PRECISIONS = ["years", "months", "days"] as const;
+export type AgePrecision = (typeof AGE_PRECISIONS)[number];
+export const VIEW_KINDS: ViewKind[] = ["table", "list", "cards", "kanban", "timeline", "presence", "ages", "graph", "structure"];
 
 export interface ViewSpec {
   type: ViewKind;
   /** Folders the notes come from; none means the whole project. */
   source: string[];
+  /** In a series, the title of the book the view is about; "" for all of them. */
+  book: string;
   /** "scene", "chapter", "note" (any note), or the id of a note type such as "character". */
   items: string;
   /** Property → accepted values; a note passes when every property has one of them. */
@@ -44,20 +53,47 @@ export interface ViewSpec {
   synopsis: boolean;
   /** Items put in order by dragging them, used when there is no sort; the others follow. */
   order: string[];
+  /** The columns of the presences: scenes, chapters or parts. */
+  level: PresenceLevel;
+  /** The presences show how many times a card is named, not only where. */
+  counts: boolean;
+  /** The properties with the dates of birth and death, for the ages; empty for the usual ones. */
+  birth: string;
+  death: string;
+  /** The ages follow the dates of the scenes instead of the book's order. */
+  by_date: boolean;
+  /** The ages of these cards alone; empty for all. */
+  only_cards: string[];
+  /** Only the scenes where one of them is. */
+  only_scenes: boolean;
+  /** How exact the ages are. */
+  precision: AgePrecision;
+  /** Only the ages of who is in the scene. */
+  only_present: boolean;
+  /** Properties whose links the graph draws; none means all. */
+  relations: string[];
+  /** The graph draws the links in the text of the cards too. */
+  text_links: boolean;
+  /** The property whose values draw a group around the cards, in the graph; empty for none. */
+  circles: string;
+  /** Where cards were dragged on the graph, by path. */
+  places: Record<string, [number, number]>;
   /** Widths in pixels set by dragging: the table's columns by field ("name" first), "lane" for the timeline's lanes. */
   widths: Record<string, number>;
 }
 
 /** Fields every item has, besides its properties. */
 export const BUILT_IN = ["name", "folder", "type", "words", "characters", "chapter"] as const;
+/** In a series each item also has its book. */
+export const BOOK_FIELD = "book";
 export const VIEW_EXT = ".yaml";
 
 export function defaultView(type: ViewKind = "table"): ViewSpec {
-  return { type, source: [], items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], widths: {} };
+  return { type, source: [], book: "", items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, birth: "", death: "", by_date: false, only_present: false, only_cards: [], only_scenes: false, precision: "years", circles: "", relations: [], text_links: true, places: {}, widths: {} };
 }
 
-export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters";
-export const VIEW_TEMPLATES: ViewTemplate[] = ["empty", "board", "characters", "timeline", "chapters"];
+export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters" | "presence" | "ages" | "graph" | "structure";
+export const VIEW_TEMPLATES: ViewTemplate[] = ["empty", "board", "characters", "timeline", "chapters", "presence", "ages", "graph", "structure"];
 
 /**
  * A new view already set up for a common use, with the properties this novel has: the board
@@ -68,11 +104,16 @@ export function viewTemplate(
   template: ViewTemplate,
   settings: Pick<NovelSettings, "properties" | "types" | "goals">,
   status: { name: string; values: string[] },
+  language = "en",
 ): ViewSpec {
   const date = Object.entries(settings.properties).find(([, def]) => def.kind === "date")?.[0] ?? "date";
   if (template === "board") return { ...defaultView("kanban"), items: "scene", group_by: status.name, groups: [...status.values], fields: ["pov"] };
+  const type = "character" in settings.types ? "character" : (Object.keys(settings.types)[0] ?? "note");
+  if (template === "presence") return { ...defaultView("presence"), items: type };
+  if (template === "ages") return { ...defaultView("ages"), items: type };
+  if (template === "structure") return { ...defaultView("structure"), items: "scene", group_by: outlineProperty({ properties: settings.properties, language }) };
+  if (template === "graph") return { ...defaultView("graph"), items: type };
   if (template === "characters") {
-    const type = "character" in settings.types ? "character" : (Object.keys(settings.types)[0] ?? "note");
     return { ...defaultView("table"), items: type, fields: [...(settings.types[type]?.properties ?? [])] };
   }
   if (template === "timeline") return { ...defaultView("timeline"), items: "scene", date, fields: ["pov"] };
@@ -110,6 +151,7 @@ export function parseView(yaml: string): ViewSpec {
   if ((VIEW_KINDS as string[]).includes(type)) view.type = type as ViewKind;
   else if (aliases[type]) view.type = aliases[type];
   view.source = list(raw.source).map((s) => s.replace(/^\/+|\/+$/g, ""));
+  view.book = text(raw.book);
   view.items = text(raw.items) || "note";
   if (raw.filter && typeof raw.filter === "object" && !Array.isArray(raw.filter)) {
     for (const [key, value] of Object.entries(raw.filter)) view.filter[key] = list(value);
@@ -123,6 +165,25 @@ export function parseView(yaml: string): ViewSpec {
   view.end = text(raw.end);
   view.synopsis = raw.synopsis !== false;
   view.order = list(raw.order);
+  const level = text(raw.level).toLowerCase();
+  if ((PRESENCE_LEVELS as readonly string[]).includes(level)) view.level = level as PresenceLevel;
+  view.counts = raw.counts !== false;
+  view.birth = text(raw.birth);
+  view.death = text(raw.death);
+  view.by_date = raw.by_date === true;
+  view.only_present = raw.only_present === true;
+  view.only_cards = list(raw.only_cards);
+  view.only_scenes = raw.only_scenes === true;
+  const precision = text(raw.precision).toLowerCase();
+  if ((AGE_PRECISIONS as readonly string[]).includes(precision)) view.precision = precision as AgePrecision;
+  view.circles = text(raw.circles);
+  view.relations = list(raw.relations);
+  view.text_links = raw.text_links !== false;
+  if (raw.places && typeof raw.places === "object" && !Array.isArray(raw.places)) {
+    for (const [path, at] of Object.entries(raw.places)) {
+      if (Array.isArray(at) && at.length === 2 && at.every((n) => Number.isFinite(Number(n)))) view.places[path] = [Math.round(Number(at[0])), Math.round(Number(at[1]))];
+    }
+  }
   if (raw.widths && typeof raw.widths === "object" && !Array.isArray(raw.widths)) {
     for (const [key, value] of Object.entries(raw.widths)) {
       const n = Number(value);
@@ -136,6 +197,7 @@ export function parseView(yaml: string): ViewSpec {
 export function serializeView(view: ViewSpec): string {
   const out: Record<string, unknown> = { type: view.type };
   if (view.source.length) out.source = view.source.length === 1 ? view.source[0] : view.source;
+  if (view.book) out.book = view.book;
   if (view.items !== "note") out.items = view.items;
   if (Object.keys(view.filter).length) out.filter = Object.fromEntries(Object.entries(view.filter).map(([k, v]) => [k, v.length === 1 ? v[0] : v]));
   if (view.sort) out.sort = view.sort;
@@ -146,6 +208,19 @@ export function serializeView(view: ViewSpec): string {
   if (view.end) out.end = view.end;
   if (!view.synopsis) out.synopsis = false;
   if (view.order.length) out.order = view.order;
+  if (view.level !== "chapter") out.level = view.level;
+  if (!view.counts) out.counts = false;
+  if (view.birth) out.birth = view.birth;
+  if (view.death) out.death = view.death;
+  if (view.by_date) out.by_date = true;
+  if (view.only_present) out.only_present = true;
+  if (view.only_cards.length) out.only_cards = view.only_cards;
+  if (view.only_scenes) out.only_scenes = true;
+  if (view.precision !== "years") out.precision = view.precision;
+  if (view.circles) out.circles = view.circles;
+  if (view.relations.length) out.relations = view.relations;
+  if (!view.text_links) out.text_links = false;
+  if (Object.keys(view.places).length) out.places = view.places;
   if (Object.keys(view.widths).length) out.widths = view.widths;
   return stringify(out, { lineWidth: 0 });
 }
@@ -164,6 +239,8 @@ export interface ViewRow {
   characters: number;
   /** Heading of the chapter the scene is in. */
   chapter: string;
+  /** In a series, title of the book the item is in. */
+  book: string;
   /** The first words of the text, for cards. */
   excerpt: string;
   /** Position in the manuscript or by name, the natural order. */
@@ -190,6 +267,9 @@ export function values(row: ViewRow, field: string): string[] {
       return [String(row.characters)];
     case "chapter":
       return row.chapter ? [row.chapter] : [];
+    case BOOK_FIELD:
+      // On its own a novel has no books: a property by this name is the writer's.
+      if (row.book) return [row.book];
   }
   const value = row.properties[field];
   if (Array.isArray(value)) return value.map(plain).filter(Boolean);
@@ -218,17 +298,36 @@ export function excerpt(body: string, length = 220): string {
   return clean.length > length ? clean.slice(0, length).replace(/\s+\S*$/, "") + "…" : clean;
 }
 
+/** What a view is about: the book it names, or the whole manuscript when it names none that exists. */
+export function viewRoot(view: ViewSpec, manuscript: ManuscriptNode): ManuscriptNode {
+  return (view.book && booksOf(manuscript).find((b) => b.title === view.book)) || manuscript;
+}
+
+/**
+ * The name of each chapter, by its folder. In a view of a whole series every book has its
+ * own "Chapter 1", so the book's title goes before it.
+ */
+function chapterNames(root: ManuscriptNode, settings: NovelSettings): Map<string, string> {
+  const titles = headings(root, settings);
+  const out = new Map<string, string>();
+  for (const node of flatten(root)) {
+    if (node.kind !== "chapter" && node.kind !== "prologue" && node.kind !== "epilogue") continue;
+    const name = (titles.get(node.path) ?? node.title).replace(/\n/g, " · ");
+    const book = root.kind === "manuscript" ? bookOf(root, node.path) : null;
+    out.set(node.path, book ? `${book.title} · ${name}` : name);
+  }
+  return out;
+}
+
 /** The notes a view lists, before filtering and sorting. */
 export function collect(view: ViewSpec, index: NoteIndex, manuscript: ManuscriptNode, settings: NovelSettings): ViewRow[] {
   const titles = headings(manuscript, settings);
-  const nodes = flatten(manuscript);
+  const root = viewRoot(view, manuscript);
+  const nodes = flatten(root);
   const position = new Map(nodes.map((n, i) => [n.path, i]));
   const chapterOf = new Map<string, string>();
-  for (const node of nodes) {
-    if (node.kind === "chapter" || node.kind === "prologue" || node.kind === "epilogue") {
-      for (const inner of flatten(node)) chapterOf.set(inner.path, (titles.get(node.path) ?? node.title).replace(/\n/g, " · "));
-    }
-  }
+  const chapters = chapterNames(root, settings);
+  for (const node of nodes) if (chapters.has(node.path)) for (const inner of flatten(node)) chapterOf.set(inner.path, chapters.get(node.path)!);
   const inSource = (path: string) => !view.source.length || view.source.some((s) => isWithin(path, s));
   const hidden = (path: string) => isWithin(path, settings.folders.templates) || isWithin(path, settings.folders.views);
   const rows: ViewRow[] = [];
@@ -247,6 +346,7 @@ export function collect(view: ViewSpec, index: NoteIndex, manuscript: Manuscript
       words: size.words,
       characters: size.characters,
       chapter: chapterOf.get(path) ?? "",
+      book: bookOf(manuscript, path)?.title ?? "",
       excerpt: note ? excerpt(note.body) : "",
       order: position.get(path) ?? Number.MAX_SAFE_INTEGER,
     };
@@ -256,7 +356,7 @@ export function collect(view: ViewSpec, index: NoteIndex, manuscript: Manuscript
     for (const node of nodes) if (node.kind === "scene" && inSource(node.path)) rows.push(row(node.path, node.path, node.title));
   } else if (view.items === "chapter") {
     for (const node of nodes) {
-      if (node.kind === "manuscript" || node.kind === "scene" || !inSource(node.path)) continue;
+      if (node.kind === "manuscript" || node.kind === "scene" || node === root || !inSource(node.path)) continue;
       const r = row(node.path, node.notePath, (titles.get(node.path) ?? node.title).replace(/\n/g, " · "));
       // A chapter counts the words of its scenes.
       r.words = 0;
@@ -271,9 +371,16 @@ export function collect(view: ViewSpec, index: NoteIndex, manuscript: Manuscript
       rows.push(r);
     }
   } else {
-    const folderNotes = new Set(nodes.filter((n) => n.notePath).map((n) => n.notePath!));
+    // The cards of a book are those its scenes name or link to.
+    let present: Set<string> | null = null;
+    if (root !== manuscript) {
+      const stats = manuscriptStats(root, index, settings);
+      present = new Set([...mentions(stats, index, settings).filter((m) => m.count > 0).map((m) => m.path), ...stats.scenes.flatMap((s) => index.notes.get(s.path)?.links ?? [])]);
+    }
+    const folderNotes = new Set(flatten(manuscript).filter((n) => n.notePath).map((n) => n.notePath!));
     for (const path of index.notes.keys()) {
       if (!isMarkdown(path) || !inSource(path) || hidden(path) || folderNotes.has(path)) continue;
+      if (present && !present.has(path) && !isWithin(path, root.path)) continue;
       // Copies made by a sync service are settled apart, not listed.
       if (conflictOf(path, (other) => index.notes.has(other))) continue;
       const r = row(path, path, noteTitle(path, settings.folders.manuscript));
@@ -289,7 +396,12 @@ function natural(a: ViewRow, b: ViewRow): number {
   return a.order - b.order || a.name.localeCompare(b.name);
 }
 
-function compare(a: string, b: string): number {
+function compare(a: string, b: string, calendar: CalendarSettings | null = null): number {
+  // Dates of the novel's own calendar; plain numbers stay numbers.
+  if (calendar && /[^\d-]/.test(a) && /[^\d-]/.test(b)) {
+    const [k, l] = [calendarKey(a, calendar), calendarKey(b, calendar)];
+    if (k && l) return k < l ? -1 : k > l ? 1 : 0;
+  }
   const x = Number(a);
   const y = Number(b);
   if (a !== "" && b !== "" && !Number.isNaN(x) && !Number.isNaN(y)) return x - y;
@@ -297,7 +409,7 @@ function compare(a: string, b: string): number {
 }
 
 /** Filters and sorts the rows as the view asks. Empty values sort last. */
-export function arrange(view: ViewSpec, rows: ViewRow[], sort = view.sort): ViewRow[] {
+export function arrange(view: ViewSpec, rows: ViewRow[], sort = view.sort, calendar: CalendarSettings | null = null): ViewRow[] {
   const fold = (s: string) => s.trim().toLowerCase();
   const kept = rows.filter((r) =>
     Object.entries(view.filter).every(([field, accepted]) => {
@@ -317,7 +429,7 @@ export function arrange(view: ViewSpec, rows: ViewRow[], sort = view.sort): View
     const x = display(a, by);
     const y = display(b, by);
     if (!x !== !y) return x ? -1 : 1;
-    return (desc ? -compare(x, y) : compare(x, y)) || natural(a, b);
+    return (desc ? -compare(x, y, calendar) : compare(x, y, calendar)) || natural(a, b);
   });
 }
 
@@ -362,24 +474,26 @@ export interface Moment {
 
 /**
  * A sortable key for a date: "1987-03-12", "1987-03", "1987", a negative year, or a
- * number of a day or chapter in the story. Null when the value is not a date.
+ * number of a day or chapter in the story; with a calendar of the novel's own, its dates. Null when the value is not a date.
  */
-export function dateKey(value: string): string | null {
-  const m = /^(-?\d{1,6})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:[T ].*)?$/.exec(value.trim());
+export function dateKey(value: string, calendar: CalendarSettings | null = null): string | null {
+  if (calendar) return calendarKey(value, calendar);
+  const m = /^(-?\d{1,6})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:[T ](.*))?$/.exec(value.trim());
   if (!m) return null;
+  const time = m[3] && m[4] ? readTime(m[4].slice(0, 5), { hours: 24, minutes: 60 }) : null;
   const year = Number(m[1]);
   // Negative years sort before the others, the oldest first.
   const y = year < 0 ? `0${String(999999 + year).padStart(6, "0")}` : `1${String(year).padStart(6, "0")}`;
-  return `${y}-${(m[2] ?? "0").padStart(2, "0")}-${(m[3] ?? "0").padStart(2, "0")}`;
+  return `${y}-${(m[2] ?? "0").padStart(2, "0")}-${(m[3] ?? "0").padStart(2, "0")}${time === null ? "" : `-${String(time + 1).padStart(6, "0")}`}`;
 }
 
 /** Rows in the order of their dates, together when they share one; undated ones apart. */
-export function timeline(view: ViewSpec, rows: ViewRow[]): { moments: Moment[]; undated: ViewRow[] } {
+export function timeline(view: ViewSpec, rows: ViewRow[], calendar: CalendarSettings | null = null): { moments: Moment[]; undated: ViewRow[] } {
   const moments = new Map<string, Moment>();
   const undated: ViewRow[] = [];
   for (const r of rows) {
     const label = view.date ? values(r, view.date)[0] ?? "" : "";
-    const key = label ? dateKey(label) : null;
+    const key = label ? dateKey(label, calendar) : null;
     if (!key) {
       undated.push(r);
       continue;
@@ -408,11 +522,21 @@ export function moveBefore(paths: string[], path: string, before: string | null,
 }
 
 /** An end date moved with its start, so the event keeps its length; as it was when not a full date. */
-export function shiftEnd(start: string, end: string, newStart: string): string {
-  const day = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : null);
-  const [a, b, c] = [day(start), day(end), day(newStart)];
-  if (a === null || b === null || c === null) return end;
-  return new Date(b + (c - a)).toISOString().slice(0, 10);
+export function shiftEnd(start: string, end: string, newStart: string, calendar: CalendarSettings | null = null): string {
+  if (calendar) {
+    const [from, to, at] = [start, end, newStart].map((d) => readDate(d, calendar));
+    const moved = from && to && at ? moveEnd(from, to, at, calendar) : null;
+    return moved ? writeDate(moved, calendar) : end;
+  }
+  const FULL = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?$/;
+  if (![start, end, newStart].every((d) => FULL.test(d))) return end;
+  // Hours count only when all three dates have them; otherwise the end keeps its own.
+  const timed = [start, end, newStart].every((d) => d.length > 10);
+  const at = (d: string) => Date.parse(`${d.slice(0, 10)}T${timed ? d.slice(11) : "00:00"}:00Z`);
+  const moved = at(end) + at(newStart) - at(start);
+  if (Number.isNaN(moved)) return end;
+  const text = new Date(moved).toISOString();
+  return timed ? `${text.slice(0, 10)}${end[10]}${text.slice(11, 16)}` : text.slice(0, 10) + end.slice(10);
 }
 
 /** Properties used by the listed notes, for the choices of the view editor. */
@@ -435,15 +559,8 @@ export function isView(path: string, settings: NovelSettings): boolean {
  * The chapters (and prologue, epilogue) by the heading a view shows for them, in reading
  * order: a board grouped by chapter has them as columns, and moves scenes into them.
  */
-export function chapterPaths(manuscript: ManuscriptNode, settings: NovelSettings): Map<string, string> {
-  const titles = headings(manuscript, settings);
-  const out = new Map<string, string>();
-  for (const node of flatten(manuscript)) {
-    if (node.kind === "chapter" || node.kind === "prologue" || node.kind === "epilogue") {
-      out.set((titles.get(node.path) ?? node.title).replace(/\n/g, " · "), node.path);
-    }
-  }
-  return out;
+export function chapterPaths(root: ManuscriptNode, settings: NovelSettings): Map<string, string> {
+  return new Map([...chapterNames(root, settings)].map(([path, name]) => [name, path]));
 }
 
 /** Where a row's properties are written: the note, or a chapter's folder note. */

@@ -18,9 +18,11 @@ export function edgeReveal(active: () => boolean, held: () => boolean) {
   let edgeTimer: ReturnType<typeof setTimeout> | undefined;
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
   let waiting: Edge | null = null;
+  let mouse = { x: -1, y: -1 };
 
   function onMouseMove(event: MouseEvent) {
     if (!active()) return;
+    mouse = { x: event.clientX, y: event.clientY };
     // Out without the mouse ever going over it, as when it moves away at once.
     if (edge) {
       if (!hovering) hideSoon();
@@ -46,10 +48,12 @@ export function edgeReveal(active: () => boolean, held: () => boolean) {
 
   /**
    * The mouse is over what came out even if no mouseenter said so: the bars slide in under a
-   * mouse that has stopped, and the browser tells of it only at the next move.
+   * mouse that has stopped, and the browser tells of it only at the next move. So the place of
+   * the mouse is compared with theirs, rather than asking for what it hovers.
    */
   function under(): boolean {
-    return !!document.querySelector(".manuscript .edge-top.shown:hover, .manuscript .edge-panel.shown:hover");
+    const box = document.querySelector(".manuscript .edge-top.shown, .manuscript .edge-panel.shown")?.getBoundingClientRect();
+    return !!box && mouse.x >= box.left && mouse.x <= box.right && mouse.y >= box.top && mouse.y <= box.bottom;
   }
 
   function enterEdge() {
@@ -82,6 +86,10 @@ export function edgeReveal(active: () => boolean, held: () => boolean) {
     reset() {
       edge = null;
       hovering = false;
+      waiting = null;
+      clearTimeout(edgeTimer);
+      clearTimeout(hideTimer);
+      hideTimer = undefined;
     },
     onMouseMove,
     enterEdge,
