@@ -6,6 +6,14 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
+### Cambiato
+
+### Corretto
+
+## 1.4.0-beta.3 · 1 gennaio 2027
+
+### Nuovo
+
 - **OpenDyslexic**: è tra i font dell'editor, già dentro Dante (Impostazioni > Il testo nell'editor).
 - **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana, ere, ore e minuti. I mesi possono durare di più o di meno ogni tanti anni o in anni precisi. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
 - **Date che non tornano**: i controlli prima di consegnare segnalano le date che non esistono, ciò che finisce prima di cominciare e le scene ambientate prima di quella che le precede.

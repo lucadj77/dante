@@ -6,6 +6,14 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
+### Changed
+
+### Fixed
+
+## 1.4.0-beta.3 · January 1, 2027
+
+### New
+
 - **OpenDyslexic**: it is among the editor fonts, already inside Dante (Settings > The text in the editor).
 - **Invented calendars**: a novel can have a calendar of its own, with months, days of the week, eras, hours and minutes. Months can be longer or shorter every so many years or in given years. The notes' dates, the timeline and sorting follow it (Settings > Calendar).
 - **Dates that do not add up**: the checks before handing in point at dates that do not exist, at what ends before it starts, and at scenes set before the one that precedes them.
