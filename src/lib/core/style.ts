@@ -3,6 +3,7 @@
 // few words later. They are estimates read from the words alone, to point at passages worth
 // a second look, not rules.
 
+import { splitSentences } from "./sentences";
 import { STOPWORDS, type WordCount } from "./statistics";
 
 export interface StyleScene {
@@ -75,14 +76,11 @@ export interface StyleOptions {
 const WORD = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
 const count = (text: string) => text.match(WORD)?.length ?? 0;
 
-/** Sentences of a paragraph, with where each starts: up to a full stop, question or exclamation mark, or ellipsis. */
+/** Sentences of a paragraph that have words, with where each starts. */
 export function sentences(paragraph: string): { text: string; at: number }[] {
-  const out: { text: string; at: number }[] = [];
-  for (const m of paragraph.matchAll(/[^.!?…]+(?:[.!?…]+["'»”’)\]]*|$)/g)) {
-    const text = m[0].trim();
-    if (count(text) > 0) out.push({ text, at: m.index! + m[0].length - m[0].trimStart().length });
-  }
-  return out;
+  return splitSentences(paragraph)
+    .map(({ text, at }) => ({ text: text.trim(), at: at + text.length - text.trimStart().length }))
+    .filter(({ text }) => count(text) > 0);
 }
 
 // Letters, digits and "_" make a word for the editor's search, so "l’amico" holds the word "amico".

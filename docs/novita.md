@@ -10,6 +10,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+- **Frasi spezzate alle abbreviazioni**: la lettura ad alta voce si fermava dopo «sig.», «dott.» o «Mr.», come se la frase fosse finita. Ora la legge intera, e anche le statistiche e l'evidenziazione delle frasi lunghe contano le frasi nel modo giusto.
+
 ## 1.4.0-beta.3 · 1 gennaio 2027
 
 ### Nuovo
