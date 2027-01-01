@@ -10,6 +10,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+- **Sentences broken at abbreviations**: reading aloud stopped after “Mr.”, “Dr.” or “sig.”, as if the sentence had ended. It now reads the sentence whole, and the statistics and the highlighting of long sentences count sentences correctly too.
 - **Corrections from Word, a single click**: in **Bring back a file corrected in Word…**, **Write the revisions into the scenes** works at the first click, also right after typing the name for unsigned changes.
 
 ## 1.4.0-beta.3 · January 1, 2027

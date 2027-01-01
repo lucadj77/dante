@@ -1,6 +1,8 @@
 // Reading a scene aloud: the text is split into sentences, each with the words to say and
 // the place it has in the file, so that the editor can show which one is being read.
 
+import { splitSentences } from "./sentences";
+
 export interface SpokenPart {
   from: number;
   to: number;
@@ -26,12 +28,12 @@ export function spokenParts(text: string, start = 0): SpokenPart[] {
     offset += line.length + 1;
     // A line of dashes or asterisks parts two scenes: nothing to say.
     if (!/[\p{L}\p{N}]/u.test(line)) continue;
-    for (const m of line.matchAll(/[^.!?…]+(?:[.!?…]+["'»”’)]*|$)/g)) {
+    for (const { text: raw, at: inLine } of splitSentences(line)) {
       // Where a mark stood a space is left: none before a comma or a stop.
-      const said = m[0].replace(/\s+/g, " ").replace(/ ([,.;:!?…»”)])/g, "$1").trim();
+      const said = raw.replace(/\s+/g, " ").replace(/ ([,.;:!?…»”)])/g, "$1").trim();
       if (!/[\p{L}\p{N}]/u.test(said)) continue;
-      const from = at + m.index! + (m[0].length - m[0].trimStart().length);
-      const to = at + m.index! + m[0].trimEnd().length;
+      const from = at + inLine + (raw.length - raw.trimStart().length);
+      const to = at + inLine + raw.trimEnd().length;
       if (to <= start) continue;
       out.push({ from, to, text: said });
     }
