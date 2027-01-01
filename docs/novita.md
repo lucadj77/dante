@@ -10,6 +10,10 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+## 1.3.2 · 1 gennaio 2027
+
+### Corretto
+
 - **Menu delle schede**: nella Bibbia, Apri, Apri a fianco ed Elimina dal clic destro su una scheda ora funzionano.
 
 ## 1.3.1 · 31 dicembre 2026
