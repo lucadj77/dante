@@ -95,6 +95,8 @@ test("brings back a Word file corrected by someone else as revisions in its scen
   await expect(result).toContainText("Modifiche: 1 · Commenti: 0");
   await expect(result).not.toContainText("Da fare a mano");
   await expect(dialog).toContainText("Scene da aggiornare: 1");
+  // One click is enough also straight from the signature, which is read again on leaving it.
+  await dialog.getByLabel("Firma delle modifiche senza nome").fill("Giulia");
   await dialog.getByRole("button", { name: "Scrivi le revisioni nelle scene" }).click();
   // What was done is said where the button was, with the way out beside it.
   const written = dialog.getByRole("status");
@@ -106,6 +108,8 @@ test("brings back a Word file corrected by someone else as revisions in its scen
   await page.locator('nav button[data-section="manuscript"]').click();
   await page.getByRole("tree").getByRole("treeitem", { name: "La passeggiata" }).click();
   await expect(page.locator(".cm-content").first()).toContainText("braccio");
+  await page.getByRole("tab", { name: /Commenti/ }).or(page.getByRole("button", { name: /^Commenti/ })).first().click();
+  await expect(page.getByText("Giulia").first()).toBeVisible();
   await expect(page.locator(".cm-content").first()).toContainText("ramo");
 });
 
