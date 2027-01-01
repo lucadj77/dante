@@ -901,6 +901,31 @@ test("draws a new relationship and counts the ages of the characters", async ({ 
   await form.getByRole("button", { name: "Aggiungi", exact: true }).click();
   await expect(page.locator("svg .tie", { hasText: "sgrida" })).toHaveCount(1);
 
+  // Both ways at once, each with its name, then taken off from the line.
+  await form.getByRole("combobox", { name: "A quale scheda" }).fill("lucia");
+  await page.keyboard.press("Enter");
+  await form.getByLabel("Relazione", { exact: true }).fill("serve");
+  await form.getByLabel("Direzione").selectOption("each");
+  await form.getByLabel("Relazione dalla seconda").fill("comanda");
+  await expect(form).toContainText("Lucia Mondella: comanda Perpetua");
+  await form.getByRole("button", { name: "Aggiungi", exact: true }).click();
+  await expect(page.locator("svg .tie", { hasText: "serve" }).filter({ hasText: "comanda" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Lucia Mondella e Perpetua: apri le relazioni" }).press("Enter");
+  await page.getByRole("button", { name: "Togli «comanda»" }).click();
+  await expect(page.locator("svg .tie", { hasText: "comanda" })).toHaveCount(0);
+  await expect(page.locator("svg .tie", { hasText: "serve" })).toHaveCount(1);
+
+  // A group around some cards.
+  await page.getByRole("button", { name: "+ Nuovo gruppo" }).click();
+  const group = page.getByRole("form", { name: "Nuovo gruppo" });
+  await group.getByLabel("Nome del gruppo").fill("Casa Mondella");
+  for (const who of ["lucia", "agnese"]) {
+    await group.getByRole("combobox", { name: "Chi ne fa parte" }).fill(who);
+    await page.keyboard.press("Enter");
+  }
+  await group.getByRole("button", { name: "Salva il gruppo" }).click();
+  await expect(page.getByRole("button", { name: "Cambia il gruppo «Casa Mondella»" })).toBeVisible();
+
   await create("Anni", "ages");
   await page.getByRole("button", { name: "Prepara le proprietà" }).click();
   await page.locator('nav button[data-section="codex"]').click();
@@ -920,4 +945,30 @@ test("draws a new relationship and counts the ages of the characters", async ({ 
   await page.getByRole("button", { name: "Anni", exact: true }).first().click();
   await expect(page.getByRole("row", { name: /La passeggiata/ })).toContainText("1628-11-07 17:30");
   await expect(page.getByRole("img", { name: /Perpetua · La passeggiata: 48 anni/ })).toBeVisible();
+  await page.getByLabel("Età in").selectOption("days");
+  await expect(page.getByRole("img", { name: /Perpetua · La passeggiata: 48 anni, 8 mesi, 6 giorni/ })).toHaveText("48 a 8 m 6 g");
+  await page.getByLabel("Scene", { exact: true }).selectOption("present");
+  await page.getByRole("combobox", { name: "Personaggi" }).fill("renzo");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Schede senza «nascita»: Renzo Tramaglino.")).toBeVisible();
+  await page.getByRole("button", { name: "Togli «Renzo Tramaglino»" }).click();
+  await expect(page.getByRole("row", { name: /La passeggiata/ })).toHaveCount(0);
+  await expect(page.getByRole("row", { name: /^Perpetua/ })).toBeVisible();
+});
+
+test("deletes a card of the Bible from its menu, and orders properties without offering a pane", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="codex"]').click();
+  page.on("dialog", (d) => void d.accept());
+  await page.locator(".card", { hasText: "Perpetua" }).first().click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Elimina…" }).click();
+  await expect(page.locator(".card .card-title", { hasText: "Perpetua" })).toHaveCount(0);
+
+  await page.locator('nav button[data-section="manuscript"]').click();
+  await page.getByRole("tree").locator(".row.scene", { hasText: "La passeggiata" }).click();
+  await page.getByRole("button", { name: "Ordina", exact: true }).click();
+  const drag = (selector: string, text: string) =>
+    page.locator(selector, { hasText: text }).first().evaluate((el) => el.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: new DataTransfer() })));
+  await drag(".sort li", "pov");
+  await expect(page.locator(".drop-beside")).toHaveCount(0);
 });

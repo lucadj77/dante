@@ -12,7 +12,6 @@ import { basename, extname, isMarkdown, isWithin, join } from "./path";
 import type { Project } from "./project";
 import { useParts } from "./projectImport";
 import { defaultSettings, parseSettings, serializeSettings, type NovelSettings, type ParatextSettings } from "./settings";
-import { parseView, serializeView } from "./views";
 import { rewriteLinks } from "./wikilinks";
 
 export const SUBTITLE = "subtitle";
@@ -97,19 +96,6 @@ function folderTitle(title: string, taken: string[]): string {
   return name;
 }
 
-/** Views name folders of the manuscript by path: after a move they follow. */
-async function moveInViews(project: Project, moved: (path: string) => string): Promise<void> {
-  for (const path of project.views) {
-    const text = await project.fs.readText(path);
-    const view = parseView(text);
-    const before = JSON.stringify([view.source, view.order, view.places]);
-    view.source = view.source.map(moved);
-    view.order = view.order.map(moved);
-    view.places = Object.fromEntries(Object.entries(view.places).map(([p, at]) => [moved(p), at]));
-    if (JSON.stringify([view.source, view.order, view.places]) !== before) await project.fs.writeText(path, serializeView(view));
-  }
-}
-
 /**
  * Makes a series of a novel: everything in the manuscript goes into the folder of its
  * first book, which takes the novel's title, subtitle, cover, goal, front and back matter.
@@ -129,7 +115,6 @@ export async function makeSeries(project: Project, series: string, book: string)
   const note: Properties = { kind: "book", ...(name === book.trim() ? {} : { [TITLE]: book.trim() }), ...bookProperties(settings, settings) };
   await project.fs.writeText(folderNotePath(dir), writeProperties("", note));
   const moved = await project.moveAll(entries.map((e) => ({ from: e.path, to: join(dir, e.name) })));
-  await moveInViews(project, moved);
   const next: NovelSettings = JSON.parse(JSON.stringify(project.settings));
   next.title = series.trim() || settings.title;
   next.subtitle = "";
@@ -169,7 +154,6 @@ export async function endSeries(project: Project): Promise<void> {
   const entries = (await project.fs.list(book.path)).filter((e) => e.path !== note && !e.name.startsWith(".dante-"));
   for (const e of entries) if (await project.fs.exists(join(root, e.name))) throw new Error(`Already there: ${e.name}`);
   const moved = await project.moveAll(entries.map((e) => ({ from: e.path, to: join(root, e.name) })));
-  await moveInViews(project, moved);
   await project.trash(book.path);
   // The settings of the project as they are, with what the book said of itself.
   own.structure = { ...JSON.parse(JSON.stringify(project.settings.structure)), books: false };

@@ -2,7 +2,7 @@
 // birth and death on their cards. A date that gives only the year leaves a year of doubt,
 // which is said rather than hidden.
 
-import { calendarOf, readDate, wholeYears, yearsBetween, type CalendarSettings } from "./calendar";
+import { calendarOf, monthsAndDays, readDate, wholeYears, yearsBetween, type CalendarDate, type CalendarSettings } from "./calendar";
 import type { NoteIndex } from "./notes";
 import { presences } from "./presences";
 import type { ManuscriptNode } from "./manuscript";
@@ -16,6 +16,8 @@ export interface Age {
   state: "alive" | "unborn" | "dead";
   least: number;
   most: number;
+  /** Months and days since the last birthday, or since the death's; null when they cannot be told. */
+  rest: { months: number; days: number | null; about: boolean } | null;
   /** The card is in the scene: named, or linked from a property. */
   present: boolean;
 }
@@ -58,6 +60,17 @@ export function yearsFrom(from: string, to: string, calendar: CalendarSettings |
   return a && b ? wholeYears(a, b) : null;
 }
 
+/** The months and days that go with the years between two dates. */
+function restOf(from: string, to: string, calendar: CalendarSettings | null): Age["rest"] {
+  const read = (text: string): CalendarDate | null => {
+    if (calendar) return readDate(text, calendar);
+    const date = ours(text);
+    return date && { era: 0, ...date };
+  };
+  const [a, b] = [read(from), read(to)];
+  return a && b ? monthsAndDays(a, b, calendar) : null;
+}
+
 const valueOf = (index: NoteIndex, path: string, name: string): string => {
   if (!name) return "";
   const found = Object.entries(index.notes.get(path)?.properties ?? {}).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
@@ -91,11 +104,11 @@ export function ages(
         const here = !!present.cells.get(path)?.[column.get(scene.path) ?? -1];
         const since = death ? yearsFrom(death, scene.date, calendar) : null;
         // On the day of the death, or when the dates leave it open, the character still lives.
-        if (since && since.least >= 0 && dateKey(death, calendar)! < dateKey(scene.date, calendar)!) return { state: "dead", ...since, present: here };
+        if (since && since.least >= 0 && dateKey(death, calendar)! < dateKey(scene.date, calendar)!) return { state: "dead", ...since, rest: restOf(death, scene.date, calendar), present: here };
         const age = yearsFrom(birth, scene.date, calendar);
         if (!age) return null;
-        if (age.most < 0) return { state: "unborn", ...age, present: here };
-        return { state: "alive", least: Math.max(0, age.least), most: age.most, present: here };
+        if (age.most < 0) return { state: "unborn", ...age, rest: null, present: here };
+        return { state: "alive", least: Math.max(0, age.least), most: age.most, rest: restOf(birth, scene.date, calendar), present: here };
       }),
     );
   }

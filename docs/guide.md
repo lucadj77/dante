@@ -639,10 +639,18 @@ The table **Scenes** lists chapter, status, point of view, date and length of ea
 Four views look at the novel as a whole:
 
 - **Presences**: the cards of the Story Bible in rows, the chapters in columns. Each coloured box says how many times that person, place or object is named; the colour is stronger where the name returns often. A dot means that the card is linked from a property, for example as the point of view, without ever being named. A click on a box opens the first scene with that name, a click on a title opens the chapter. In the view's **⚙ Settings** you choose which cards to show and whether the columns are scenes, chapters or parts.
-- **Ages**: the scenes in rows, the characters in columns, with how old each one is in that scene. It needs a date of birth on the cards, one of death if you like, and the date on the scenes: if the properties are missing, **Set up the properties** adds them, empty. The year alone is enough; the age may then have two numbers, such as "19–20". Who is in the scene stands out; "–" means before the birth, "†" after the death. In the **⚙ Settings** you choose the properties to use, whether to follow the book's order or the dates, and whether to show only who is in the scene. It works with a calendar of the novel too.
+- **Ages**: the scenes in rows, the characters in columns, with how old each one is in that scene. It needs a date of birth on the cards, one of death if you like, and the date on the scenes: if the properties are missing, **Set up the properties** adds them, empty. The year alone is enough; the age may then have two numbers, such as "19–20". Who is in the scene stands out; "–" means before the birth, "†" after the death. Above the table you choose which **Characters** to show, whether to see all the **Scenes** or only those where they appear, and whether the **Ages** are in years, years and months, or days too. In the **⚙ Settings** you choose the properties to use and whether to follow the book's order or the dates. It works with a calendar of the novel too.
 - **Graph**: the cards as names joined by lines. A line is a link from one card to another: if it comes from a property, its name is on the line; if it comes from the text of the card, it is dashed. Drag a name to move it: it stays where you leave it. **Arrange again** lays everything out afresh. Moving over a name leaves only its ties in evidence.
 
-  To set it up: press **New view**, choose to start from the graph of relationships, then press **+ New relationship** and give the first card, the name of the relationship ("loves", "sister of") and the second card. The card fields complete themselves as you type. Dante writes the relationship in the first card, as a property: to change or remove it, open that card. In the view's **⚙ Settings** you choose which relationships to show and whether to count the links written in the text too.
+  To set it up: press **New view**, choose to start from the graph of relationships, then press **+ New relationship** and give the first card, the name of the relationship and the second card. The card fields complete themselves as you type. In **Direction** you choose:
+
+  - **From the first to the second only**: "Lady Catherine opposes Elizabeth", a single arrow.
+  - **The same for both**: "engaged" for Jane and Bingley, with an arrow at both ends.
+  - **A different name for each**: Elizabeth is "daughter of" Mrs. Bennet, Mrs. Bennet is "mother of" Elizabeth. Both names are on the line, each with its arrow.
+
+  Dante writes the relationship on the cards, as a property: one that goes both ways is on both. A click on a line shows what joins the two cards, and from there you add or remove. The dashed lines are there from the start because Dante takes them from the links written in the text of the cards, such as `[[Jane Bennet]]`: to hide them, untick **Links in the text of the cards too** in the view's **⚙ Settings**, where you also choose which relationships to show.
+
+  **Groups**: **+ New group** surrounds with a colour the cards that belong together, such as a family. Write the name of the group and choose who belongs to it; a card can be in several groups. A click on the group changes it or breaks it up. Dante writes it in the property "group" of the cards; if you already have a suitable property, such as "family", choose it in **Groups by** in the view's settings.
 
   *Example:* the same can be done from the cards. In Elizabeth's card add the property "loves" with the value `[[Mr. Darcy]]`, and in Lady Catherine's "opposes" with `[[Elizabeth Bennet]]`. Two lines appear in the graph, with "loves" and "opposes" written on them.
 - **Structure**: the moments of a story outline (**three acts**, **hero's journey**, **seven points**, **Save the Cat**) and the scenes that hold them. The first time you choose the outline, here or in **Settings** > **Structure**: its moments become the values of a property of the scenes, "beat". Then, for each moment, choose a scene from the menu, or give the moment from the scene's properties. The strip runs from the first to the last page of the novel: the coloured stretch is where that moment usually falls, the dot is where it falls in yours. **Remove the outline** (here or in Settings) takes it out of the novel; you choose whether to remove the moments already given to the scenes too, or to keep them and find them again if you go back to the same outline. It is red, with "early" or "late" beside it, when it is more than eight percentage points away.
@@ -674,7 +682,11 @@ counts: false           # presences only: boxes without a number
 birth: birth            # ages only: the property with the date of birth; empty = Dante finds it
 death: death            # ages only: the property with the date of death; empty = Dante finds it
 by_date: true           # ages only: scenes by their dates, not as in the book
-only_present: true      # ages only: only who is in the scene
+only_present: true      # ages only: without the age of who is not in the scene
+only_cards: [Story Bible/Characters/Renzo.md]   # ages only: these characters; empty = all
+only_scenes: true       # ages only: only the scenes where they appear
+precision: days         # ages only: years, months or days
+circles: group          # graph only: the property that groups the cards
 relations: [loves]      # graph only: the properties to show; empty = all
 text_links: false       # graph only: without the links in the text
 widths: {name: 320, pov: 140, lane: 260}   # widths in pixels chosen by dragging; lane = columns of the timeline
@@ -685,7 +697,7 @@ widths: {name: 320, pov: 140, lane: 260}   # widths in pixels chosen by dragging
 - If a grouping uses a property with allowed values, the columns are those values.
 - Dates allowed in the timeline: `1987`, `1987-03`, `1987-03-12`, negative years, or plain numbers such as the day of the story. With a calendar of the novel (chapter 11), its dates count.
 - **Presences**: a name counts if it is written as in the card or in its aliases, as a whole word, as in the Statistics.
-- **Graph**: two cards that point at each other with the same property are joined by a single line without an arrow. The places chosen by dragging are in the view's file, under `places`. Cards without ties are listed below.
+- **Graph**: two cards that point at each other with the same property are joined by a single line, with an arrow at both ends. The places chosen by dragging are in the view's file, under `places`. Cards without ties are listed below.
 - **Structure**: the place is the middle of the scene, in percent of the length of the novel in the project's measure (words or characters with spaces). Until the novel is complete the percentages change as you write. If you change the outline, scenes keep the moments they had: those of the outline before are at the end of the list. Outlines are habits, not rules.
 - Each item shows the synopsis under the name, unless the file of the view says `synopsis: false`.
 - Conflict copies, templates and the views themselves never appear.

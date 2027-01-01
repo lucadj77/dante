@@ -179,13 +179,19 @@
         <option value="date">{t("ages.orderDate")}</option>
       </select>
     </label>
-    <label class="check"><input type="checkbox" checked={spec.only_present} onchange={(e) => save({ only_present: e.currentTarget.checked })} /> {t("ages.onlyPresent")}</label>
   {/if}
   {#if spec.type === "graph"}
     <div class="row">
       <span>{t("graph.relations")}</span>
       <ChipsInput values={spec.relations} suggestions={ties} label={t("graph.relations")} placeholder={t("graph.relationsHint")} onChange={(relations) => save({ relations })} />
     </div>
+    <label>
+      <span>{t("circle.by")}</span>
+      <select value={spec.circles} onchange={(e) => save({ circles: e.currentTarget.value })}>
+        <option value="">{t("views.nothing")}</option>
+        {#each [...new Set([spec.circles, ...choices.filter((c) => !["name", "folder", "type", "words", "characters", "chapter", "book"].includes(c))])].filter(Boolean) as c (c)}<option value={c}>{label(c)}</option>{/each}
+      </select>
+    </label>
     <label class="check"><input type="checkbox" checked={spec.text_links} onchange={(e) => save({ text_links: e.currentTarget.checked })} /> {t("graph.text")}</label>
   {/if}
   {#if !cards}

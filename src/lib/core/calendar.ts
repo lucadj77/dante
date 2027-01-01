@@ -442,6 +442,60 @@ export function wholeYears(from: { year: number; month: number; day: number }, t
   return { least: years - 1, most: years };
 }
 
+/** How long a month is and which comes before, in our calendar or the novel's. */
+export interface MonthLengths {
+  months: number;
+  /** Days of a month of the year of `date`. */
+  days: (month: number, date: CalendarDate) => number;
+  /** A date in the year before. */
+  before: (date: CalendarDate) => CalendarDate;
+}
+
+const OURS: MonthLengths = {
+  months: 12,
+  days: (month, { year }) => (month === 2 ? (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31),
+  before: (date) => ({ ...date, year: date.year - 1 }),
+};
+
+function ofCalendar(calendar: CalendarSettings): MonthLengths {
+  return {
+    months: calendar.months.length,
+    days: (month, date) => monthDays(calendar, month, date.year, date.era),
+    before: (date) => {
+      if (calendar.eras[date.era]?.backwards) return { ...date, year: date.year + 1 };
+      if (date.year > 1 || date.era === 0) return { ...date, year: date.year - 1 };
+      const era = date.era - 1;
+      return { ...date, era, year: calendar.eras[era].backwards ? 1 : calendar.eras[era].years || 1 };
+    },
+  };
+}
+
+/**
+ * The months and days after the last whole year between two dates, the second the later:
+ * null when a month is missing. Without a day the months are `about` right, give or take one.
+ */
+export function monthsAndDays(from: CalendarDate, to: CalendarDate, calendar: CalendarSettings | null): { months: number; days: number | null; about: boolean } | null {
+  if (!from.month || !to.month) return null;
+  const length = calendar ? ofCalendar(calendar) : OURS;
+  const exact = !!from.day && !!to.day;
+  const short = exact && to.day < from.day;
+  const months = (((to.month - from.month - (short ? 1 : 0)) % length.months) + length.months) % length.months;
+  if (!exact) return { months, days: null, about: true };
+  if (!short) return { months, days: to.day - from.day, about: false };
+  // The days left of the month before, which a calendar may do without that year.
+  let month = to.month;
+  let at = to;
+  let last = 0;
+  for (let i = 0; i < length.months && !last; i++) {
+    if (--month < 1) {
+      month = length.months;
+      at = length.before(at);
+    }
+    last = length.days(month, at);
+  }
+  return { months, days: to.day + Math.max(0, last - from.day), about: false };
+}
+
 /**
  * What a date becomes when months or eras change name: the same date under the new names,
  * or null when nothing changes. Only names are followed: a month moved or removed leaves

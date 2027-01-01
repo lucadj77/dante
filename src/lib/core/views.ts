@@ -23,6 +23,9 @@ import { textStats } from "./stats";
  *   fields: [pov, words]
  */
 export type ViewKind = "table" | "list" | "cards" | "kanban" | "timeline" | "presence" | "ages" | "graph" | "structure";
+/** How exact an age is: whole years, or with the months and the days since the birthday. */
+export const AGE_PRECISIONS = ["years", "months", "days"] as const;
+export type AgePrecision = (typeof AGE_PRECISIONS)[number];
 export const VIEW_KINDS: ViewKind[] = ["table", "list", "cards", "kanban", "timeline", "presence", "ages", "graph", "structure"];
 
 export interface ViewSpec {
@@ -59,12 +62,20 @@ export interface ViewSpec {
   death: string;
   /** The ages follow the dates of the scenes instead of the book's order. */
   by_date: boolean;
+  /** The ages of these cards alone; empty for all. */
+  only_cards: string[];
+  /** Only the scenes where one of them is. */
+  only_scenes: boolean;
+  /** How exact the ages are. */
+  precision: AgePrecision;
   /** Only the ages of who is in the scene. */
   only_present: boolean;
   /** Properties whose links the graph draws; none means all. */
   relations: string[];
   /** The graph draws the links in the text of the cards too. */
   text_links: boolean;
+  /** The property whose values draw a group around the cards, in the graph; empty for none. */
+  circles: string;
   /** Where cards were dragged on the graph, by path. */
   places: Record<string, [number, number]>;
   /** Widths in pixels set by dragging: the table's columns by field ("name" first), "lane" for the timeline's lanes. */
@@ -78,7 +89,7 @@ export const BOOK_FIELD = "book";
 export const VIEW_EXT = ".yaml";
 
 export function defaultView(type: ViewKind = "table"): ViewSpec {
-  return { type, source: [], book: "", items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, birth: "", death: "", by_date: false, only_present: false, relations: [], text_links: true, places: {}, widths: {} };
+  return { type, source: [], book: "", items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, birth: "", death: "", by_date: false, only_present: false, only_cards: [], only_scenes: false, precision: "years", circles: "", relations: [], text_links: true, places: {}, widths: {} };
 }
 
 export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters" | "presence" | "ages" | "graph" | "structure";
@@ -161,6 +172,11 @@ export function parseView(yaml: string): ViewSpec {
   view.death = text(raw.death);
   view.by_date = raw.by_date === true;
   view.only_present = raw.only_present === true;
+  view.only_cards = list(raw.only_cards);
+  view.only_scenes = raw.only_scenes === true;
+  const precision = text(raw.precision).toLowerCase();
+  if ((AGE_PRECISIONS as readonly string[]).includes(precision)) view.precision = precision as AgePrecision;
+  view.circles = text(raw.circles);
   view.relations = list(raw.relations);
   view.text_links = raw.text_links !== false;
   if (raw.places && typeof raw.places === "object" && !Array.isArray(raw.places)) {
@@ -198,6 +214,10 @@ export function serializeView(view: ViewSpec): string {
   if (view.death) out.death = view.death;
   if (view.by_date) out.by_date = true;
   if (view.only_present) out.only_present = true;
+  if (view.only_cards.length) out.only_cards = view.only_cards;
+  if (view.only_scenes) out.only_scenes = true;
+  if (view.precision !== "years") out.precision = view.precision;
+  if (view.circles) out.circles = view.circles;
   if (view.relations.length) out.relations = view.relations;
   if (!view.text_links) out.text_links = false;
   if (Object.keys(view.places).length) out.places = view.places;

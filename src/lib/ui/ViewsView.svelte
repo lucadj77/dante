@@ -621,7 +621,7 @@
         {:else if spec.type === "presence"}
           <PresenceGrid {spec} {rows} project={p.project} {index} onInspect={inspect} />
         {:else if spec.type === "ages"}
-          <AgeGrid {spec} {rows} project={p.project} {index} onInspect={inspect} onError={fail} onReload={p.onReload} />
+          <AgeGrid {spec} {rows} project={p.project} {index} {save} onInspect={inspect} onError={fail} onReload={p.onReload} />
         {:else if spec.type === "graph"}
           <RelationGraph {spec} {rows} project={p.project} {index} onInspect={inspect} {save} onReload={p.onReload} onError={fail} />
         {:else if spec.type === "table"}
@@ -871,7 +871,13 @@
   }
   aside form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+  aside form > * {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
   .view-link {
     width: 100%;

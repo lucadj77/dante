@@ -10,8 +10,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - **Invented calendars**: a novel can have a calendar of its own, with months, days of the week, eras, hours and minutes. Months can be longer or shorter every so many years or in given years. The notes' dates, the timeline and sorting follow it (Settings > Calendar).
 - **Dates that do not add up**: the checks before handing in point at dates that do not exist, at what ends before it starts, and at scenes set before the one that precedes them.
 - **Presences**: a new view shows in which scenes, chapters or parts characters, places and objects appear, and how many times.
-- **Graph of relationships**: the cards of the Story Bible joined by their links, with the name of the relationship on the line. Relationships can be added from the graph too.
-- **Ages of the characters**: a view says how old each character is in each scene, from the dates of birth and death.
+- **Graph of relationships**: the cards of the Story Bible joined by their links, with the name of the relationship on the line. Relationships can be added from the graph too, one way or both, and a colour surrounds groups such as families.
+- **Ages of the characters**: a view says how old each character is in each scene, from the dates of birth and death: in years, months or days, for the characters you choose.
 - **Time in dates**: a date can have a time, and scenes of the same day are sorted by time as well.
 - **Order of the properties**: **Reorder**, in the Properties panel, decides the order they are shown in across the novel; when there are many there is also a field to search them.
 - **The open scene in the tree**: a button at the top of the tree shows where the scene you are reading is.
@@ -25,6 +25,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 ### Changed
 
 - **Lighter sync**: on a computer Dante reads again only the files changed since the last sync with Google Drive, no longer the whole novel every time.
+- **Views follow names**: when you rename or move a card or a folder, the views that mention it are updated.
 
 ### Fixed
 
@@ -32,6 +33,7 @@ What changes in each version of Dante, newest first. The same notes appear on th
 - Windows close with Esc also after pressing a button that then goes away, such as **Connect Google Drive**.
 - On a phone the notices, such as the one on updates, no longer cover the bar of the sections at the bottom.
 - In full screen the bars and the panels no longer hide by themselves if the mouse stops while they are still coming in.
+- **Menu of the cards**: in the Story Bible, Open, Open beside and Delete from the right click on a card now work.
 
 ## 1.4.0-beta.2 · December 31, 2026
 

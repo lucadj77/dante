@@ -639,10 +639,18 @@ Il **Tempo della storia** mette le scene sulla linea del tempo secondo la propri
 Quattro viste guardano il romanzo nel suo insieme:
 
 - **Presenze**: le schede della Bibbia in righe, i capitoli in colonne. Ogni casella colorata dice quante volte quella persona, quel luogo o quell'oggetto è nominato; il colore è più forte dove il nome torna spesso. Un puntino vuol dire che la scheda è collegata da una proprietà, per esempio come punto di vista, senza essere mai nominata. Un clic su una casella apre la prima scena con quel nome, un clic su un titolo apre il capitolo. Nelle **⚙ Impostazioni** della vista scegli quali schede mostrare e se le colonne sono scene, capitoli o parti.
-- **Età**: le scene in righe, i personaggi in colonne, con gli anni che ognuno ha in quella scena. Servono una data di nascita nelle schede, se vuoi una di morte, e la data nelle scene: se mancano le proprietà, **Prepara le proprietà** le aggiunge vuote. Basta anche solo l'anno; in quel caso l'età può avere due numeri, per esempio «19–20». Chi è nella scena è in evidenza; «–» vuol dire prima della nascita, «†» dopo la morte. Nelle **⚙ Impostazioni** scegli le proprietà da usare, se seguire l'ordine del libro o le date, e se mostrare solo chi è nella scena. Vale anche con un calendario del romanzo.
+- **Età**: le scene in righe, i personaggi in colonne, con gli anni che ognuno ha in quella scena. Servono una data di nascita nelle schede, se vuoi una di morte, e la data nelle scene: se mancano le proprietà, **Prepara le proprietà** le aggiunge vuote. Basta anche solo l'anno; in quel caso l'età può avere due numeri, per esempio «19–20». Chi è nella scena è in evidenza; «–» vuol dire prima della nascita, «†» dopo la morte. Sopra la tabella scegli quali **Personaggi** mostrare, se vedere tutte le **Scene** o solo quelle dove compaiono, e se l'**Età** è in anni, in anni e mesi o anche in giorni. Nelle **⚙ Impostazioni** scegli le proprietà da usare e se seguire l'ordine del libro o le date. Vale anche con un calendario del romanzo.
 - **Grafo**: le schede come nomi uniti da linee. Una linea è un collegamento da una scheda all'altra: se viene da una proprietà, sulla linea c'è il suo nome; se viene dal testo della scheda, è tratteggiata. Trascina un nome per spostarlo: resta dove lo lasci. **Riordina da capo** ridispone tutto. Passando sopra un nome restano in evidenza solo i suoi legami.
 
-  Per prepararlo: premi **Nuova vista**, scegli di partire dal grafo delle relazioni, poi premi **+ Nuova relazione** e indica la prima scheda, il nome della relazione («ama», «sorella di») e la seconda scheda. I campi delle schede si completano mentre scrivi. Dante scrive la relazione nella prima scheda, come proprietà: per cambiarla o toglierla apri quella scheda. Nelle **⚙ Impostazioni** della vista scegli quali relazioni mostrare e se contare anche i collegamenti scritti nel testo.
+  Per prepararlo: premi **Nuova vista**, scegli di partire dal grafo delle relazioni, poi premi **+ Nuova relazione** e indica la prima scheda, il nome della relazione e la seconda scheda. I campi delle schede si completano mentre scrivi. In **Direzione** scegli:
+
+  - **Solo dalla prima alla seconda**: «don Rodrigo minaccia don Abbondio», una freccia sola.
+  - **La stessa per tutte e due**: «fidanzati» per Renzo e Lucia, con la freccia da tutte e due le parti.
+  - **Un nome diverso per ognuna**: Lucia è «figlia di» Agnese, Agnese è «madre di» Lucia. Sulla linea si leggono tutti e due i nomi, ognuno con la sua freccia.
+
+  Dante scrive la relazione nelle schede, come proprietà: una relazione doppia si vede in tutte e due. Un clic su una linea mostra che cosa unisce le due schede, e da lì aggiungi o togli. Le linee tratteggiate ci sono già all'inizio perché Dante le ricava dai collegamenti scritti nel testo delle schede, come `[[Agnese]]`: per non vederle, togli la spunta a **Anche i collegamenti nel testo delle schede** nelle **⚙ Impostazioni** della vista, dove scegli anche quali relazioni mostrare.
+
+  **Gruppi**: **+ Nuovo gruppo** circonda con un colore le schede che stanno insieme, per esempio una famiglia. Scrivi il nome del gruppo e scegli chi ne fa parte; una scheda può stare in più gruppi. Un clic sul gruppo lo cambia o lo scioglie. Dante lo scrive nella proprietà «gruppo» delle schede; se hai già una proprietà adatta, come «famiglia», sceglila in **Gruppi secondo** nelle impostazioni della vista.
 
   *Esempio:* la stessa cosa si fa dalle schede. In quella di Renzo aggiungi la proprietà «ama» con il valore `[[Lucia Mondella]]`, e in quella di don Rodrigo «ostacola» con `[[Renzo Tramaglino]]`. Nel grafo compaiono due linee con scritto «ama» e «ostacola».
 - **Struttura**: i momenti di un modello di storia (**tre atti**, **viaggio dell'eroe**, **sette punti**, **Save the Cat**) e le scene che li contengono. La prima volta scegli il modello, qui o in **Impostazioni** > **Struttura**: i suoi momenti diventano i valori di una proprietà delle scene, «momento». Poi, per ogni momento, scegli una scena dal menu, oppure indica il momento dalle proprietà della scena. La striscia va dalla prima all'ultima pagina del romanzo: la parte colorata è dove quel momento cade di solito, il pallino è dove cade nel tuo. **Togli il modello** (qui o nelle Impostazioni) lo toglie dal romanzo; scegli tu se togliere anche i momenti già assegnati alle scene o lasciarli, per ritrovarli se riprendi lo stesso modello. È rosso, con scritto «presto» o «tardi», quando è lontano più di otto punti percentuali.
@@ -674,7 +682,11 @@ counts: false           # solo presenze: caselle senza numero
 birth: nascita          # solo età: la proprietà con la data di nascita; vuoto = la trova Dante
 death: morte            # solo età: la proprietà con la data di morte; vuoto = la trova Dante
 by_date: true           # solo età: scene secondo le date, non come nel libro
-only_present: true      # solo età: solo chi è nella scena
+only_present: true      # solo età: senza l'età di chi non è nella scena
+only_cards: [Bibbia/Personaggi/Renzo.md]   # solo età: questi personaggi; vuoto = tutti
+only_scenes: true       # solo età: solo le scene dove compaiono
+precision: days         # solo età: years, months o days
+circles: gruppo         # solo grafo: la proprietà che raggruppa le schede
 relations: [ama]        # solo grafo: le proprietà da mostrare; vuoto = tutte
 text_links: false       # solo grafo: senza i collegamenti nel testo
 widths: {name: 320, pov: 140, lane: 260}   # larghezze in pixel scelte trascinando; lane = colonne della linea del tempo
@@ -685,7 +697,7 @@ widths: {name: 320, pov: 140, lane: 260}   # larghezze in pixel scelte trascinan
 - Se un raggruppamento usa una proprietà con valori ammessi, le colonne sono quei valori.
 - Date ammesse nella linea del tempo: `1987`, `1987-03`, `1987-03-12`, anni negativi, oppure numeri semplici come il giorno della storia. Con un calendario del romanzo (capitolo 11) valgono le sue date.
 - **Presenze**: un nome conta se è scritto come nella scheda o nei suoi alias, a parola intera, come nelle Statistiche.
-- **Grafo**: due schede che si indicano a vicenda con la stessa proprietà sono unite da una sola linea senza freccia. Le posizioni scelte trascinando stanno nel file della vista, sotto `places`. Le schede senza legami sono elencate sotto.
+- **Grafo**: due schede che si indicano a vicenda con la stessa proprietà sono unite da una sola linea, con la freccia da tutte e due le parti. Le posizioni scelte trascinando stanno nel file della vista, sotto `places`. Le schede senza legami sono elencate sotto.
 - **Struttura**: la posizione è la metà della scena, in percentuale sulla lunghezza del romanzo nella misura del progetto (parole o caratteri spazi inclusi). Finché il romanzo non è completo le percentuali cambiano mentre scrivi. Se cambi modello, le scene tengono i momenti che avevano: quelli del modello di prima sono in fondo all'elenco. I modelli sono abitudini, non regole.
 - Ogni elemento mostra la sinossi sotto il nome, a meno che il file della vista dica `synopsis: false`.
 - Copie in conflitto, modelli e le viste stesse non compaiono mai.

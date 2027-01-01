@@ -1,7 +1,8 @@
 import type { ProjectFs } from "./fs";
 import { dateDef, missingDates } from "./ages";
 import { outlineDef, outlineProperty, type OutlineId } from "./moments";
-import { withDef } from "./properties";
+import { propertyDef, withDef } from "./properties";
+import { withoutLink } from "./relations";
 import { noteTitle } from "./notes";
 import { renamer } from "./calendar";
 import { readProperties, renameProperty, replaceBody, splitNote, writeProperties, type Properties } from "./frontmatter";
@@ -46,7 +47,7 @@ import * as gamebook from "./projectGamebook";
 import type { GamebookOperation } from "./projectGamebook";
 export type { GamebookOperation } from "./projectGamebook";
 import type { TextSize } from "./sessions";
-import { linkTarget, rewriteLinks } from "./wikilinks";
+import { linkTarget, readableLinks, rewriteLinks } from "./wikilinks";
 import { findConflicts, mergeAsRevisions, type ConflictCopy } from "./conflicts";
 import { today } from "./critic";
 import { isView, parseView, serializeView, starterViews, VIEW_EXT, type ViewSpec } from "./views";
@@ -668,8 +669,18 @@ export class Project {
     await this.reload();
   }
 
-  /** Ties a card to another with a link in the property `name`, next to those it has. */
-  async addRelation(from: string, name: string, to: string): Promise<void> {
+  /**
+   * Ties a card to another with a link in the property `name`, next to those it has. With
+   * `back` the other card says what it is to the first, with the same name or its own.
+   */
+  async addRelation(from: string, name: string, to: string, back = ""): Promise<void> {
+    const items = [await this.tie(from, name, to)];
+    if (back.trim()) items.push(await this.tie(to, back, from));
+    const changed = items.filter((i) => i !== null);
+    if (changed.length) await this.setPropertiesEach(changed);
+  }
+
+  private async tie(from: string, name: string, to: string): Promise<{ path: string; changes: Properties } | null> {
     const properties = await this.properties(from);
     const key = Object.keys(properties).find((k) => k.toLowerCase() === name.trim().toLowerCase()) ?? name.trim();
     if (!key || RESERVED_PROPERTIES.includes(key.toLowerCase())) throw new Error(`The property "${key}" cannot hold a relation`);
@@ -677,8 +688,46 @@ export class Project {
     const link = target === noteTitle(to) ? `[[${target}]]` : `[[${target}|${noteTitle(to)}]]`;
     const value = properties[key];
     const have = (Array.isArray(value) ? value : value ? [value] : []).map(String);
-    if (have.includes(link)) return;
-    await this.setProperties(from, { [key]: have.length ? [...have, link] : link });
+    return have.includes(link) ? null : { path: from, changes: { [key]: have.length ? [...have, link] : link } };
+  }
+
+  /** Takes a tie off: the links to the other card in the property `name`; `both` from either side. */
+  async removeRelation(from: string, name: string, to: string, both = false): Promise<void> {
+    const index = await this.index();
+    const items: { path: string; changes: Properties }[] = [];
+    for (const [one, other] of both ? [[from, to], [to, from]] : [[from, to]]) {
+      for (const [key, value] of Object.entries(await this.properties(one))) if (key.toLowerCase() === name.toLowerCase()) items.push({ path: one, changes: { [key]: withoutLink(value, one, other, index) } });
+    }
+    await this.setPropertiesEach(items);
+  }
+
+  /**
+   * Makes the cards given the members of a group: a value of `property`, which becomes a
+   * list if it is not defined. `was` is the group's value before, to rename it or, with no
+   * members, to take it apart. Cards outside `among` are left alone.
+   */
+  async setCircle(property: string, was: string, name: string, members: string[], among: string[]): Promise<void> {
+    if (!property.trim() || RESERVED_PROPERTIES.includes(property.trim().toLowerCase())) throw new Error(`The property "${property}" cannot hold a group`);
+    const def = propertyDef(this.settings.properties, property);
+    if (!def) await this.saveSettings({ ...this.settings, properties: withDef(this.settings.properties, property, { kind: "list", values: [], note_type: "" }) });
+    const plain = (v: unknown) => readableLinks(String(v)).trim().toLowerCase();
+    // A group that is a link to a card stays one, unless it changes name.
+    const value = was && plain(was) === name.trim().toLowerCase() ? was : def?.kind === "link" ? `[[${name.trim()}]]` : name.trim();
+    const items: { path: string; changes: Properties }[] = [];
+    for (const path of among) {
+      const properties = await this.properties(path);
+      const key = Object.keys(properties).find((k) => k.toLowerCase() === property.toLowerCase()) ?? property;
+      const old = properties[key];
+      const have = Array.isArray(old) ? old : old === undefined || old === null || old === "" ? [] : [old];
+      const mine = have.some((v) => plain(v) === plain(value) || (!!was && plain(v) === plain(was)));
+      const member = members.includes(path);
+      if (!mine && !member) continue;
+      const rest = have.filter((v) => plain(v) !== plain(value) && (!was || plain(v) !== plain(was)));
+      const next = member ? [...rest, value] : rest;
+      const written = !next.length ? undefined : !def || def.kind === "list" || next.length > 1 || Array.isArray(old) ? next : next[0];
+      if (JSON.stringify(written) !== JSON.stringify(old)) items.push({ path, changes: { [key]: written } });
+    }
+    await this.setPropertiesEach(items);
   }
 
   /** How many scenes have a moment of the outline in use. */
@@ -1053,6 +1102,8 @@ export class Project {
         end: swap(view.end),
         birth: swap(view.birth),
         death: swap(view.death),
+        circles: swap(view.circles),
+        relations: view.relations.map(swap),
       };
       if (serializeView(next) !== serializeView(view)) await this.fs.writeText(path, serializeView(next));
     }
@@ -1677,8 +1728,28 @@ export class Project {
     this.steps?.push({ moves, texts });
     await this.reload();
     const moved = (path: string) => renames.get(path) ?? moves.reduce((p, m) => rebase(p, m.from, m.to), path);
+    await this.moveInViews(moved, texts);
     this.onMoved?.(moved);
     return moved;
+  }
+
+  /** Views that name notes and folders by their paths follow them. */
+  private async moveInViews(moved: (path: string) => string, texts: Rewrite[]): Promise<void> {
+    for (const path of this.views) {
+      const old = await this.fs.readText(path);
+      const view = parseView(old);
+      const next: ViewSpec = {
+        ...view,
+        source: view.source.map(moved),
+        order: view.order.map(moved),
+        only_cards: view.only_cards.map(moved),
+        places: Object.fromEntries(Object.entries(view.places).map(([p, at]) => [moved(p), at])),
+      };
+      const now = serializeView(next);
+      if (now === serializeView(view)) continue;
+      await this.fs.writeText(path, now);
+      texts.push({ path, old, now });
+    }
   }
 }
 

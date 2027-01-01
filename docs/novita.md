@@ -10,8 +10,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana, ere, ore e minuti. I mesi possono durare di più o di meno ogni tanti anni o in anni precisi. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
 - **Date che non tornano**: i controlli prima di consegnare segnalano le date che non esistono, ciò che finisce prima di cominciare e le scene ambientate prima di quella che le precede.
 - **Presenze**: una nuova vista mostra in quali scene, capitoli o parti compaiono personaggi, luoghi e oggetti, e quante volte.
-- **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea. Le relazioni si aggiungono anche dal grafo.
-- **Età dei personaggi**: una vista dice quanti anni ha ogni personaggio in ogni scena, dalle date di nascita e di morte.
+- **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea. Le relazioni si aggiungono anche dal grafo, in una direzione o in tutte e due, e un colore circonda i gruppi, come le famiglie.
+- **Età dei personaggi**: una vista dice quanti anni ha ogni personaggio in ogni scena, dalle date di nascita e di morte: in anni, mesi o giorni, per i personaggi che scegli.
 - **Ora nelle date**: a una data si può aggiungere l'orario, e le scene dello stesso giorno si ordinano anche per ora.
 - **Ordine delle proprietà**: **Ordina**, nel pannello Proprietà, decide in che ordine mostrarle in tutto il romanzo; quando sono molte c'è anche un campo per cercarle.
 - **La scena aperta nell'albero**: un pulsante in cima all'albero mostra dove si trova la scena che stai leggendo.
@@ -25,6 +25,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 ### Cambiato
 
 - **Sincronizzazione più leggera**: sul computer Dante rilegge solo i file cambiati dall'ultima sincronizzazione con Google Drive, non più tutto il romanzo ogni volta.
+- **Viste che seguono i nomi**: rinominando o spostando una scheda o una cartella, le viste che la citano si aggiornano.
 
 ### Corretto
 
@@ -32,6 +33,7 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 - Le finestre si chiudono con Esc anche dopo aver premuto un pulsante che poi scompare, come **Collega Google Drive**.
 - Sul telefono gli avvisi, per esempio quello sugli aggiornamenti, non coprono più la barra delle sezioni in basso.
 - A schermo intero le barre e i pannelli non si nascondono più da soli se il mouse si ferma mentre stanno ancora entrando.
+- **Menu delle schede**: nella Bibbia, Apri, Apri a fianco ed Elimina dal clic destro su una scheda ora funzionano.
 
 ## 1.4.0-beta.2 · 31 dicembre 2026
 

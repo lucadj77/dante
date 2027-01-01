@@ -761,7 +761,11 @@
 
 <svelte:window
   onkeydown={onKey}
-  ondragstart={() => (dragActive = true)}
+  ondragstart={(e) => {
+    // Only a note or a folder can be opened beside, not a property being put in order.
+    const path = e.dataTransfer?.getData("text/plain") ?? "";
+    dragActive = project.files.includes(path) || project.folders.includes(path);
+  }}
   ondragend={() => (dragActive = dropOver = false)}
   ondrop={() => (dragActive = dropOver = false)}
 />

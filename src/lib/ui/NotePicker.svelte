@@ -165,6 +165,21 @@
     color: var(--text-muted);
     font-size: 12px;
   }
+  .picker .chosen {
+    display: flex;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .chosen strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chosen button {
+    flex: none;
+  }
   .chosen {
     display: inline-flex;
     align-items: baseline;
