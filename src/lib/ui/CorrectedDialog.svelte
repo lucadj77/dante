@@ -25,9 +25,15 @@
 
   const toWrite = $derived(plan?.scenes.filter((s) => s.after !== s.before).length ?? 0);
 
-  async function read() {
+  /** The comparison under way: one at a time, so the last asked for is the one that stays. */
+  let reading: Promise<void> = Promise.resolve();
+  function read(): Promise<void> {
+    reading = reading.then(compare);
+    return reading;
+  }
+
+  async function compare() {
     if (!file) return;
-    busy = true;
     error = "";
     try {
       // What is being written is saved first: the comparison reads the files.
@@ -36,8 +42,6 @@
     } catch (e) {
       plan = null;
       error = failure(e);
-    } finally {
-      busy = false;
     }
   }
 
@@ -54,17 +58,22 @@
         return;
       }
       file = picked;
+      busy = true;
       await read();
     } catch (e) {
       error = failure(e);
+    } finally {
+      busy = false;
     }
   }
 
   async function apply() {
-    if (!plan) return;
     busy = true;
-    error = "";
     try {
+      // A click that leaves the signature field starts a new comparison: it is waited for, not lost.
+      await reading;
+      if (!plan) return;
+      error = "";
       done = await applyCorrected(p.project, plan, t("corrected.snapshot"));
       await p.onDone();
     } catch (e) {
