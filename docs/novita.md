@@ -10,6 +10,8 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+- **Correzioni da Word, un clic solo**: in **Riporta un file corretto in Word…**, **Scrivi le revisioni nelle scene** funziona al primo clic anche subito dopo aver scritto la firma.
+
 ## 1.4.0-beta.3 · 1 gennaio 2027
 
 ### Nuovo

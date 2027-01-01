@@ -10,6 +10,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+- **Corrections from Word, a single click**: in **Bring back a file corrected in Word…**, **Write the revisions into the scenes** works at the first click, also right after typing the name for unsigned changes.
+
 ## 1.4.0-beta.3 · January 1, 2027
 
 ### New
