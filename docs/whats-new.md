@@ -6,13 +6,17 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### New
 
-- **A typeface for readers with dyslexia**: OpenDyslexic is among the editor fonts, already inside Dante (Settings > The text in the editor).
-- **Invented calendars**: a novel can have a calendar of its own, with months, days of the week and eras. The notes' dates, the timeline and sorting follow it (Settings > Calendar).
+- **OpenDyslexic**: it is among the editor fonts, already inside Dante (Settings > The text in the editor).
+- **Invented calendars**: a novel can have a calendar of its own, with months, days of the week, eras, hours and minutes. Months can be longer or shorter every so many years or in given years. The notes' dates, the timeline and sorting follow it (Settings > Calendar).
 - **Dates that do not add up**: the checks before handing in point at dates that do not exist, at what ends before it starts, and at scenes set before the one that precedes them.
 - **Presences**: a new view shows in which scenes, chapters or parts characters, places and objects appear, and how many times.
-- **Graph of relationships**: the cards of the Story Bible joined by their links, with the name of the relationship on the line.
+- **Graph of relationships**: the cards of the Story Bible joined by their links, with the name of the relationship on the line. Relationships can be added from the graph too.
+- **Ages of the characters**: a view says how old each character is in each scene, from the dates of birth and death.
+- **Time in dates**: a date can have a time, and scenes of the same day are sorted by time as well.
+- **Order of the properties**: **Reorder**, in the Properties panel, decides the order they are shown in across the novel; when there are many there is also a field to search them.
+- **The open scene in the tree**: a button at the top of the tree shows where the scene you are reading is.
 - **Story outlines**: three acts, hero's journey, seven points or Save the Cat. A view shows which moments have a scene, which are missing and where in the novel they fall.
-- **Find names in the text**: Dante lists the names that come back in the manuscript and have no card yet; you choose whether to make the card, add them as other names or set them aside. It also opens after an import.
+- **Names without a card**: from the Story Bible, Dante lists the names that come back in the manuscript and have no card yet; you choose whether to make the card, add them as other names of one there is, finding it as you type, or set them aside. It also opens after an import.
 - **Facing pages for printing.** When exporting to Word and PDF the margins mirror each other on the left and right page, the headers alternate and chapters can always open on the right.
 - **Importing an ebook.** **Import from another format…** and **Import** in the manuscript read EPUB files too: chapters from the table of contents, italics, notes and lists, with the same preview as Word documents.
 - **Essential view.** In **Settings > Appearance**, or from **More**, Dante shows only what you need to write. The rest is reached from the commands of the search (`>`) and comes back with a click.

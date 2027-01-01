@@ -6,13 +6,17 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Nuovo
 
-- **Un carattere per chi è dislessico**: tra i font dell'editor c'è OpenDyslexic, già dentro Dante (Impostazioni > Il testo nell'editor).
-- **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana ed ere. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
+- **OpenDyslexic**: è tra i font dell'editor, già dentro Dante (Impostazioni > Il testo nell'editor).
+- **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana, ere, ore e minuti. I mesi possono durare di più o di meno ogni tanti anni o in anni precisi. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
 - **Date che non tornano**: i controlli prima di consegnare segnalano le date che non esistono, ciò che finisce prima di cominciare e le scene ambientate prima di quella che le precede.
 - **Presenze**: una nuova vista mostra in quali scene, capitoli o parti compaiono personaggi, luoghi e oggetti, e quante volte.
-- **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea.
+- **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea. Le relazioni si aggiungono anche dal grafo.
+- **Età dei personaggi**: una vista dice quanti anni ha ogni personaggio in ogni scena, dalle date di nascita e di morte.
+- **Ora nelle date**: a una data si può aggiungere l'orario, e le scene dello stesso giorno si ordinano anche per ora.
+- **Ordine delle proprietà**: **Ordina**, nel pannello Proprietà, decide in che ordine mostrarle in tutto il romanzo; quando sono molte c'è anche un campo per cercarle.
+- **La scena aperta nell'albero**: un pulsante in cima all'albero mostra dove si trova la scena che stai leggendo.
 - **Modelli di struttura**: tre atti, viaggio dell'eroe, sette punti o Save the Cat. Una vista mostra quali momenti hanno una scena, quali mancano e a che punto del romanzo cadono.
-- **Trova nomi nel testo**: Dante elenca i nomi che tornano nel manoscritto e non hanno ancora una scheda; scegli tu se creare la scheda, aggiungerli come altri nomi o metterli da parte. Si apre anche dopo un'importazione.
+- **Nomi senza scheda**: dalla Bibbia, Dante elenca i nomi che tornano nel manoscritto e non hanno ancora una scheda; scegli tu se creare la scheda, aggiungerli come altri nomi di una che c'è, cercandola mentre scrivi, o metterli da parte. Si apre anche dopo un'importazione.
 - **Pagine a fronte per la stampa.** Nell'esportazione in Word e PDF i margini si specchiano fra pagina sinistra e destra, le intestazioni si alternano e i capitoli possono aprirsi sempre a destra.
 - **Importare un ebook.** **Importa da altro formato…** e **Importa** nel manoscritto leggono anche i file EPUB: capitoli dall'indice del libro, corsivi, note ed elenchi, con la stessa anteprima dei documenti Word.
 - **Vista essenziale.** In **Impostazioni > Aspetto**, o da **Altro**, Dante mostra solo quello che serve per scrivere. Il resto si raggiunge dai comandi della ricerca (`>`) e torna con un clic.

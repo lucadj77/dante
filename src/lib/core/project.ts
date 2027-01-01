@@ -1,4 +1,5 @@
 import type { ProjectFs } from "./fs";
+import { dateDef, missingDates } from "./ages";
 import { outlineDef, outlineProperty, type OutlineId } from "./moments";
 import { withDef } from "./properties";
 import { noteTitle } from "./notes";
@@ -45,7 +46,7 @@ import * as gamebook from "./projectGamebook";
 import type { GamebookOperation } from "./projectGamebook";
 export type { GamebookOperation } from "./projectGamebook";
 import type { TextSize } from "./sessions";
-import { rewriteLinks } from "./wikilinks";
+import { linkTarget, rewriteLinks } from "./wikilinks";
 import { findConflicts, mergeAsRevisions, type ConflictCopy } from "./conflicts";
 import { today } from "./critic";
 import { isView, parseView, serializeView, starterViews, VIEW_EXT, type ViewSpec } from "./views";
@@ -652,6 +653,68 @@ export class Project {
     return name;
   }
 
+  /**
+   * Makes ready the dates the ages are counted from: defined as dates, suggested on the cards
+   * of the type and offered to every scene. What is there already is left alone.
+   */
+  async prepareAges(typeId: string, names: { date: string; birth: string; death: string }): Promise<void> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    for (const name of missingDates(settings, [names.date, names.birth, names.death])) settings.properties = withDef(settings.properties, name, dateDef());
+    const type = settings.types[typeId];
+    const has = (list: string[], name: string) => list.some((n) => n.toLowerCase() === name.toLowerCase());
+    if (type) for (const name of [names.birth, names.death]) if (!has(type.properties, name)) type.properties.push(name);
+    await this.saveSettings(settings);
+    if (!has(Object.keys(await this.sceneProperties()), names.date)) await this.addSceneProperty(names.date, "");
+    await this.reload();
+  }
+
+  /** Ties a card to another with a link in the property `name`, next to those it has. */
+  async addRelation(from: string, name: string, to: string): Promise<void> {
+    const properties = await this.properties(from);
+    const key = Object.keys(properties).find((k) => k.toLowerCase() === name.trim().toLowerCase()) ?? name.trim();
+    if (!key || RESERVED_PROPERTIES.includes(key.toLowerCase())) throw new Error(`The property "${key}" cannot hold a relation`);
+    const target = linkTarget(to, from, this.files);
+    const link = target === noteTitle(to) ? `[[${target}]]` : `[[${target}|${noteTitle(to)}]]`;
+    const value = properties[key];
+    const have = (Array.isArray(value) ? value : value ? [value] : []).map(String);
+    if (have.includes(link)) return;
+    await this.setProperties(from, { [key]: have.length ? [...have, link] : link });
+  }
+
+  /** How many scenes have a moment of the outline in use. */
+  async outlineScenes(): Promise<number> {
+    return (await this.scenesWith(outlineProperty(this.settings))).length;
+  }
+
+  /** The scenes with a property, and the name as each writes it. */
+  private async scenesWith(name: string): Promise<{ path: string; changes: Properties }[]> {
+    const out: { path: string; changes: Properties }[] = [];
+    for (const scene of scenesOf(this.manuscript)) {
+      const key = Object.keys(await this.properties(scene.path)).find((k) => k.toLowerCase() === name.toLowerCase());
+      if (key) out.push({ path: scene.path, changes: { [key]: undefined } });
+    }
+    return out;
+  }
+
+  /**
+   * Gives up the story outline: its property is no longer defined nor offered to the scenes.
+   * With `clear` the moments given to the scenes go too; otherwise they stay as written, and
+   * taking an outline again finds them.
+   */
+  async removeOutline(clear: boolean): Promise<void> {
+    const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    const name = outlineProperty(settings);
+    if (clear) {
+      await this.beforeMove?.();
+      await this.setPropertiesEach(await this.scenesWith(name));
+    }
+    const offered = Object.keys(await this.sceneProperties()).find((k) => k.toLowerCase() === name.toLowerCase());
+    if (offered) await this.setProperties(this.sceneTemplatePath(), { [offered]: undefined });
+    settings.properties = withDef(settings.properties, name, null);
+    await this.saveSettings(settings);
+    await this.reload();
+  }
+
   /** View files in the Views folder, by name. */
   get views(): string[] {
     return this.files.filter((f) => isView(f, this.settings)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -988,10 +1051,13 @@ export class Project {
         fields: view.fields.map(swap),
         date: swap(view.date),
         end: swap(view.end),
+        birth: swap(view.birth),
+        death: swap(view.death),
       };
       if (serializeView(next) !== serializeView(view)) await this.fs.writeText(path, serializeView(next));
     }
     const settings: NovelSettings = JSON.parse(JSON.stringify(this.settings));
+    settings.property_order = settings.property_order.map(swap);
     const key = Object.keys(settings.properties).find(same);
     if (key) {
       settings.properties = Object.fromEntries(Object.entries(settings.properties).map(([k, v]) => [k === key ? to : k, v]));

@@ -5,13 +5,14 @@
 
 <script lang="ts">
   import { findNames, type FoundName } from "$lib/core/names";
-  import { noteTitle } from "$lib/core/notes";
+  import { fold, noteTitle, noteType } from "$lib/core/notes";
   import { bibleNames } from "$lib/core/mentions";
   import type { Project } from "$lib/core/project";
   import { manuscriptStats } from "$lib/core/statistics";
   import { num, t } from "$lib/state.svelte";
   import Dialog from "./Dialog.svelte";
   import ErrorText from "./ErrorText.svelte";
+  import NotePicker, { type PickCard } from "./NotePicker.svelte";
   import { failure } from "./errors";
   import { showMatch } from "./find.svelte";
 
@@ -30,11 +31,13 @@
 
   interface Row extends FoundName {
     title: string;
-    /** "", "type:<id>", "alias:<path>" or "ignore". */
+    /** "", "type:<id>", "alias:<path>" or "ignore"; "alias:" alone is waiting for its card. */
     choice: string;
   }
   let rows = $state<Row[] | null>(null);
-  let cards = $state.raw<{ path: string; title: string }[]>([]);
+  let cards = $state.raw<PickCard[]>([]);
+  /** Part of a name, to find it among many. */
+  let wanted = $state("");
   let error = $state("");
   let busy = $state(false);
   let done = $state("");
@@ -43,7 +46,11 @@
   async function load() {
     try {
       const index = await p.project.index();
-      cards = [...new Set(bibleNames(index, p.project.settings).map((n) => n.path))].map((path) => ({ path, title: noteTitle(path) })).sort((a, b) => a.title.localeCompare(b.title));
+      cards = [...new Set(bibleNames(index, p.project.settings).map((n) => n.path))].map((path) => {
+        const note = index.notes.get(path);
+        const type = noteType(path, note?.properties ?? {}, p.project.settings);
+        return { path, title: noteTitle(path), type: type ? (p.project.settings.types[type]?.name ?? type) : "", aliases: note?.aliases ?? [] };
+      }).sort((a, b) => a.title.localeCompare(b.title));
       const scenes = manuscriptStats(p.project.manuscript, index, p.project.settings).scenes;
       const found = findNames(scenes, index, p.project.settings).map((n) => ({ ...n, title: n.name, choice: "" }));
       if (p.quiet && !done && !found.length) p.onClose();
@@ -55,16 +62,22 @@
   }
   void load();
 
+  /** The kind of card a name most likely wants. */
+  const likely = (row: Row) => {
+    const has = (id: string) => id in p.project.settings.types;
+    return row.place && has("place") ? "place" : has("character") ? "character" : (types[0]?.[0] ?? "");
+  };
   /** What is likely, for the writer who wants to start from there. */
   function suggest() {
-    const has = (id: string) => id in p.project.settings.types;
-    const first = types[0]?.[0] ?? "";
-    for (const row of rows ?? []) {
-      if (row.choice) continue;
-      row.choice = row.near ? `alias:${row.near}` : `type:${row.place && has("place") ? "place" : has("character") ? "character" : first}`;
-    }
+    for (const row of rows ?? []) if (!row.choice) row.choice = row.near ? `alias:${row.near}` : `type:${likely(row)}`;
   }
-  const chosen = $derived((rows ?? []).filter((r) => r.choice));
+  /** A second press of the same button takes the choice back. */
+  const choose = (row: Row, kind: string, choice: string) => (row.choice = row.choice.startsWith(kind) ? "" : choice);
+  const chosen = $derived((rows ?? []).filter((r) => r.choice && r.choice !== "alias:"));
+  const MANY = 8;
+  const shown = $derived(
+    wanted.trim() && rows && rows.length > MANY ? rows.filter((r) => [r.name, ...r.aliases].some((n) => fold(n).includes(fold(wanted.trim())))) : (rows ?? []),
+  );
 
   async function apply() {
     if (busy || !rows) return;
@@ -118,29 +131,45 @@
     {:else if !rows.length}
       <p>{t("names.none")}</p>
     {:else}
-      <ul>
-        {#each rows as row (row.name)}
-          <li class:decided={!!row.choice}>
+      {#if rows.length > MANY}
+        <input type="search" bind:value={wanted} placeholder={t("names.filter", { n: num(rows.length) })} aria-label={t("names.filterLabel")} />
+      {/if}
+      <ul class="names">
+        {#each shown as row (row.name)}
+          <li class="row" aria-label={row.name}>
             <div class="who">
-              {#if row.choice.startsWith("type:")}
-                <input bind:value={row.title} aria-label={t("names.cardName", { name: row.name })} />
-              {:else}<strong>{row.name}</strong>{/if}
+              <strong>{row.name}</strong>
               <span class="count">{t("names.times", { n: num(row.count) })}</span>
               {#if row.aliases.length}<span class="count">{t("names.also", { names: row.aliases.join(", ") })}</span>{/if}
             </div>
             <button type="button" class="example" title={t("names.show")} onclick={() => show(row)}>{row.example.before}<mark>{row.example.name}</mark>{row.example.after}</button>
-            <select bind:value={row.choice} aria-label={t("names.what", { name: row.name })}>
-              <option value="">{t("names.later")}</option>
-              <optgroup label={t("names.newCard")}>
-                {#each types as [id, type] (id)}<option value="type:{id}">{type.name}</option>{/each}
-              </optgroup>
-              <option value="ignore">{t("names.ignore")}</option>
+            <div class="what" role="group" aria-label={t("names.what", { name: row.name })}>
+              <button type="button" aria-pressed={row.choice.startsWith("type:")} onclick={() => choose(row, "type:", `type:${likely(row)}`)}>{t("names.newCard")}</button>
               {#if cards.length}
-                <optgroup label={t("names.aliasOf")}>
-                  {#each cards as c (c.path)}<option value="alias:{c.path}">{c.title}</option>{/each}
-                </optgroup>
+                <button type="button" aria-pressed={row.choice.startsWith("alias:")} title={t("names.aliasTip")} onclick={() => choose(row, "alias:", `alias:${row.near ?? ""}`)}>{t("names.aliasOf")}</button>
               {/if}
-            </select>
+              <button type="button" aria-pressed={row.choice === "ignore"} title={t("names.ignoreTip")} onclick={() => choose(row, "ignore", "ignore")}>{t("names.ignore")}</button>
+            </div>
+            {#if row.choice.startsWith("type:")}
+              <div class="more">
+                <input bind:value={row.title} aria-label={t("names.cardName", { name: row.name })} />
+                <select bind:value={row.choice} aria-label={t("names.cardType", { name: row.name })}>
+                  {#each types as [id, type] (id)}<option value="type:{id}">{type.name}</option>{/each}
+                </select>
+              </div>
+            {:else if row.choice.startsWith("alias:")}
+              <div class="more">
+                <NotePicker
+                  {cards}
+                  value={row.choice.slice(6)}
+                  first={row.near ? [row.near] : []}
+                  label={t("names.pick", { name: row.name })}
+                  placeholder={t("names.pickHint")}
+                  focus
+                  onPick={(path) => (row.choice = `alias:${path}`)}
+                />
+              </div>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -168,7 +197,7 @@
   .done {
     color: var(--text);
   }
-  ul {
+  .names {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -176,12 +205,12 @@
     min-height: 0;
     flex: 1;
   }
-  li {
+  .row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 210px;
-    gap: 2px 14px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 14px;
     align-items: center;
-    padding: 8px 0;
+    padding: 10px 2px;
     border-bottom: 1px solid var(--border);
   }
   .who {
@@ -190,16 +219,12 @@
     align-items: baseline;
     gap: 4px 10px;
   }
-  .who input {
-    font-weight: 600;
-    max-width: 240px;
-  }
   .count {
     font-size: 12px;
     color: var(--text-muted);
   }
   .example {
-    grid-row: 2;
+    grid-column: 1;
     border: none;
     background: none;
     padding: 0;
@@ -213,10 +238,40 @@
     color: var(--text);
     border-radius: 3px;
   }
-  select {
-    grid-row: 1 / 3;
+  .what {
     grid-column: 2;
-    max-width: 210px;
+    grid-row: 1 / 3;
+    display: flex;
+  }
+  .what button {
+    border-radius: 0;
+    margin-left: -1px;
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+  .what button:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  .what button:last-child {
+    border-radius: 0 6px 6px 0;
+  }
+  .what button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .more {
+    grid-column: 1 / 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .more input {
+    flex: 1;
+    min-width: 160px;
+  }
+  .more > :global(.picker) {
+    flex: 1;
   }
   .error {
     margin: 0;
@@ -233,12 +288,13 @@
     flex: 1;
   }
   @media (max-width: 600px) {
-    li {
+    .row {
       grid-template-columns: minmax(0, 1fr);
     }
-    select {
-      grid-row: 3;
+    .what,
+    .more {
       grid-column: 1;
+      grid-row: auto;
     }
   }
 </style>

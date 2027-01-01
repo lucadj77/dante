@@ -24,6 +24,9 @@
     valuesOf?: (field: string) => string[];
     /** The properties that tie the cards, for the graph. */
     ties?: string[];
+    /** The date properties, and those the ages use when none is chosen. */
+    dates?: string[];
+    usual?: { date: string; birth: string; death: string };
     /** The list properties, for the moments of the story. */
     lists?: string[];
     /** The novel has parts. */
@@ -32,9 +35,9 @@
     books?: string[];
     save: (changes: Partial<ViewSpec>) => Promise<void>;
   }
-  let { spec, choices, fields, typeIds, folders, label, itemsLabel, valuesOf = () => [], ties = [], lists = [], parts = false, books = [], save }: Props = $props();
+  let { spec, choices, fields, typeIds, folders, label, itemsLabel, valuesOf = () => [], ties = [], dates = [], usual = { date: "", birth: "", death: "" }, lists = [], parts = false, books = [], save }: Props = $props();
   /** Views of cards alone, with nothing to group nor fields to show. */
-  const cards = $derived(spec.type === "presence" || spec.type === "graph");
+  const cards = $derived(spec.type === "presence" || spec.type === "graph" || spec.type === "ages");
 
   function setFilter(i: number, field: string, accepted: string[]) {
     const entries = Object.entries(spec.filter);
@@ -159,6 +162,24 @@
       </select>
     </label>
     <label class="check"><input type="checkbox" checked={spec.counts} onchange={(e) => save({ counts: e.currentTarget.checked })} /> {t("presence.counts")}</label>
+  {/if}
+  {#if spec.type === "ages"}
+    {#each ["date", "birth", "death"] as const as what (what)}
+      <label>
+        <span>{t(`ages.${what}`)}</span>
+        <select value={spec[what] || usual[what]} onchange={(e) => save({ [what]: e.currentTarget.value })}>
+          {#each [...new Set([spec[what] || usual[what], ...dates])].filter(Boolean) as c (c)}<option value={c}>{c}</option>{/each}
+        </select>
+      </label>
+    {/each}
+    <label>
+      <span>{t("ages.order")}</span>
+      <select value={spec.by_date ? "date" : "book"} onchange={(e) => save({ by_date: e.currentTarget.value === "date" })}>
+        <option value="book">{t("ages.orderBook")}</option>
+        <option value="date">{t("ages.orderDate")}</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" checked={spec.only_present} onchange={(e) => save({ only_present: e.currentTarget.checked })} /> {t("ages.onlyPresent")}</label>
   {/if}
   {#if spec.type === "graph"}
     <div class="row">

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { readDate, weekday, writeDate, type CalendarSettings } from "$lib/core/calendar";
+  import { monthDays, readDate, readTime, weekday, writeDate, writeTime, type CalendarSettings } from "$lib/core/calendar";
   import { t } from "$lib/state.svelte";
 
   // A date of the novel's own calendar: day, month, year and era, each in its field. It is
@@ -18,6 +18,9 @@
   let month = $state(0);
   let year = $state("");
   let era = $state(0);
+  let time = $state("");
+  /** The field for the time is open though the date has none yet. */
+  let timing = $state(false);
   // The fields follow the stored date whenever it changes outside.
   $effect(() => {
     const date = p.value ? readDate(p.value, p.calendar) : null;
@@ -25,16 +28,22 @@
     month = date?.month ?? 0;
     year = date ? String(date.year) : "";
     era = date?.era ?? lastEra;
+    time = date?.time === undefined ? "" : writeTime(date.time, p.calendar);
   });
 
-  const days = $derived(month ? (p.calendar.months[month - 1]?.days ?? 1) : 0);
+  /** The days the month has in the year written, or its usual ones while there is none. */
+  const days = $derived(!month ? 0 : Number(year) ? monthDays(p.calendar, month, Math.round(Number(year)), era) : (p.calendar.months[month - 1]?.days ?? 1));
   const current = $derived.by(() => {
     if (!year.trim() || !Number.isFinite(Number(year))) return null;
-    return { era, year: Math.round(Number(year)), month, day: month ? Math.min(days, Math.max(0, Math.round(Number(day) || 0))) : 0 };
+    const on = month && days ? Math.min(days, Math.max(0, Math.round(Number(day) || 0))) : 0;
+    const at = on && time.trim() ? readTime(time.includes(":") ? time : `${time}:00`, p.calendar) : null;
+    // A month the year does without leaves the year alone.
+    return { era, year: Math.round(Number(year)), month: days ? month : 0, day: on, ...(at === null ? {} : { time: at }) };
   });
   const dayName = $derived(current ? weekday(current, p.calendar) : "");
 
   function commit() {
+    timing = false;
     const text = current ? writeDate(current, p.calendar) : "";
     // A day or a month alone waits for the year.
     if (!current && (day || month) && !p.value) return;
@@ -70,6 +79,14 @@
       {#each p.calendar.eras as e, i (i)}<option value={i}>{e.name}</option>{/each}
     </select>
   {/if}
+  {#if current?.day}
+    {#if time || timing}
+      <!-- svelte-ignore a11y_autofocus -->
+      <input class="time" aria-label={t("calendar.time")} autofocus={timing} placeholder={writeTime(0, p.calendar)} bind:value={time} onblur={commit} onkeydown={enter} />
+    {:else}
+      <button type="button" class="add-time" title={t("calendar.timeTip")} onclick={() => (timing = true)}>+ {t("calendar.time")}</button>
+    {/if}
+  {/if}
   {#if dayName}<span class="weekday">{dayName}</span>{/if}
 </div>
 
@@ -86,6 +103,14 @@
   }
   .day {
     width: 3.6em;
+  }
+  .time {
+    width: 4.6em;
+  }
+  .add-time {
+    font-size: 12px;
+    padding: 2px 8px;
+    color: var(--text-muted);
   }
   .year {
     width: 4.4em;

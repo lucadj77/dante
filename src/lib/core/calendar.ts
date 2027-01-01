@@ -1,10 +1,24 @@
 // A calendar of the novel's own: months with their names and lengths, days of the week,
-// eras. Dates are written in the notes as they read, "3 Brumaio 412 TE", so a file makes
+// eras, hours of the day. Dates are written in the notes as they read, "3 Brumaio 412 TE", so a file makes
 // sense without Dante; the calendar in dante.yaml says how to order and count them.
+
+/** A month that in some years has other days: every so many years, or in the years named. */
+export interface MonthRule {
+  /** 0 when the year does without the month. */
+  days: number;
+  /** Every how many years; 0 when `years` says which. */
+  every: number;
+  /** One of the years it falls in, from which the others are counted. */
+  from: number;
+  /** The years one by one, as they are written in a date: "412", "415 TE". */
+  years: string[];
+}
 
 export interface CalendarMonth {
   name: string;
   days: number;
+  /** Of several that fall in the same year the last counts; years named one by one win over them all. */
+  rules?: MonthRule[];
 }
 
 export interface CalendarEra {
@@ -23,6 +37,10 @@ export interface CalendarSettings {
   weekdays: string[];
   /** From the oldest to the latest; a date that names none belongs to the last. */
   eras: CalendarEra[];
+  /** How long the day is. */
+  hours: number;
+  /** How long the hour is. */
+  minutes: number;
 }
 
 export interface CalendarDate {
@@ -32,10 +50,12 @@ export interface CalendarDate {
   month: number;
   /** 1 onwards; 0 when the date gives no day. */
   day: number;
+  /** Minutes from the start of the day; missing when the date gives no time. */
+  time?: number;
 }
 
 export function emptyCalendar(): CalendarSettings {
-  return { enabled: false, months: [], weekdays: [], eras: [] };
+  return { enabled: false, months: [], weekdays: [], eras: [], hours: 24, minutes: 60 };
 }
 
 /** Our own months and days of the week in a language, to start from and rename. */
@@ -44,16 +64,21 @@ export function startingCalendar(language: string): CalendarSettings {
     const text = new Intl.DateTimeFormat(language, { ...options, timeZone: "UTC" }).format(date);
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
+  const leap: MonthRule[] = [[29, 4], [28, 100], [29, 400]].map(([days, every]) => ({ days, every, from: every, years: [] }));
   const lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   return {
     enabled: true,
-    months: lengths.map((days, i) => ({ name: name({ month: "long" }, new Date(Date.UTC(2023, i, 1))), days })),
+    // Leap years come with February, so the days of the week are the real ones too.
+    months: lengths.map((days, i) => ({ name: name({ month: "long" }, new Date(Date.UTC(2023, i, 1))), days, ...(i === 1 ? { rules: leap } : {}) })),
     // 1 January 2024 was a Monday.
     weekdays: [1, 2, 3, 4, 5, 6, 7].map((d) => name({ weekday: "long" }, new Date(Date.UTC(2024, 0, d)))),
     eras: [],
+    hours: 24,
+    minutes: 60,
   };
 }
 
+const MAX_EVERY = 1000;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const whole = (v: unknown, min: number, max: number, usual: number) => {
   const n = Math.round(Number(v));
@@ -66,14 +91,34 @@ export function parseCalendar(value: unknown): CalendarSettings {
   if (!isObject(value)) return emptyCalendar();
   const months: CalendarMonth[] = [];
   for (const m of Array.isArray(value.months) ? value.months : []) {
-    if (isObject(m) && named(m.name)) months.push({ name: named(m.name), days: whole(m.days, 1, 999, 30) });
+    if (!isObject(m) || !named(m.name)) continue;
+    const rules: MonthRule[] = [];
+    for (const r of Array.isArray(m.rules) ? m.rules : []) {
+      if (!isObject(r)) continue;
+      const years = (Array.isArray(r.years) ? r.years : []).map(named).filter(Boolean);
+      const every = years.length ? 0 : whole(r.every, 1, MAX_EVERY, 0);
+      if (!years.length && !every) continue;
+      const from = Math.round(Number(r.from));
+      rules.push({ days: whole(r.days, 0, 999, 30), every, from: Number.isFinite(from) ? from : every, years });
+    }
+    months.push({ name: named(m.name), days: whole(m.days, 1, 999, 30), ...(rules.length ? { rules } : {}) });
   }
   const eras: CalendarEra[] = [];
   for (const e of Array.isArray(value.eras) ? value.eras : []) {
     if (isObject(e) && named(e.name)) eras.push({ name: named(e.name), backwards: e.backwards === true, years: whole(e.years, 0, 9999999, 0) });
   }
   const weekdays = (Array.isArray(value.weekdays) ? value.weekdays : []).map(named).filter(Boolean);
-  return { enabled: value.enabled !== false, months, weekdays, eras };
+  return { enabled: value.enabled !== false, months, weekdays, eras, hours: whole(value.hours, 1, 99, 24), minutes: whole(value.minutes, 1, 999, 60) };
+}
+
+/** The calendar as dante.yaml holds it: a day like ours, and rules without what they do not use, are left out. */
+export function serializeCalendar(calendar: CalendarSettings): Record<string, unknown> {
+  const { hours, minutes, months, ...rest } = calendar;
+  return {
+    ...rest,
+    months: months.map(({ rules, ...m }) => (rules?.length ? { ...m, rules: rules.map((r) => (r.years.length ? { days: r.days, years: r.years } : { days: r.days, every: r.every, from: r.from })) } : m)),
+    ...(hours === 24 && minutes === 60 ? {} : { hours, minutes }),
+  };
 }
 
 /** The calendar in use: null when the novel has none, or none that can be used yet. */
@@ -91,25 +136,136 @@ function strip(text: string, word: string, end: "start" | "end"): string | null 
   return text.startsWith(word + " ") ? text.slice(word.length + 1).trim() : null;
 }
 
+/** The era a text ends with, and the rest of it; longer names first, so "Third Age of Men" is not taken for "Men". */
+function splitEra(text: string, calendar: CalendarSettings): { era: number; text: string } {
+  const eras = calendar.eras.map((e, i) => ({ i, name: fold(e.name) })).sort((a, b) => b.name.length - a.name.length);
+  for (const e of eras) {
+    const rest = strip(text, e.name, "end");
+    if (rest) return { era: e.i, text: rest };
+  }
+  return { era: Math.max(0, calendar.eras.length - 1), text };
+}
+
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+/** The lengths of the years, worked out once for each calendar. */
+interface Lengths {
+  /** The year's days come round every so many years; 0 when the rules never do within reason. */
+  period: number;
+  /** Days of the years before each of a period, and of the whole period at the end. */
+  sums: number[];
+  /** By era, the years named one by one that differ from what the rules give them. */
+  named: Map<number, { year: number; extra: number }[]>;
+}
+const LENGTHS = new WeakMap<CalendarSettings, Lengths>();
+const MAX_PERIOD = 200000;
+
+/** Days of a month by its rules alone, without the years named one by one. */
+function ruled(month: CalendarMonth, year: number): number {
+  let days = month.days;
+  for (const r of month.rules ?? []) if (r.every && mod(year - r.from, r.every) === 0) days = r.days;
+  return days;
+}
+
+/** The years a rule names, by era. */
+const NAMED = new WeakMap<MonthRule, { calendar: CalendarSettings; years: Set<string> }>();
+function namedYears(rule: MonthRule, calendar: CalendarSettings): Set<string> {
+  const known = NAMED.get(rule);
+  if (known?.calendar === calendar) return known.years;
+  const years = new Set<string>();
+  for (const written of rule.years) {
+    const { era, text } = splitEra(fold(written), calendar);
+    if (/^-?\d{1,7}$/.test(text)) years.add(`${era}:${Number(text)}`);
+  }
+  NAMED.set(rule, { calendar, years });
+  return years;
+}
+
+/** How many days a month (1 onwards) has in a year; 0 when that year does without it. */
+export function monthDays(calendar: CalendarSettings, month: number, year: number, era: number): number {
+  const m = calendar.months[month - 1];
+  if (!m) return 0;
+  if (!m.rules?.length) return m.days;
+  for (let i = m.rules.length - 1; i >= 0; i--) if (m.rules[i].years.length && namedYears(m.rules[i], calendar).has(`${era}:${year}`)) return m.rules[i].days;
+  return ruled(m, year);
+}
+
+function lengths(calendar: CalendarSettings): Lengths {
+  const known = LENGTHS.get(calendar);
+  if (known) return known;
+  let period = 1;
+  for (const m of calendar.months) for (const r of m.rules ?? []) if (r.every && period) {
+    period = (period / gcd(period, r.every)) * r.every;
+    if (period > MAX_PERIOD) period = 0;
+  }
+  const sums = [0];
+  for (let y = 0; y < period; y++) sums.push(sums[y] + calendar.months.reduce((n, m) => n + ruled(m, y), 0));
+  const named = new Map<number, { year: number; extra: number }[]>();
+  const seen = new Set<string>();
+  for (const m of calendar.months) for (const r of m.rules ?? []) if (r.years.length) for (const key of namedYears(r, calendar)) {
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const [era, year] = key.split(":").map(Number);
+    const extra = calendar.months.reduce((n, x, i) => n + monthDays(calendar, i + 1, year, era) - ruled(x, year), 0);
+    if (extra) named.set(era, [...(named.get(era) ?? []), { year, extra }]);
+  }
+  const out = { period, sums, named };
+  LENGTHS.set(calendar, out);
+  return out;
+}
+
+/** Days from the start of year 1 of an era to the start of `year`; negative before it, null when they cannot be counted. */
+function daysToYear(year: number, era: number, calendar: CalendarSettings): number | null {
+  const { period, sums, named } = lengths(calendar);
+  if (!period) return null;
+  const upTo = (y: number) => Math.floor(y / period) * sums[period] + sums[mod(y, period)];
+  let days = upTo(year) - upTo(1);
+  for (const n of named.get(era) ?? []) {
+    if (n.year >= 1 && n.year < year) days += n.extra;
+    if (n.year < 1 && n.year >= year) days -= n.extra;
+  }
+  return days;
+}
+
+/** The days of a year as a whole. */
+const yearDays = (calendar: CalendarSettings, year: number, era: number) => calendar.months.reduce((n, _, i) => n + monthDays(calendar, i + 1, year, era), 0);
+
+/** Whether the day lasts as ours does. */
+export const ourDay = (calendar: CalendarSettings) => calendar.hours === 24 && calendar.minutes === 60;
+
+/** "14:30" as minutes from the start of the day, or null when the day has no such time. */
+export function readTime(text: string, calendar: Pick<CalendarSettings, "hours" | "minutes">): number | null {
+  const m = /^(\d{1,2}):(\d{1,3})$/.exec(text.trim());
+  if (!m || Number(m[1]) >= calendar.hours || Number(m[2]) >= calendar.minutes) return null;
+  return Number(m[1]) * calendar.minutes + Number(m[2]);
+}
+
+export function writeTime(time: number, calendar: Pick<CalendarSettings, "hours" | "minutes">): string {
+  const wide = (n: number, last: number) => String(n).padStart(Math.max(2, String(last - 1).length), "0");
+  return `${wide(Math.floor(time / calendar.minutes), calendar.hours)}:${wide(time % calendar.minutes, calendar.minutes)}`;
+}
+
 /**
  * Reads a date of the calendar: "3 Brumaio 412 TE", "Brumaio 412", "412 TE", with the day
  * after the month ("Brumaio 3, 412") or a day of the week before it all, and in numbers
- * "412-2-3" (year, month, day). Null when it is not one, or names a day the month lacks.
+ * "412-2-3" (year, month, day). A time may follow: "3 Brumaio 412 TE, 14:30". Null when it
+ * is not one, or names a day the month lacks.
  */
 export function readDate(value: string, calendar: CalendarSettings): CalendarDate | null {
   let text = fold(value.replace(/,/g, " "));
-  if (!text) return null;
-  let era = Math.max(0, calendar.eras.length - 1);
-  // Longer names first, so "Third Age of Men" is not taken for "Men".
-  const byLength = <T>(list: T[], name: (x: T) => string) => list.map((x, i) => ({ i, name: fold(name(x)) })).sort((a, b) => b.name.length - a.name.length);
-  for (const e of byLength(calendar.eras, (x) => x.name)) {
-    const rest = strip(text, e.name, "end");
-    if (rest) {
-      era = e.i;
-      text = rest;
-      break;
-    }
+  let time: number | null = null;
+  const clock = /^(.*\S) (\d{1,2}:\d{1,3})$/.exec(text);
+  if (clock) {
+    time = readTime(clock[2], calendar);
+    if (time === null) return null;
+    text = clock[1];
   }
+  if (!text) return null;
+  const split = splitEra(text, calendar);
+  const era = split.era;
+  text = split.text;
+  const byLength = <T>(list: T[], name: (x: T) => string) => list.map((x, i) => ({ i, name: fold(name(x)) })).sort((a, b) => b.name.length - a.name.length);
   const numbers = /^(-?\d{1,7})(?:-(\d{1,3})(?:-(\d{1,3}))?)?$/.exec(text);
   let year: number;
   let month = 0;
@@ -146,15 +302,18 @@ export function readDate(value: string, calendar: CalendarSettings): CalendarDat
     if (!day && (first || / \d/.test(text))) return null;
   }
   if (month > calendar.months.length || (numbers?.[2] !== undefined && month < 1)) return null;
-  if (month && day > calendar.months[month - 1].days) return null;
+  if (month && (day || 1) > monthDays(calendar, month, year, era)) return null;
   if (numbers?.[3] !== undefined && day < 1) return null;
-  return { era, year, month, day };
+  // A time needs its day.
+  if (time !== null && !day) return null;
+  return time === null ? { era, year, month, day } : { era, year, month, day, time };
 }
 
-/** The date as it is written in the notes: "3 Brumaio 412 TE". */
+/** The date as it is written in the notes: "3 Brumaio 412 TE", "3 Brumaio 412 TE, 14:30". */
 export function writeDate(date: CalendarDate, calendar: CalendarSettings): string {
   const month = date.month ? calendar.months[date.month - 1]?.name : "";
-  return [month && date.day ? date.day : "", month, date.year, calendar.eras[date.era]?.name ?? ""].filter((x) => x !== "" && x !== undefined).join(" ");
+  const text = [month && date.day ? date.day : "", month, date.year, calendar.eras[date.era]?.name ?? ""].filter((x) => x !== "" && x !== undefined).join(" ");
+  return date.time !== undefined && month && date.day ? `${text}, ${writeTime(date.time, calendar)}` : text;
 }
 
 /** A text that sorts as the dates do. */
@@ -163,43 +322,37 @@ export function calendarKey(value: string, calendar: CalendarSettings): string |
   if (!d) return null;
   const year = 5000000 + (calendar.eras[d.era]?.backwards ? -d.year : d.year);
   const pad = (n: number, width: number) => String(n).padStart(width, "0");
-  return `${pad(d.era, 3)}${pad(year, 8)}-${pad(d.month, 3)}-${pad(d.day, 3)}`;
+  return `${pad(d.era, 3)}${pad(year, 8)}-${pad(d.month, 3)}-${pad(d.day, 3)}${d.time === undefined ? "" : "-" + pad(d.time + 1, 6)}`;
 }
 
-const yearDays = (calendar: CalendarSettings) => calendar.months.reduce((n, m) => n + m.days, 0);
-
-/** Years from the start of the era to the start of the given one; null for a year the era has not. */
-function yearInEra(date: CalendarDate, calendar: CalendarSettings): number {
-  // The last year before the next era is 1: -1 counted from there, as year 1 is 0 after it.
-  return calendar.eras[date.era]?.backwards ? -date.year : date.year - 1;
-}
-
-/** The day's number counted within its era; null for a date without a day. */
+/** The day's number counted within its era, from the start of its year 1 or, counting down, from its end; null without a day. */
 function dayNumber(date: CalendarDate, calendar: CalendarSettings): number | null {
   if (!date.month || !date.day) return null;
-  const before = calendar.months.slice(0, date.month - 1).reduce((n, m) => n + m.days, 0);
-  return yearInEra(date, calendar) * yearDays(calendar) + before + date.day - 1;
+  let before = date.day - 1;
+  for (let m = 1; m < date.month; m++) before += monthDays(calendar, m, date.year, date.era);
+  // The last year before the next era is 1: what follows it is the other era's day 0.
+  const start = calendar.eras[date.era]?.backwards ? daysToYear(date.year + 1, date.era, calendar) : daysToYear(date.year, date.era, calendar);
+  if (start === null) return null;
+  return (calendar.eras[date.era]?.backwards ? -start : start) + before;
 }
 
 /** Where day 0 of an era falls, counted from day 0 of the first era; null when a length is missing. */
 function eraStart(era: number, calendar: CalendarSettings): number | null {
   // Counting down ends where the next era starts, so only eras counted upwards need a length.
-  let years = 0;
+  let days = 0;
+  const all = (i: number) => (calendar.eras[i].years ? daysToYear(calendar.eras[i].years + 1, i, calendar) : null);
   for (let i = 0; i < era; i++) {
-    const e = calendar.eras[i];
-    if (e.backwards) {
-      if (i > 0 && !e.years) return null;
-      if (i > 0) years += e.years;
-      continue;
-    }
-    if (!e.years) return null;
-    years += e.years;
+    if (calendar.eras[i].backwards && i === 0) continue;
+    const length = all(i);
+    if (length === null) return null;
+    days += length;
   }
   if (calendar.eras[era]?.backwards && era > 0) {
-    if (!calendar.eras[era].years) return null;
-    years += calendar.eras[era].years;
+    const length = all(era);
+    if (length === null) return null;
+    days += length;
   }
-  return years * yearDays(calendar);
+  return days;
 }
 
 /** Days from one date to another, negative when the second comes first; null when they cannot be counted. */
@@ -216,15 +369,34 @@ export function addDays(date: CalendarDate, days: number, calendar: CalendarSett
   const start = dayNumber(date, calendar);
   if (start === null) return null;
   const at = start + days;
-  const length = yearDays(calendar);
-  const n = Math.floor(at / length);
-  let rest = at - n * length;
   const backwards = calendar.eras[date.era]?.backwards;
-  const year = backwards ? -n : n + 1;
+  /** Day number of the first day of a year. */
+  const first = (year: number) => (backwards ? -daysToYear(year + 1, date.era, calendar)! : daysToYear(year, date.era, calendar)!);
+  const next = backwards ? -1 : 1;
+  // A guess from the usual length, then a step at a time: the rules move it by little.
+  const usual = calendar.months.reduce((n, m) => n + m.days, 0);
+  let year = date.year + next * Math.trunc((at - first(date.year)) / usual);
+  while (first(year) > at) year -= next;
+  while (at - first(year) >= yearDays(calendar, year, date.era)) year += next;
   if (year < 1 && calendar.eras.length > 1) return null;
-  let month = 0;
-  while (rest >= calendar.months[month].days) rest -= calendar.months[month++].days;
-  return { era: date.era, year, month: month + 1, day: rest + 1 };
+  let rest = at - first(year);
+  let month = 1;
+  while (rest >= monthDays(calendar, month, year, date.era)) rest -= monthDays(calendar, month++, year, date.era);
+  return { era: date.era, year, month, day: rest + 1, ...(date.time === undefined ? {} : { time: date.time }) };
+}
+
+/** The end of something moved with its start, so it lasts as long as before; null when that cannot be told. */
+export function moveEnd(from: CalendarDate, end: CalendarDate, to: CalendarDate, calendar: CalendarSettings): CalendarDate | null {
+  const days = daysBetween(from, end, calendar);
+  if (days === null) return null;
+  if (from.time === undefined || end.time === undefined || to.time === undefined) {
+    const moved = addDays({ ...to, time: undefined }, days, calendar);
+    return moved && end.time !== undefined ? { ...moved, time: end.time } : moved;
+  }
+  const day = calendar.hours * calendar.minutes;
+  const at = to.time + days * day + end.time - from.time;
+  const moved = addDays(to, Math.floor(at / day), calendar);
+  return moved && { ...moved, time: mod(at, day) };
 }
 
 /** The day of the week, or "" when the calendar has none or the days cannot be counted. */
@@ -238,6 +410,36 @@ export function weekday(date: CalendarDate, calendar: CalendarSettings): string 
   if (date.era !== origin && (from === null || to === null)) return "";
   const days = date.era === origin ? n : to! - from! + n;
   return calendar.weekdays[((days % week) + week) % week];
+}
+
+/**
+ * Whole years from one date to another, as an age is counted: the least and the most when
+ * one of them is only a month or a year. Null when they cannot be counted across eras.
+ */
+export function yearsBetween(from: CalendarDate, to: CalendarDate, calendar: CalendarSettings): { least: number; most: number } | null {
+  // Years on one line: counting down, year 1 comes right before the next era's year 1.
+  const line = (d: CalendarDate): number | null => {
+    let start = 0;
+    for (let i = 0; i < d.era; i++) {
+      if (calendar.eras[i].backwards && i === 0) continue;
+      if (!calendar.eras[i].years) return null;
+      start += calendar.eras[i].years;
+    }
+    if (!calendar.eras[d.era]?.backwards) return start + d.year - 1;
+    return start + (d.era > 0 ? calendar.eras[d.era].years : 0) - d.year;
+  };
+  const [a, b] = from.era === to.era && !calendar.eras[from.era]?.backwards ? [from.year, to.year] : [line(from), line(to)];
+  if (a === null || b === null) return null;
+  return wholeYears({ ...from, year: a }, { ...to, year: b });
+}
+
+/** The same, for years already on one line. */
+export function wholeYears(from: { year: number; month: number; day: number }, to: { year: number; month: number; day: number }): { least: number; most: number } {
+  const years = to.year - from.year;
+  const reached = to.month - from.month || to.day - from.day;
+  const known = !!from.month && !!to.month && (from.month !== to.month || (!!from.day && !!to.day));
+  if (known) return reached >= 0 ? { least: years, most: years } : { least: years - 1, most: years - 1 };
+  return { least: years - 1, most: years };
 }
 
 /**

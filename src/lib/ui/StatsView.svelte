@@ -542,6 +542,7 @@
         {#each checks.filter((c) => c.items.length) as c (c.kind)}
           <details class="check">
             <summary>{checkTitle(c.kind)} <span class="count">{n(c.items.length)}</span></summary>
+            {#if c.kind === "backwards"}<p class="muted small">{t("checks.backwards.hint")}</p>{/if}
             <ul class="found">
               {#each c.items as item, i (i)}
                 <li>

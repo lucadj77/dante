@@ -62,9 +62,9 @@ export function emptyValue(def: PropertyDef | null): unknown {
   return "";
 }
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}(?:[T ](?:[01]\d|2[0-3]):[0-5]\d)?$/;
 
-/** Whether a text is a date: of the novel's own calendar when it has one, else YYYY-MM-DD. */
+/** Whether a text is a date: of the novel's own calendar when it has one, else YYYY-MM-DD, with HH:MM after it or not. */
 export function isDate(value: string, calendar: CalendarSettings | null = null): boolean {
   return calendar ? readDate(value, calendar) !== null : DATE.test(value);
 }
@@ -132,3 +132,19 @@ export function withDef(defs: Record<string, PropertyDef>, name: string, def: Pr
 
 /** A short sign for each kind, shown before the property's name. */
 export const KIND_ICONS: Record<PropertyKind | "", string> = { "": "·", text: "T", number: "#", date: "◷", checkbox: "☑", list: "≡", link: "↗" };
+
+/** Names in the order chosen for them, without regard to case; the others follow as they come. */
+export function inOrder<T>(items: T[], name: (item: T) => string, order: string[]): T[] {
+  const at = new Map(order.map((n, i) => [n.toLowerCase(), i]));
+  const place = (item: T) => at.get(name(item).toLowerCase()) ?? order.length;
+  return items.map((item, i) => ({ item, i })).sort((a, b) => place(a.item) - place(b.item) || a.i - b.i).map((x) => x.item);
+}
+
+/** The order of every property once those on screen have been put in the order `shown`. */
+export function mergeOrder(order: string[], shown: string[]): string[] {
+  const here = new Set(shown.map((n) => n.toLowerCase()));
+  const queue = [...shown];
+  // Each place held by a property on screen takes the next of them: those of other notes stay put.
+  const out = order.map((n) => (here.has(n.toLowerCase()) ? queue.shift()! : n));
+  return [...out, ...queue];
+}

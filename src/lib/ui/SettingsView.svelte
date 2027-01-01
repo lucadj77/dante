@@ -13,6 +13,7 @@
   import CalendarEditor from "./CalendarEditor.svelte";
   import SeriesPanel from "./SeriesPanel.svelte";
   import OutlinePicker from "./OutlinePicker.svelte";
+  import OutlineRemove from "./OutlineRemove.svelte";
   import { outlineOf, outlineProperty, type OutlineId } from "$lib/core/moments";
   import { defaultView, parseView } from "$lib/core/views";
   import CoverPicker from "./CoverPicker.svelte";
@@ -156,6 +157,7 @@
   // The moments of the story: a property for the scenes, and a view that follows them.
   const outline = $derived(outlineOf(propertyDef(novel.properties, outlineProperty(novel))?.values ?? [], novel.language));
   let outlining = $state(false);
+  let droppingOutline = $state(false);
   /** What was changed on the page goes to the file first. */
   async function flush() {
     if (timer === undefined) return;
@@ -533,6 +535,18 @@
           <h3>{t("outline.title")}</h3>
           <p class="hint">{t("outline.settingsHint")}</p>
           <OutlinePicker language={novel.language} current={outline} busy={outlining} onUse={useOutline} />
+          {#if outline}<button type="button" onclick={() => void flush().then(() => (droppingOutline = true))}>{t("outline.drop")}…</button>{/if}
+          {#if droppingOutline}
+            <OutlineRemove
+              {project}
+              onDone={async () => {
+                novel = structuredClone(project.settings);
+                written = JSON.stringify($state.snapshot(novel));
+                await onSaved();
+              }}
+              onClose={() => (droppingOutline = false)}
+            />
+          {/if}
         {/if}
       </div>
       <aside class="preview" aria-label={t("settings.previewStructure")}>

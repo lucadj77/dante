@@ -283,7 +283,7 @@ Apri **Impostazioni**: nell'elenco a sinistra, sotto **Dante su questo computer*
 - **Dalla schermata iniziale**: il pulsante **Impostazioni**, sotto le scelte per aprire un romanzo, apre le impostazioni di Dante su questo computer anche senza un romanzo aperto.
 - **Dimensione dell'interfaccia**: ingrandisce o rimpicciolisce tutta la finestra di Dante, da 80% a 200%: menu, albero, pannelli, pulsanti, finestre e il loro testo. È utile se ci vedi poco o lavori su uno schermo molto grande. Il testo nell'editor cresce nella stessa misura, oltre alla sua **Dimensione del font** (che resta separata e si cambia anche con Cmd/Ctrl + e −).
 - **Il testo nell'editor** (la pagina con questo nome):
-  - **Font dell'editor**: sei scelte pronte (l'ultima è **OpenDyslexic**, un carattere disegnato per chi è dislessico, con le lettere più pesanti in basso: è dentro Dante e non va installato), oppure **Un altro font installato…**, che elenca i font da libro presenti sul computer e con **Altro…** accetta il nome di qualsiasi font installato.
+  - **Font dell'editor**: sei scelte pronte (l'ultima, **OpenDyslexic**, è dentro Dante e non va installata), oppure **Un altro font installato…**, che elenca i font da libro presenti sul computer e con **Altro…** accetta il nome di qualsiasi font installato.
   - **Dimensione del font** e **Larghezza della riga** (in caratteri).
   - **Interlinea**: lo spazio tra le righe di un paragrafo, da 1,4 a 2,4; 1,7 è quella abituale.
   - **Spazio tra i paragrafi**: una riga vuota (come finora), mezza riga o poco. Nel file tra due paragrafi resta comunque una riga vuota: cambia solo quanto è alta sullo schermo.
@@ -402,6 +402,7 @@ Una scena finita fuori da qualsiasi capitolo è segnata nell'albero come **fuori
 - **Stato nell'albero**: accanto a ogni scena un pallino colorato dice a che punto è, secondo la proprietà **stato** (capitolo 11): grigio per idea, arancione per bozza, blu per rivista, verde per finita. Passando col mouse sul pallino compare «Stato: bozza» (o il valore che ha la scena). Un valore che non è tra quelli previsti ha un cerchio vuoto.
 - **Colorare l'albero con un'altra proprietà**: in **Impostazioni** > **Scene e proprietà** > **Albero delle scene** scegli quale proprietà decide il colore del pallino, per esempio **pov** per vedere a colpo d'occhio di chi è il punto di vista di ogni scena. Ogni valore ha un suo colore (fino a otto, poi i colori si ripetono) e passando col mouse sul pallino si legge, per esempio, «Pov: Renzo». Le scene senza quella proprietà non hanno pallino. Per tornare allo stato scegli di nuovo **lo stato di lavorazione**.
 - **Lunghezze nell'albero**: a destra di ogni scena, capitolo e parte c'è la sua lunghezza, in parole o in caratteri secondo l'unità del romanzo; quella di un capitolo è la somma delle sue scene. Si nascondono e tornano con **Altro** > **Lunghezze nell'albero** nella barra sopra il testo.
+- **Ritrovare nell'albero la scena aperta**: il pulsante col mirino in cima all'albero, accanto a quelli che aprono e chiudono i capitoli, apre il capitolo della scena che stai leggendo nell'editor e scorre fin lì.
 
   *Prova:* nel progetto di esempio scegli **pov**: le scene di don Abbondio e quelle di Renzo prendono due colori diversi.
 - **Obiettivi di parole o di caratteri**: a una scena o a un capitolo puoi dare un **Obiettivo di parole** (o **di caratteri**, se il progetto misura in caratteri) nel pannello Proprietà. L'albero mostra allora una piccola barra a destra del nome, che diventa verde quando l'obiettivo è raggiunto; passando col mouse si leggono le parole scritte e quelle da raggiungere.
@@ -459,6 +460,8 @@ Il pannello è diviso in sezioni: la scena (titolo, nome del file, sinossi, obie
 - **Per tutte le scene**: la proprietà entra nel modello delle nuove scene e compare, vuota, in ogni scena, con l'etichetta **tutte le scene**. Si scrive nel file di una scena solo quando le dai un valore, così le altre scene restano come sono.
 - **Modificare una proprietà**: il riquadretto con il simbolo prima del nome (**T**, **#**, **↗**…) è un pulsante. Passandoci sopra il mouse leggi il tipo; con un clic si apre la definizione: tipo, valori ammessi, nome e, se è la proprietà che colora i pallini dell'indice, i loro colori. Puoi scegliere se è un testo, un numero, una data, una casella, un elenco o un collegamento a una nota. Per un testo o un elenco puoi indicare i valori ammessi: comparirà un menù a tendina. Da quel momento la proprietà funziona così in tutte le note del progetto.
 - **Rinominare una proprietà in tutto il romanzo**: nella definizione, scrivi il nome nuovo in **Nome in tutto il romanzo** e premi **Rinomina**. Dante cambia il nome in tutte le scene e le note, nelle tabelle e bacheche e nelle impostazioni. Se una nota ha già una proprietà con il nome nuovo, lì le due restano separate e Dante te lo dice. Lo stato e le proprietà che Dante legge per nome (titolo, sinossi, obiettivo, tipo, alias) non si rinominano.
+- **Riordinare le proprietà**: premi **Ordina** accanto al titolo della sezione **Proprietà**, poi trascina le proprietà o usa le frecce; **In ordine alfabetico** le ordina da sole, **Come nel file** torna all'ordine in cui sono scritte. Finisci con **Fine**. L'ordine vale per tutte le scene e le schede del romanzo, e i file non cambiano. Quando le proprietà sono più di otto, sopra l'elenco c'è anche il campo **Cerca una proprietà**.
+- **Ora del giorno**: accanto a una data, **+ Ora** aggiunge l'orario. Due scene dello stesso giorno si ordinano così anche per ora.
 - **Colori dei pallini**: aprendo la definizione della proprietà che colora i pallini dell'albero (lo stato, o quella scelta in Impostazioni), sotto **Colori del pallino nell'albero** vedi ogni valore con il suo colore. Un clic sul quadratino del colore lo cambia; **Colore di base** torna a quello di prima.
 
   <img src="img/tipo-proprieta.png" width="280" alt="Il riquadro che si apre cliccando il simbolo T accanto a «stato»: tipo Testo, valori ammessi idea, bozza, rivista, finita, e il colore del pallino per ciascun valore">
@@ -466,6 +469,8 @@ Il pannello è diviso in sezioni: la scena (titolo, nome del file, sinossi, obie
   *Esempio:* vuoi segnare in quale stagione si svolge ogni scena. Premi **+ Nuova**, scrivi «stagione», scegli **Testo** e **Per tutte le scene del romanzo**, poi **Aggiungi proprietà**. Clicca la **T** accanto al nome e scrivi nei valori ammessi «primavera, estate, autunno, inverno». Da quel momento, in ogni scena, «stagione» è un menu con quei quattro valori, e una vista può raggruppare le scene per stagione. Se poi preferisci chiamarla «periodo», la rinomini dalla stessa definizione.
 
 - **Date di un mondo inventato**: se la tua storia non usa il nostro calendario, apri **Impostazioni** > **Calendario** e spunta **Questo romanzo ha un calendario suo**. Parti dai nostri mesi, da rinominare: puoi cambiarne i giorni, aggiungerne e toglierne, scegliere i **giorni della settimana** e le **ere**. Da quel momento ogni proprietà di tipo data ha i campi giorno, mese, anno ed era del tuo calendario, e la linea del tempo e gli ordinamenti lo seguono.
+  - **La giornata**: quante **ore in un giorno** e quanti **minuti in un'ora**. L'ora di una data è facoltativa.
+  - **Durata variabile**: il pulsante accanto a un mese dice in quali anni ha un altro numero di giorni, **ogni tanti anni** oppure **in anni precisi**, separati da virgole. Febbraio parte già con la regola dei nostri anni bisestili. Con 0 giorni quell'anno il mese non c'è.
 
   *Esempio:* un anno di dieci mesi da 36 giorni, con le ere «PTE» (gli anni contano all'indietro) e «TE». La scena dell'incoronazione ha la data «3 Brumaio 412 TE», e nella linea del tempo viene dopo «20 Nevoso 12 PTE».
 
@@ -532,14 +537,20 @@ calendar:
   enabled: true
   months:
     - { name: Nevoso, days: 30 }
-    - { name: Brumaio, days: 20 }
+    - name: Brumaio
+      days: 20
+      rules:
+        - { days: 21, every: 4, from: 4 }     # ogni 4 anni, contando dall'anno 4
+        - { days: 15, years: [412 TE] }       # in anni precisi
   weekdays: [Primo, Mezzo, Riposo]
+  hours: 20
+  minutes: 100
   eras:
     - { name: PTE, backwards: true, years: 0 }
     - { name: TE, backwards: false, years: 0 }
 ```
 
-Le date si possono scrivere anche a mano nel file o in una cella: `3 Brumaio 412 TE`, `Brumaio 412`, `412 TE`, oppure in numeri `412-2-3` (anno, mese, giorno); Dante le riscrive nella prima forma. Il giorno della settimana è calcolato: il primo dell'elenco è quello con cui comincia l'anno 1. Se rinomini un mese o un'era, Dante cambia il nome anche nelle date delle note; se togli un mese o ne riduci i giorni, le date che non esistono più restano scritte e sono segnalate. Gli anni sono tutti lunghi uguali: non ci sono anni bisestili né mesi che dipendono dalla luna. **dura anni** serve solo quando ci sono più ere di seguito, per contare i giorni da un'era all'altra. Il calendario è uno per romanzo. Le scadenze e gli obiettivi di scrittura usano sempre il nostro.
+Le date si possono scrivere anche a mano nel file o in una cella: `3 Brumaio 412 TE`, `3 Brumaio 412 TE, 14:30`, `Brumaio 412`, `412 TE`, oppure in numeri `412-2-3` (anno, mese, giorno); Dante le riscrive nella prima forma. Il giorno della settimana è calcolato: il primo dell'elenco è quello con cui comincia l'anno 1. Se rinomini un mese o un'era, Dante cambia il nome anche nelle date delle note; se togli un mese o ne riduci i giorni, le date che non esistono più restano scritte e sono segnalate. Se due eccezioni di un mese cadono nello stesso anno vale la più in basso; gli anni precisi vincono sempre. Con il nostro calendario l'ora si scrive dopo la data: `1628-11-07 14:30`. **dura anni** serve solo quando ci sono più ere di seguito, per contare i giorni da un'era all'altra. Il calendario è uno per romanzo. Le scadenze e gli obiettivi di scrittura usano sempre il nostro.
 
 Le proprietà **per tutte le scene** sono quelle del modello delle nuove scene (`Modelli/Scena.md`): il pannello mostra quelle che una scena non ha ancora. I colori scelti per i pallini stanno in `dante.yaml`, per proprietà e valore:
 
@@ -561,7 +572,7 @@ Rinominare una proprietà riscrive solo il suo nome in testa ai file, lasciando 
 
   ![La Bibbia del progetto di esempio: i tipi a sinistra, le schede dei personaggi al centro](img/bibbia.png)
 - **Tipi della Bibbia**: puoi aggiungerne di nuovi (per esempio "Creatura") e, per ogni tipo, **Modifica il tipo** (nome, icona, proprietà suggerite; le icone di base di Personaggio, Luogo, Oggetto, Evento, Gruppo e Trama si vedono come disegni al tratto, un'emoji scelta da te resta com'è) e **Modifica il modello**, cioè il testo da cui parte ogni nuova scheda.
-- **Trova nomi nel testo…** (sotto i tipi della Bibbia, oppure `> trova nomi` nella ricerca): Dante elenca i nomi che tornano almeno tre volte nel manoscritto e non hanno ancora una scheda, con il numero di volte e un passo di esempio. Per ognuno scegli se farne una **nuova scheda** di un tipo, aggiungerlo come **altro nome** di una scheda che c'è già, o segnare che **non è un nome**: in quel caso non sarà più proposto. **Compila con le proposte** riempie le scelte che mancano con le più probabili, da correggere. Niente cambia finché non premi **Applica le scelte**. Dopo un'importazione la finestra si apre da sola, se ci sono nomi da proporre.
+- **Nomi senza scheda** (pulsante in cima alla Bibbia, oppure `> trova nomi` nella ricerca): Dante elenca i nomi che tornano almeno tre volte nel manoscritto e non hanno ancora una scheda, con il numero di volte e un passo di esempio. Per ognuno premi uno dei tre pulsanti: **Nuova scheda**, e ne scegli il tipo; **Altro nome di…**, e scrivi le prime lettere della scheda che c'è già: Dante la propone mentre scrivi, cercando anche tra gli altri nomi; **Non è un nome**, e non sarà più proposto. **Compila con le proposte** riempie le scelte che mancano con le più probabili, da correggere. Niente cambia finché non premi **Applica le scelte**. Dopo un'importazione la finestra si apre da sola, se ci sono nomi da proporre.
 
   *Esempio:* hai importato un romanzo da Word. Dante propone «Lucia Mondella» (23 volte, anche «Lucia») e «Don Abbondio» (47 volte, anche «Abbondio»). Scegli **Personaggio** per tutti e due, premi **Applica le scelte**, e le due schede nascono con gli altri nomi già tra gli alias.
 - **Note**: tutto quello che non è manoscritto né Bibbia, in due cartelle mostrate una sotto l'altra. **Ricerca** è l'archivio per note, immagini, PDF e pagine web raccolti per il romanzo; **Laboratorio** è lo spazio per bozze, scalette e idee. **Nuova nota** la crea nel Laboratorio, **Aggiungi file…** copia file dal computer nella Ricerca; per spostare una nota da una cartella all'altra trascinala, oppure usa il clic destro → **Sposta in…** o **Copia in…**, che portano note, file e cartelle anche nella Bibbia o in un punto preciso del manoscritto (capitolo 10). Immagini, PDF e HTML si aprono dentro Dante, gli altri file con il programma predefinito. **Appunto veloce** crea al volo una nota con data e ora nella cartella «Appunti veloci» del Laboratorio, per un'idea da non perdere: nella ricerca scrivi `> appunto`, sul telefono è nel menu **Altro** della barra in basso.
@@ -607,7 +618,7 @@ Rinominare una proprietà riscrive solo il suo nome in testa ai file, lasciando 
 
 Una vista mostra scene, capitoli o schede della Bibbia in un colpo d'occhio, come **Tabella**, **Lista**, **Schede**, **Bacheca**, **Linea del tempo**, **Presenze**, **Grafo** o **Struttura**.
 
-1. Nella sezione **Tabelle e bacheche** un progetto nuovo ha già una bacheca delle scene per stato e una tabella delle scene. In un progetto che non ne ha, premi **Crea le viste di partenza**; per un'altra vista premi **Nuova vista** e dalle un nome. Sotto il nome puoi scegliere **da che cosa partire**: una tabella da impostare, la bacheca delle scene per stato, la tabella dei personaggi, la linea del tempo delle scene, le schede dei capitoli, le presenze dei personaggi, il grafo delle relazioni o i momenti della storia; poi la cambi come vuoi dalle impostazioni della vista.
+1. Nella sezione **Tabelle e bacheche** un progetto nuovo ha già una bacheca delle scene per stato e una tabella delle scene. In un progetto che non ne ha, premi **Crea le viste di partenza**; per un'altra vista premi **Nuova vista** e dalle un nome. Sotto il nome puoi scegliere **da che cosa partire**: una tabella da impostare, la bacheca delle scene per stato, la tabella dei personaggi, la linea del tempo delle scene, le schede dei capitoli, le presenze dei personaggi, la loro età nelle scene, il grafo delle relazioni o i momenti della storia; poi la cambi come vuoi dalle impostazioni della vista.
 2. In alto scegli come mostrarla (tabella, lista, schede, bacheca, linea del tempo, presenze, grafo, struttura).
 3. Con **⚙ Impostazioni** scegli cosa elencare (scene, capitoli e parti, tutte le note o un tipo della Bibbia), da quali cartelle, con quali condizioni (**Solo se**), come ordinare, come raggruppare e quali campi mostrare. In fondo c'è **Elimina questa vista**.
 
@@ -625,13 +636,16 @@ Il **Tempo della storia** mette le scene sulla linea del tempo secondo la propri
 
 *Esempio:* vuoi vedere solo le scene raccontate da Renzo. Apri la tabella **Scene**, premi **⚙ Impostazioni**, poi **+ Aggiungi condizione**, scegli «pov» e scrivi «Renzo». Restano le tre scene del capitolo 2 in cui il punto di vista è il suo.
 
-Tre viste guardano il romanzo nel suo insieme:
+Quattro viste guardano il romanzo nel suo insieme:
 
 - **Presenze**: le schede della Bibbia in righe, i capitoli in colonne. Ogni casella colorata dice quante volte quella persona, quel luogo o quell'oggetto è nominato; il colore è più forte dove il nome torna spesso. Un puntino vuol dire che la scheda è collegata da una proprietà, per esempio come punto di vista, senza essere mai nominata. Un clic su una casella apre la prima scena con quel nome, un clic su un titolo apre il capitolo. Nelle **⚙ Impostazioni** della vista scegli quali schede mostrare e se le colonne sono scene, capitoli o parti.
+- **Età**: le scene in righe, i personaggi in colonne, con gli anni che ognuno ha in quella scena. Servono una data di nascita nelle schede, se vuoi una di morte, e la data nelle scene: se mancano le proprietà, **Prepara le proprietà** le aggiunge vuote. Basta anche solo l'anno; in quel caso l'età può avere due numeri, per esempio «19–20». Chi è nella scena è in evidenza; «–» vuol dire prima della nascita, «†» dopo la morte. Nelle **⚙ Impostazioni** scegli le proprietà da usare, se seguire l'ordine del libro o le date, e se mostrare solo chi è nella scena. Vale anche con un calendario del romanzo.
 - **Grafo**: le schede come nomi uniti da linee. Una linea è un collegamento da una scheda all'altra: se viene da una proprietà, sulla linea c'è il suo nome; se viene dal testo della scheda, è tratteggiata. Trascina un nome per spostarlo: resta dove lo lasci. **Riordina da capo** ridispone tutto. Passando sopra un nome restano in evidenza solo i suoi legami.
 
-  *Esempio:* nella scheda di Renzo aggiungi la proprietà «ama» con il valore `[[Lucia Mondella]]`, e in quella di don Rodrigo «ostacola» con `[[Renzo Tramaglino]]`. Nel grafo compaiono due linee con scritto «ama» e «ostacola».
-- **Struttura**: i momenti di un modello di storia (**tre atti**, **viaggio dell'eroe**, **sette punti**, **Save the Cat**) e le scene che li contengono. La prima volta scegli il modello, qui o in **Impostazioni** > **Struttura**: i suoi momenti diventano i valori di una proprietà delle scene, «momento». Poi, per ogni momento, scegli una scena dal menu, oppure indica il momento dalle proprietà della scena. La striscia va dalla prima all'ultima pagina del romanzo: la parte colorata è dove quel momento cade di solito, il pallino è dove cade nel tuo. È rosso, con scritto «presto» o «tardi», quando è lontano più di otto punti percentuali.
+  Per prepararlo: premi **Nuova vista**, scegli di partire dal grafo delle relazioni, poi premi **+ Nuova relazione** e indica la prima scheda, il nome della relazione («ama», «sorella di») e la seconda scheda. I campi delle schede si completano mentre scrivi. Dante scrive la relazione nella prima scheda, come proprietà: per cambiarla o toglierla apri quella scheda. Nelle **⚙ Impostazioni** della vista scegli quali relazioni mostrare e se contare anche i collegamenti scritti nel testo.
+
+  *Esempio:* la stessa cosa si fa dalle schede. In quella di Renzo aggiungi la proprietà «ama» con il valore `[[Lucia Mondella]]`, e in quella di don Rodrigo «ostacola» con `[[Renzo Tramaglino]]`. Nel grafo compaiono due linee con scritto «ama» e «ostacola».
+- **Struttura**: i momenti di un modello di storia (**tre atti**, **viaggio dell'eroe**, **sette punti**, **Save the Cat**) e le scene che li contengono. La prima volta scegli il modello, qui o in **Impostazioni** > **Struttura**: i suoi momenti diventano i valori di una proprietà delle scene, «momento». Poi, per ogni momento, scegli una scena dal menu, oppure indica il momento dalle proprietà della scena. La striscia va dalla prima all'ultima pagina del romanzo: la parte colorata è dove quel momento cade di solito, il pallino è dove cade nel tuo. **Togli il modello** (qui o nelle Impostazioni) lo toglie dal romanzo; scegli tu se togliere anche i momenti già assegnati alle scene o lasciarli, per ritrovarli se riprendi lo stesso modello. È rosso, con scritto «presto» o «tardi», quando è lontano più di otto punti percentuali.
 
 Dalla vista puoi anche modificare le note:
 
@@ -644,7 +658,7 @@ Dalla vista puoi anche modificare le note:
 Ogni vista è un file YAML nella cartella `Viste/`, quindi si sincronizza con il progetto e si può scrivere a mano:
 
 ```yaml
-type: kanban            # table, list, cards, kanban, timeline, presence, graph, structure
+type: kanban            # table, list, cards, kanban, timeline, presence, ages, graph, structure
 items: scene            # scene, chapter, note, o un tipo come character
 source: Manoscritto     # cartelle da cui prendere le note; vuoto = tutto il progetto
 filter:
@@ -657,6 +671,10 @@ date: data              # solo linea del tempo: la proprietà con la data
 end: fino_a             # solo linea del tempo: fine, facoltativa
 level: scene            # solo presenze: scene, chapter o part
 counts: false           # solo presenze: caselle senza numero
+birth: nascita          # solo età: la proprietà con la data di nascita; vuoto = la trova Dante
+death: morte            # solo età: la proprietà con la data di morte; vuoto = la trova Dante
+by_date: true           # solo età: scene secondo le date, non come nel libro
+only_present: true      # solo età: solo chi è nella scena
 relations: [ama]        # solo grafo: le proprietà da mostrare; vuoto = tutte
 text_links: false       # solo grafo: senza i collegamenti nel testo
 widths: {name: 320, pov: 140, lane: 260}   # larghezze in pixel scelte trascinando; lane = colonne della linea del tempo
@@ -690,7 +708,7 @@ La sezione **Statistiche** mostra:
 - **Menzioni**: quante volte le scene nominano ogni personaggio, luogo o altra scheda della Bibbia, con la prima e l'ultima scena in cui compare, e le schede mai nominate.
 - **Parole più usate**: senza articoli, preposizioni e altre parole comunissime.
 - **Controlli prima di consegnare**: un elenco di cose da guardare prima di mandare il romanzo a qualcuno. Mostra solo le voci che hanno qualcosa da dire: scene vuote, scene senza sinossi o senza stato, commenti e revisioni ancora aperti, capitoli lunghi più del doppio o meno della metà degli altri (in parole o in caratteri, come misura il progetto), nomi della Bibbia scritti in un altro modo (una parola con la maiuscola che differisce di una lettera da un nome, per esempio «Tramalino» per «Tramaglino»), nomi che spariscono per metà romanzo e poi tornano, schede mai nominate nel testo, date che non tornano e scene ambientate prima di quella che le precede. Un clic su una voce apre la scena, il capitolo o la scheda. Sono cose da guardare, non errori: un personaggio può sparire apposta.
-  Per le **date** Dante guarda tre cose. Una data che non esiste, come il 31 febbraio o un mese che il calendario del romanzo non ha. Una scena o una scheda che finisce prima di cominciare, quando una linea del tempo indica quale proprietà è la fine (capitolo 13). Una scena con una data precedente a quella della scena datata che viene prima nel libro: può essere un salto indietro voluto, quindi è segnalata una volta, dove comincia. «Marzo 1628» e «7 marzo 1628» non sono in contrasto. Le scene senza data non contano.
+  Per le **date** Dante guarda tre cose. Una data che non esiste, come il 31 febbraio o un mese che il calendario del romanzo non ha. Una scena o una scheda che finisce prima di cominciare, quando una linea del tempo indica quale proprietà è la fine (capitolo 13). Una scena con una data precedente a quella della scena datata che viene prima nel libro: Dante non sa se il salto è voluto, quindi segnala anche i flashback, una volta, dove cominciano, e il ritorno al presente dopo un flashforward: in quei casi non c'è niente da correggere. «Marzo 1628» e «7 marzo 1628» non sono in contrasto. Le scene senza data non contano.
 - **Stile**: qualche numero su come è scritto il testo, per trovare i passi da rileggere: la lunghezza media delle frasi, le **frasi lunghe** (più di 40 parole), gli **avverbi** in -mente e i più usati, la parte di testo in **dialogo** e le **ripetizioni vicine**, cioè la stessa parola usata di nuovo entro 30 parole. Sotto ci sono le ripetizioni più vicine e le frasi più lunghe, con la scena: un clic apre la scena proprio in quel punto e seleziona il passo, dalla prima alla seconda volta che compare la parola ripetuta, o la frase lunga intera. Per una ripetizione si apre anche la barra di ricerca con la parola, così Invio passa alle altre volte in cui compare. Sono stime fatte sulle sole parole, non regole. Le soglie (frase lunga oltre 40 parole, ripetizione entro 30 parole) e la velocità di lettura (230 parole al minuto) si cambiano per ogni romanzo in **Impostazioni** > **Misure e obiettivi** > **Statistiche sullo stile**; in `dante.yaml` sono sotto `style`.
 
   *Esempio:* nel progetto di esempio la frase più lunga è nello *Scartafaccio* e supera le 130 parole: Manzoni imita lo stile del Seicento. Una ripetizione voluta, come «zitto, zitto» o «sempre e sempre», non viene contata.

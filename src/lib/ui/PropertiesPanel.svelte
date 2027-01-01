@@ -43,6 +43,7 @@
   /** What the template of new scenes holds: the properties every scene is offered. */
   let offeredProperties = $state<Properties>({});
   let adding = $state(false);
+  let sorting = $state(false);
   /** The essential view shows status, synopsis and length; the rest after a click. */
   let everything = $state(false);
   const short = $derived(app.settings.essential && !everything);
@@ -260,6 +261,7 @@
 
     <PanelSection id="properties" title={t("panel.properties")}>
       {#snippet actions()}
+        {#if !short && shownEntries.length + shownOffered.length > 1}<button class="plus" aria-expanded={sorting} title={t("property.sortTip")} onclick={() => (sorting = !sorting)}>{t("property.sort")}</button>{/if}
         {#if !short}<button class="plus" aria-expanded={adding} title={t("panel.newPropertyTip")} aria-label={t("panel.newProperty")} onclick={() => (adding = !adding)}
           >+ {t("panel.newProperty")}</button
         >{/if}
@@ -270,7 +272,7 @@
       {#if shownEntries.length === 0 && shownOffered.length === 0 && !adding}
         <p class="muted">{t("panel.noProperties")}</p>
       {/if}
-      <PropertyRows project={p.project} entries={shownEntries} offered={shownOffered} from={propertiesPath(node.path)} onUpdate={update} onChanged={p.onChanged} onError={(m) => (error = m)} />
+      <PropertyRows project={p.project} entries={shownEntries} offered={shownOffered} sorting={sorting && !short} onSorted={() => (sorting = false)} from={propertiesPath(node.path)} onUpdate={update} onChanged={p.onChanged} onError={(m) => (error = m)} />
     </PanelSection>
     {#if error}<p class="error"><ErrorText text={error} /></p>{/if}
   {/if}

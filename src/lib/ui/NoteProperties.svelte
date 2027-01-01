@@ -21,6 +21,7 @@
 
   let properties = $state<Properties>({});
   let adding = $state(false);
+  let sorting = $state(false);
   let error = $state("");
   const isNote = $derived(p.path.toLowerCase().endsWith(".md"));
 
@@ -62,6 +63,9 @@
 <section>
   <div class="heading">
     <h3>{t("panel.properties")}</h3>
+    {#if isNote && entries.length > 1}
+      <button class="plus" aria-expanded={sorting} title={t("property.sortTip")} onclick={() => (sorting = !sorting)}>{t("property.sort")}</button>
+    {/if}
     {#if isNote}
       <button class="plus" aria-expanded={adding} title={t("panel.newPropertyTip")} aria-label={t("panel.newProperty")} onclick={() => (adding = !adding)}>+ {t("panel.newProperty")}</button>
     {/if}
@@ -115,7 +119,7 @@
     {#if entries.length === 0 && missing.length === 0}
       <p class="muted">{t("panel.noProperties")}</p>
     {/if}
-    <PropertyRows project={p.project} {entries} from={p.path} onUpdate={update} onChanged={p.onChanged} onError={(m) => (error = m)} />
+    <PropertyRows project={p.project} {entries} {sorting} onSorted={() => (sorting = false)} from={p.path} onUpdate={update} onChanged={p.onChanged} onError={(m) => (error = m)} />
     {#if missing.length}
       <div class="suggested">
         {#each missing as key (key)}

@@ -43,8 +43,10 @@
   import { calendarOf } from "$lib/core/calendar";
   import { coerce, propertyDef } from "$lib/core/properties";
   import { readableLinks } from "$lib/core/wikilinks";
+  import { ageProperties } from "$lib/core/ages";
   import { outlineProperty } from "$lib/core/moments";
   import StructureView from "./StructureView.svelte";
+  import AgeGrid from "./AgeGrid.svelte";
   import PresenceGrid from "./PresenceGrid.svelte";
   import RelationGraph from "./RelationGraph.svelte";
   import { relationNames } from "$lib/core/relations";
@@ -67,7 +69,7 @@
   let p: Props = $props();
   const nav = navigator();
 
-  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶", presence: "▚", graph: "⚭", structure: "△" };
+  const ICONS: Record<ViewKind, string> = { table: "▦", list: "☰", cards: "▤", kanban: "▥", timeline: "⟶", presence: "▚", ages: "◔", graph: "⚭", structure: "△" };
 
   const views = $derived.by(() => {
     void p.rev;
@@ -511,9 +513,9 @@
   /** Shows the view another way; presences and ties are of cards, never of scenes. */
   function show(kind: ViewKind) {
     if (kind === "structure") return save({ type: kind, items: "scene", group_by: outlineProperty(p.project.settings) });
-    const cards = kind === "presence" || kind === "graph";
+    const cards = kind === "presence" || kind === "graph" || kind === "ages";
     if (!cards || !["scene", "chapter"].includes(spec.items)) return save({ type: kind });
-    return save({ ...viewTemplate(kind as "presence" | "graph", p.project.settings, projectStatus(p.project.settings)) });
+    return save({ ...viewTemplate(kind as "presence" | "graph" | "ages", p.project.settings, projectStatus(p.project.settings)) });
   }
 
   const count = (n: number) => (n === 1 ? t("views.countOne") : t("views.count", { count: n }));
@@ -600,7 +602,7 @@
 
       {#if settingsOpen && !p.embedded}
         <div class="settings">
-          <ViewSettings {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} ties={index && spec.type === "graph" ? relationNames(rows.map((r) => r.path), index) : []} lists={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "list" && d.values.length).map(([n]) => n)} parts={p.project.settings.structure.parts} books={series ? booksOf(p.project.manuscript).map((b) => b.title) : []} />
+          <ViewSettings dates={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "date").map(([n]) => n)} usual={ageProperties(p.project.settings)} {spec} {choices} {fields} {typeIds} folders={p.project.folders} {label} {itemsLabel} {valuesOf} {save} ties={index && spec.type === "graph" ? relationNames(rows.map((r) => r.path), index) : []} lists={Object.entries(p.project.settings.properties).filter(([, d]) => d.kind === "list" && d.values.length).map(([n]) => n)} parts={p.project.settings.structure.parts} books={series ? booksOf(p.project.manuscript).map((b) => b.title) : []} />
           <p class="remove"><button class="danger" onclick={remove}>{t("views.deleteThis")}</button></p>
         </div>
       {/if}
@@ -618,8 +620,10 @@
           <p class="muted">{t("views.empty")}</p>
         {:else if spec.type === "presence"}
           <PresenceGrid {spec} {rows} project={p.project} {index} onInspect={inspect} />
+        {:else if spec.type === "ages"}
+          <AgeGrid {spec} {rows} project={p.project} {index} onInspect={inspect} onError={fail} onReload={p.onReload} />
         {:else if spec.type === "graph"}
-          <RelationGraph {spec} {rows} project={p.project} {index} onInspect={inspect} {save} />
+          <RelationGraph {spec} {rows} project={p.project} {index} onInspect={inspect} {save} onReload={p.onReload} onError={fail} />
         {:else if spec.type === "table"}
           <table class:fixed={tableWidth > 0} style:width={tableWidth ? `${tableWidth}px` : undefined}>
             <thead>

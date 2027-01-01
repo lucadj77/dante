@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "./Icon.svelte";
   import TypeIcon from "./TypeIcon.svelte";
   import ErrorText from "./ErrorText.svelte";
   import { failure } from "$lib/ui/errors";
@@ -383,7 +384,6 @@
       <input bind:value={newTypeName} placeholder={t("codex.newTypeName")} aria-label={t("codex.newTypeName")} />
       <button type="submit" disabled={!newTypeName.trim()}>{t("codex.addType")}</button>
     </form>
-    {#if p.onFindNames}<button type="button" class="find-names" onclick={p.onFindNames}>{t("names.title")}…</button>{/if}
     <p class="hint">{t("codex.typesHint")}</p>
   </aside>
   {/if}
@@ -496,6 +496,7 @@
         <div class="type-tools">
           <button title={t("tip.editTemplate")} onclick={() => editTemplate(selectedType!)}>{t("codex.editTemplate")}</button>
           <button title={t("tip.editType")} onclick={() => (editing = { id: selectedType!, draft: structuredClone($state.snapshot(type)) })}>{t("codex.editType")}</button>
+          {#if p.onFindNames}<button type="button" class="names" title={t("names.buttonTip")} onclick={p.onFindNames}><Icon name="search" /> {t("names.button")}</button>{/if}
         </div>
       {/if}
       {#if editing && editing.id === selectedType}
@@ -582,10 +583,6 @@
 {/if}
 
 <style>
-  .find-names {
-    margin: 0 8px 10px;
-    font-size: 13px;
-  }
   .codex {
     position: relative;
     display: grid;
@@ -701,6 +698,12 @@
   }
   .type-tools button {
     font-size: 12px;
+  }
+  .type-tools .names {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
   }
   .type-form {
     display: grid;

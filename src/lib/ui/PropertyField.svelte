@@ -21,6 +21,8 @@
   let p: Props = $props();
 
   const nav = navigator();
+  /** The field for the time is open though the date has none yet. */
+  let timing = $state(false);
   const calendar = $derived(nav?.calendar?.() ?? null);
   const issue = $derived(p.def ? problem(p.value, p.def, calendar) : null);
   const text = $derived(displayValue(p.value));
@@ -88,16 +90,37 @@
   {:else if p.def?.kind === "date" && !issue}
     <!-- Saved when the field is left: while a date is typed, the browser already reports
          partial ones such as year 2 or 20, which would be written and reload the field. -->
-    <input
-      type="date"
-      aria-label={p.name}
-      value={text}
-      onkeydown={blurOnEnter}
-      onblur={(e) => {
-        const v = e.currentTarget.value;
-        if (v !== text) p.onChange(v);
-      }}
-    />
+    <div class="moment">
+      <input
+        type="date"
+        aria-label={p.name}
+        value={text.slice(0, 10)}
+        onkeydown={blurOnEnter}
+        onblur={(e) => {
+          const v = e.currentTarget.value;
+          if (v !== text.slice(0, 10)) p.onChange(v ? v + text.slice(10) : "");
+        }}
+      />
+      {#if text}
+        {#if text.length > 10 || timing}
+          <!-- svelte-ignore a11y_autofocus -->
+          <input
+            type="time"
+            aria-label={t("calendar.timeOf", { name: p.name })}
+            autofocus={timing}
+            value={text.slice(11)}
+            onkeydown={blurOnEnter}
+            onblur={(e) => {
+              const v = e.currentTarget.value.slice(0, 5);
+              timing = false;
+              if (v !== text.slice(11)) p.onChange(text.slice(0, 10) + (v ? ` ${v}` : ""));
+            }}
+          />
+        {:else}
+          <button type="button" class="add-time" title={t("calendar.timeTip")} onclick={() => (timing = true)}>+ {t("calendar.time")}</button>
+        {/if}
+      {/if}
+    </div>
   {:else if p.def?.kind === "text" && p.def.values.length}
     <select aria-label={p.name} value={text} onchange={(e) => p.onChange((e.currentTarget as HTMLSelectElement).value)}>
       <option value="">–</option>
@@ -142,6 +165,25 @@
     min-width: 0;
     display: grid;
     gap: 2px;
+  }
+  .moment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .moment input[type="date"] {
+    flex: 1 1 120px;
+    width: auto;
+  }
+  .moment input[type="time"] {
+    flex: 0 1 100px;
+    width: auto;
+  }
+  .add-time {
+    font-size: 12px;
+    padding: 2px 8px;
+    color: var(--text-muted);
   }
   input:not([type="checkbox"]),
   select {

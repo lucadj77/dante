@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { coerce, emptyValue, parsePropertyDefs, problem, propertyDef, withDef } from "../properties";
-import { parseSettings, serializeSettings } from "../settings";
+import { coerce, emptyValue, inOrder, mergeOrder, parsePropertyDefs, problem, propertyDef, withDef } from "../properties";
+import { defaultSettings, parseSettings, serializeSettings } from "../settings";
 
 describe("property definitions", () => {
   it("reads definitions, short and long", () => {
@@ -46,5 +46,20 @@ describe("property definitions", () => {
     expect(again.properties.age).toEqual({ kind: "number", values: [], note_type: "" });
     // A project written before definitions existed has none.
     expect(parseSettings("title: T\n").properties).toEqual({});
+  });
+});
+
+describe("the order of the properties", () => {
+  it("puts those on screen in order without moving those of other notes", () => {
+    expect(inOrder(["luogo", "pov", "stato", "Data"], (n) => n, ["data", "stato"])).toEqual(["Data", "stato", "luogo", "pov"]);
+    expect(mergeOrder([], ["b", "a"])).toEqual(["b", "a"]);
+    expect(mergeOrder(["a", "ruolo", "b"], ["b", "a", "c"])).toEqual(["b", "ruolo", "a", "c"]);
+  });
+
+  it("is kept in dante.yaml until it is taken back", () => {
+    const settings = { ...defaultSettings(), property_order: ["stato", "pov"] };
+    const text = serializeSettings(settings, "");
+    expect(parseSettings(text).property_order).toEqual(["stato", "pov"]);
+    expect(serializeSettings({ ...settings, property_order: [] }, text)).not.toContain("property_order");
   });
 });

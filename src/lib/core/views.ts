@@ -1,5 +1,5 @@
 import { parse, stringify } from "yaml";
-import { addDays, calendarKey, daysBetween, readDate, writeDate, type CalendarSettings } from "./calendar";
+import { calendarKey, moveEnd, readDate, readTime, writeDate, type CalendarSettings } from "./calendar";
 import { outlineProperty } from "./moments";
 import { conflictOf } from "./conflicts";
 import type { Properties } from "./frontmatter";
@@ -13,7 +13,7 @@ import { textStats } from "./stats";
 
 /**
  * A view is a YAML file in the Views folder that lists notes as a table, a list, cards,
- * a kanban board, a timeline, a grid of who is in which scene, a graph of ties, or the moments of the story:
+ * a kanban board, a timeline, a grid of who is in which scene or how old they are there, a graph of ties, or the moments of the story:
  *
  *   type: kanban
  *   source: Manuscript
@@ -22,8 +22,8 @@ import { textStats } from "./stats";
  *   groups: [idea, draft, revised, done]
  *   fields: [pov, words]
  */
-export type ViewKind = "table" | "list" | "cards" | "kanban" | "timeline" | "presence" | "graph" | "structure";
-export const VIEW_KINDS: ViewKind[] = ["table", "list", "cards", "kanban", "timeline", "presence", "graph", "structure"];
+export type ViewKind = "table" | "list" | "cards" | "kanban" | "timeline" | "presence" | "ages" | "graph" | "structure";
+export const VIEW_KINDS: ViewKind[] = ["table", "list", "cards", "kanban", "timeline", "presence", "ages", "graph", "structure"];
 
 export interface ViewSpec {
   type: ViewKind;
@@ -54,6 +54,13 @@ export interface ViewSpec {
   level: PresenceLevel;
   /** The presences show how many times a card is named, not only where. */
   counts: boolean;
+  /** The properties with the dates of birth and death, for the ages; empty for the usual ones. */
+  birth: string;
+  death: string;
+  /** The ages follow the dates of the scenes instead of the book's order. */
+  by_date: boolean;
+  /** Only the ages of who is in the scene. */
+  only_present: boolean;
   /** Properties whose links the graph draws; none means all. */
   relations: string[];
   /** The graph draws the links in the text of the cards too. */
@@ -71,11 +78,11 @@ export const BOOK_FIELD = "book";
 export const VIEW_EXT = ".yaml";
 
 export function defaultView(type: ViewKind = "table"): ViewSpec {
-  return { type, source: [], book: "", items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, relations: [], text_links: true, places: {}, widths: {} };
+  return { type, source: [], book: "", items: "note", filter: {}, sort: "", group_by: "", groups: [], fields: [], date: "", end: "", synopsis: true, order: [], level: "chapter", counts: true, birth: "", death: "", by_date: false, only_present: false, relations: [], text_links: true, places: {}, widths: {} };
 }
 
-export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters" | "presence" | "graph" | "structure";
-export const VIEW_TEMPLATES: ViewTemplate[] = ["empty", "board", "characters", "timeline", "chapters", "presence", "graph", "structure"];
+export type ViewTemplate = "empty" | "board" | "characters" | "timeline" | "chapters" | "presence" | "ages" | "graph" | "structure";
+export const VIEW_TEMPLATES: ViewTemplate[] = ["empty", "board", "characters", "timeline", "chapters", "presence", "ages", "graph", "structure"];
 
 /**
  * A new view already set up for a common use, with the properties this novel has: the board
@@ -92,6 +99,7 @@ export function viewTemplate(
   if (template === "board") return { ...defaultView("kanban"), items: "scene", group_by: status.name, groups: [...status.values], fields: ["pov"] };
   const type = "character" in settings.types ? "character" : (Object.keys(settings.types)[0] ?? "note");
   if (template === "presence") return { ...defaultView("presence"), items: type };
+  if (template === "ages") return { ...defaultView("ages"), items: type };
   if (template === "structure") return { ...defaultView("structure"), items: "scene", group_by: outlineProperty({ properties: settings.properties, language }) };
   if (template === "graph") return { ...defaultView("graph"), items: type };
   if (template === "characters") {
@@ -149,6 +157,10 @@ export function parseView(yaml: string): ViewSpec {
   const level = text(raw.level).toLowerCase();
   if ((PRESENCE_LEVELS as readonly string[]).includes(level)) view.level = level as PresenceLevel;
   view.counts = raw.counts !== false;
+  view.birth = text(raw.birth);
+  view.death = text(raw.death);
+  view.by_date = raw.by_date === true;
+  view.only_present = raw.only_present === true;
   view.relations = list(raw.relations);
   view.text_links = raw.text_links !== false;
   if (raw.places && typeof raw.places === "object" && !Array.isArray(raw.places)) {
@@ -182,6 +194,10 @@ export function serializeView(view: ViewSpec): string {
   if (view.order.length) out.order = view.order;
   if (view.level !== "chapter") out.level = view.level;
   if (!view.counts) out.counts = false;
+  if (view.birth) out.birth = view.birth;
+  if (view.death) out.death = view.death;
+  if (view.by_date) out.by_date = true;
+  if (view.only_present) out.only_present = true;
   if (view.relations.length) out.relations = view.relations;
   if (!view.text_links) out.text_links = false;
   if (Object.keys(view.places).length) out.places = view.places;
@@ -442,12 +458,13 @@ export interface Moment {
  */
 export function dateKey(value: string, calendar: CalendarSettings | null = null): string | null {
   if (calendar) return calendarKey(value, calendar);
-  const m = /^(-?\d{1,6})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:[T ].*)?$/.exec(value.trim());
+  const m = /^(-?\d{1,6})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:[T ](.*))?$/.exec(value.trim());
   if (!m) return null;
+  const time = m[3] && m[4] ? readTime(m[4].slice(0, 5), { hours: 24, minutes: 60 }) : null;
   const year = Number(m[1]);
   // Negative years sort before the others, the oldest first.
   const y = year < 0 ? `0${String(999999 + year).padStart(6, "0")}` : `1${String(year).padStart(6, "0")}`;
-  return `${y}-${(m[2] ?? "0").padStart(2, "0")}-${(m[3] ?? "0").padStart(2, "0")}`;
+  return `${y}-${(m[2] ?? "0").padStart(2, "0")}-${(m[3] ?? "0").padStart(2, "0")}${time === null ? "" : `-${String(time + 1).padStart(6, "0")}`}`;
 }
 
 /** Rows in the order of their dates, together when they share one; undated ones apart. */
@@ -488,14 +505,18 @@ export function moveBefore(paths: string[], path: string, before: string | null,
 export function shiftEnd(start: string, end: string, newStart: string, calendar: CalendarSettings | null = null): string {
   if (calendar) {
     const [from, to, at] = [start, end, newStart].map((d) => readDate(d, calendar));
-    const length = from && to && at ? daysBetween(from, to, calendar) : null;
-    const moved = length === null ? null : addDays(at!, length, calendar);
+    const moved = from && to && at ? moveEnd(from, to, at, calendar) : null;
     return moved ? writeDate(moved, calendar) : end;
   }
-  const day = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : null);
-  const [a, b, c] = [day(start), day(end), day(newStart)];
-  if (a === null || b === null || c === null) return end;
-  return new Date(b + (c - a)).toISOString().slice(0, 10);
+  const FULL = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?$/;
+  if (![start, end, newStart].every((d) => FULL.test(d))) return end;
+  // Hours count only when all three dates have them; otherwise the end keeps its own.
+  const timed = [start, end, newStart].every((d) => d.length > 10);
+  const at = (d: string) => Date.parse(`${d.slice(0, 10)}T${timed ? d.slice(11) : "00:00"}:00Z`);
+  const moved = at(end) + at(newStart) - at(start);
+  if (Number.isNaN(moved)) return end;
+  const text = new Date(moved).toISOString();
+  return timed ? `${text.slice(0, 10)}${end[10]}${text.slice(11, 16)}` : text.slice(0, 10) + end.slice(10);
 }
 
 /** Properties used by the listed notes, for the choices of the view editor. */

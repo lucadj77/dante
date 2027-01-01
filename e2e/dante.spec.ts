@@ -702,13 +702,23 @@ test("proposes cards for the names of a text just imported", async ({ page }) =>
   const names = page.getByRole("dialog", { name: "Trova nomi nel testo" });
   await expect(names).toContainText("Tonio Riva");
   await names.getByRole("button", { name: "Compila con le proposte" }).click();
-  await names.getByLabel("Che cosa fare di «Malgrate»").selectOption({ label: "Luogo" });
-  await names.getByLabel("Che cosa fare di «Gervaso»").selectOption("ignore");
+  await names.getByLabel("Tipo della scheda «Malgrate»").selectOption({ label: "Luogo" });
+  // Gervaso is another name of a card there is already, found by typing part of it.
+  await names.getByRole("group", { name: "Che cosa fare di «Gervaso»" }).getByRole("button", { name: "Altro nome di…" }).click();
+  const field = names.getByRole("combobox", { name: "Scheda di «Gervaso»" });
+  await field.fill("abbon");
+  await expect(names.getByRole("option").first()).toContainText("Don Abbondio");
+  await field.press("Enter");
+  await expect(names.getByRole("listitem", { name: "Gervaso" })).toContainText("Don Abbondio");
   await names.getByRole("button", { name: /^Applica le scelte/ }).click();
-  await expect(names.getByRole("status")).toContainText("Schede create: 3");
+  await expect(names.getByRole("status")).toContainText("Schede create: 3 · altri nomi aggiunti: 1");
   await expect(names.getByRole("listitem")).toHaveCount(0);
   await names.getByRole("button", { name: "Chiudi" }).click();
   await page.locator('nav button[data-section="codex"]').click();
+  // The search of names is a button of the Bible, in sight.
+  await page.getByRole("button", { name: "Nomi senza scheda" }).click();
+  await expect(names).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Tonio Riva" }).click();
   // The shorter form found in the text is among the card's other names.
   await expect(page.locator(".codex")).toContainText("Tonio");
@@ -822,4 +832,92 @@ test("brings a novel from another project into a series, merging a character the
   await expect(page.getByRole("tree").locator(".row.book")).toHaveText([/Il lago/, /Il ritorno/]);
   await page.getByRole("tree").locator('.row.scene[data-path*="Il ritorno"]').click();
   await expect(page.locator(".cm-content").first()).toContainText("Anna torna al lago.");
+});
+
+test("gives up a story outline after taking it", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="views"]').click();
+  await page.getByRole("button", { name: "+ Nuova vista" }).click();
+  await page.getByRole("textbox", { name: "Nome della nuova vista" }).fill("Momenti");
+  await page.getByRole("combobox", { name: "Da che cosa partire" }).selectOption("structure");
+  await page.getByRole("button", { name: "Crea", exact: true }).click();
+  await page.getByRole("button", { name: "Usa questo modello" }).click();
+  await page.getByLabel("Scena per «Climax»").selectOption({ label: "La passeggiata" });
+  await page.getByRole("button", { name: "Togli il modello" }).click();
+  const dialog = page.getByRole("dialog", { name: "Togli il modello" });
+  await dialog.getByLabel("Toglili anche dalle scene").check();
+  await dialog.getByRole("button", { name: "Togli", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Usa questo modello" })).toBeVisible();
+  await page.getByRole("button", { name: "Usa questo modello" }).click();
+  await expect(page.getByRole("listitem", { name: "Climax" }).getByRole("button", { name: "La passeggiata", exact: true })).toHaveCount(0);
+});
+
+test("shows in the tree the scene on screen, opening its chapter", async ({ page }) => {
+  await openSample(page);
+  const row = page.getByRole("tree").locator(".row.scene", { hasText: "L’incontro" });
+  await row.click();
+  await page.getByRole("button", { name: "Comprimi tutto" }).click();
+  await expect(row).toHaveCount(0);
+  await page.getByRole("button", { name: "Mostra nell'albero la scena aperta" }).click();
+  await expect(row).toBeInViewport();
+  await expect(row).toHaveClass(/selected/);
+});
+
+test("puts the properties in the order chosen, in every scene", async ({ page }) => {
+  await openSample(page);
+  const names = page.locator(".prop .name");
+  await page.getByRole("tree").locator(".row.scene", { hasText: "La passeggiata" }).click();
+  await expect(names.nth(1)).toBeVisible();
+  const last = (await names.allInnerTexts()).at(-1)!;
+  await page.getByRole("button", { name: "Ordina", exact: true }).click();
+  const up = page.getByRole("button", { name: `Sposta su «${last}»` });
+  while (await up.isEnabled()) {
+    await up.click();
+    await page.waitForTimeout(150);
+  }
+  await page.getByRole("button", { name: "Fine", exact: true }).click();
+  await expect(names.first()).toHaveText(last);
+  await page.getByRole("tree").locator(".row.scene", { hasText: "L’incontro" }).click();
+  await expect(names.first()).toHaveText(last);
+});
+
+test("draws a new relationship and counts the ages of the characters", async ({ page }) => {
+  await openSample(page);
+  await page.locator('nav button[data-section="views"]').click();
+  const create = async (name: string, from: string) => {
+    await page.getByRole("button", { name: "+ Nuova vista" }).click();
+    await page.getByRole("textbox", { name: "Nome della nuova vista" }).fill(name);
+    await page.getByRole("combobox", { name: "Da che cosa partire" }).selectOption(from);
+    await page.getByRole("button", { name: "Crea", exact: true }).click();
+  };
+  await create("Legami", "graph");
+  await page.getByRole("button", { name: "+ Nuova relazione" }).click();
+  const form = page.getByRole("form", { name: "Nuova relazione" });
+  await form.getByRole("combobox", { name: "Da quale scheda" }).fill("perp");
+  await page.keyboard.press("Enter");
+  await form.getByLabel("Relazione", { exact: true }).fill("sgrida");
+  await form.getByRole("combobox", { name: "A quale scheda" }).fill("abbondio");
+  await page.keyboard.press("Enter");
+  await form.getByRole("button", { name: "Aggiungi", exact: true }).click();
+  await expect(page.locator("svg .tie", { hasText: "sgrida" })).toHaveCount(1);
+
+  await create("Anni", "ages");
+  await page.getByRole("button", { name: "Prepara le proprietà" }).click();
+  await page.locator('nav button[data-section="codex"]').click();
+  await page.getByRole("button", { name: "Perpetua" }).first().click();
+  await page.getByRole("button", { name: "+ nascita" }).click();
+  await page.locator('.prop input[type="date"]').first().fill("1580-03-01");
+  await page.keyboard.press("Enter");
+  await page.locator('nav button[data-section="manuscript"]').click();
+  await page.getByRole("tree").locator(".row.scene", { hasText: "La passeggiata" }).click();
+  await page.getByLabel("data", { exact: true }).fill("1628-11-07");
+  await page.keyboard.press("Enter");
+  // A date can have its time too.
+  await page.getByRole("button", { name: "+ Ora" }).click();
+  await page.getByLabel("Ora di «data»").fill("17:30");
+  await page.keyboard.press("Enter");
+  await page.locator('nav button[data-section="views"]').click();
+  await page.getByRole("button", { name: "Anni", exact: true }).first().click();
+  await expect(page.getByRole("row", { name: /La passeggiata/ })).toContainText("1628-11-07 17:30");
+  await expect(page.getByRole("img", { name: /Perpetua · La passeggiata: 48 anni/ })).toBeVisible();
 });

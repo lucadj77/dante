@@ -283,7 +283,7 @@ Open **Settings**: in the list on the left, under **Dante on this computer**, ar
 - **From the start screen**: the **Settings** button, below the choices for opening a novel, opens Dante's settings on this computer with no novel open.
 - **Interface size**: enlarges or shrinks the whole window of Dante, from 80% to 200%: menus, tree, panels, buttons, windows and their text. It is useful if your sight is poor or you work on a very large screen. The text in the editor grows by the same measure, besides its **Font size** (which stays separate and also changes with Cmd/Ctrl + and −).
 - **The text in the editor** (the page with this name):
-  - **Editor font**: six ready choices (the last is **OpenDyslexic**, a typeface drawn for readers with dyslexia, with letters heavier at the bottom: it comes inside Dante and needs no installing), or **Another installed font…**, which lists the book fonts present on the computer and with **Other…** accepts the name of any installed font.
+  - **Editor font**: six ready choices (the last, **OpenDyslexic**, comes inside Dante and needs no installing), or **Another installed font…**, which lists the book fonts present on the computer and with **Other…** accepts the name of any installed font.
   - **Font size** and **Line width** (in characters).
   - **Line spacing**: the space between the lines of a paragraph, from 1.4 to 2.4; 1.7 is the usual one.
   - **Space between paragraphs**: an empty line, half a line or a little. In the file an empty line stays between two paragraphs all the same: only how tall it is on screen changes.
@@ -402,6 +402,7 @@ A scene that ended up outside any chapter is marked in the tree as **outside cha
 - **Status in the tree**: beside each scene a coloured dot says how far along it is, according to the property **status** (chapter 11): grey for idea, orange for draft, blue for revised, green for done. Moving the mouse over the dot shows "Stage: draft" (or the value the scene has). A value that is not among the expected ones has an empty circle.
 - **Colouring the tree by another property**: in **Settings** > **Scenes and properties** > **Scene tree** choose which property decides the colour of the dot, for example **pov** to see at a glance whose point of view each scene has. Each value has its own colour (up to eight, then the colours repeat) and moving the mouse over the dot shows, for example, "Pov: Renzo". The scenes without that property have no dot. To go back to the status choose **the stage of work** again.
 - **Lengths in the tree**: on the right of every scene, chapter and part is its length, in words or characters by the novel's unit; a chapter's is the sum of its scenes. They are hidden and brought back with **More** > **Lengths in the tree** in the bar above the text.
+- **Finding the open scene in the tree**: the target button at the top of the tree, next to those that open and close the chapters, opens the chapter of the scene you are reading in the editor and scrolls to it.
 
   *Try it:* in the sample project choose **pov**: the scenes of different characters take different colours.
 - **Word or character goals**: you can give a scene or a chapter a **Word goal** (or a **Character goal**, if the project measures in characters) in the Properties panel. The tree then shows a small bar to the right of the name, which turns green when the goal is reached; moving the mouse over it shows the words written and those to reach.
@@ -459,6 +460,8 @@ The panel is divided into sections: the scene (title, file name, synopsis, goal)
 - **For every scene**: the property enters the template of new scenes and appears, empty, in every scene, with the label **every scene**. It is written in the file of a scene only when you give it a value, so the other scenes stay as they are.
 - **Changing a property**: the small box with the symbol before the name (**T**, **#**, **↗**…) is a button. Moving the mouse over it shows the type; a click opens the definition: type, allowed values, name and, if it is the property that colours the dots of the tree, their colours. You can choose whether it is a text, a number, a date, a checkbox, a list or a link to a note. For a text or a list you can give the allowed values: a drop-down menu will appear. From then on the property works that way in all the notes of the project.
 - **Renaming a property in the whole novel**: in the definition, write the new name in **Name in the whole novel** and press **Rename**. Dante changes the name in all the scenes and notes, in the tables and boards and in the settings. If a note already has a property with the new name, there the two stay separate and Dante tells you. The status and the properties that Dante reads by name (title, synopsis, goal, type, aliases) cannot be renamed.
+- **Reordering the properties**: press **Reorder** beside the title of the **Properties** section, then drag the properties or use the arrows; **Alphabetical** sorts them for you, **As in the file** goes back to the order they are written in. Finish with **Done**. The order holds for all the scenes and cards of the novel, and the files do not change. With more than eight properties there is also a search field above the list.
+- **Time of day**: beside a date, **+ Time** adds the hour. Two scenes of the same day are then sorted by time as well.
 - **Colours of the dots**: opening the definition of the property that colours the dots of the tree (the status, or the one chosen in Settings), under **Colours of the dot in the tree** you see each value with its colour. A click on the small square of the colour changes it; **Usual colour** goes back to the one before.
 
   <img src="img/en/tipo-proprieta.png" width="280" alt="The box that opens by clicking the symbol T beside «stato»: type Text, allowed values idea, bozza, rivista, finita, and the colour of the dot for each value">
@@ -466,6 +469,8 @@ The panel is divided into sections: the scene (title, file name, synopsis, goal)
   *Example:* you want to note in which season each scene takes place. Press **+ New**, write "season", choose **Text** and **Every scene of the novel**, then **Add property**. Click the **T** beside the name and write "spring, summer, autumn, winter" in the allowed values. From then on, in every scene, "season" is a menu with those four values, and a view can group the scenes by season. If you later prefer to call it "period", you rename it from the same definition.
 
 - **Dates of an invented world**: if your story does not use our calendar, open **Settings** > **Calendar** and tick **This novel has a calendar of its own**. You start from our months, to rename: you can change their days, add and remove them, choose the **days of the week** and the **eras**. From then on every date property has the day, month, year and era of your calendar, and the timeline and sorting follow it.
+  - **The day**: how many **hours in a day** and **minutes in an hour**. The time of a date is optional.
+  - **Varying length**: the button beside a month says in which years it has another number of days, **every so many years** or **in given years**, separated by commas. February starts with the rule of our leap years. With 0 days the month is missing that year.
 
   *Example:* a year of ten months of 36 days, with the eras “BTE” (years count backwards) and “TE”. The coronation scene has the date “3 Brumaire 412 TE”, and on the timeline it comes after “20 Nivose 12 BTE”.
 
@@ -532,14 +537,20 @@ calendar:
   enabled: true
   months:
     - { name: Nivose, days: 30 }
-    - { name: Brumaire, days: 20 }
+    - name: Brumaire
+      days: 20
+      rules:
+        - { days: 21, every: 4, from: 4 }     # every 4 years, counting from year 4
+        - { days: 15, years: [412 TE] }       # in given years
   weekdays: [First, Middle, Rest]
+  hours: 20
+  minutes: 100
   eras:
     - { name: BTE, backwards: true, years: 0 }
     - { name: TE, backwards: false, years: 0 }
 ```
 
-Dates can also be written by hand in the file or in a cell: `3 Brumaire 412 TE`, `Brumaire 412`, `412 TE`, or in numbers `412-2-3` (year, month, day); Dante rewrites them in the first form. The day of the week is worked out: the first of the list is the one year 1 begins with. If you rename a month or an era, Dante changes its name in the dates of the notes too; if you remove a month or shorten it, dates that no longer exist stay as written and are marked. All years are the same length: there are no leap years, nor months that follow the moon. **lasts years** is needed only when several eras follow one another, to count days from one to the next. A novel has one calendar. Deadlines and writing goals always use ours.
+Dates can also be written by hand in the file or in a cell: `3 Brumaire 412 TE`, `3 Brumaire 412 TE, 14:30`, `Brumaire 412`, `412 TE`, or in numbers `412-2-3` (year, month, day); Dante rewrites them in the first form. The day of the week is worked out: the first of the list is the one year 1 begins with. If you rename a month or an era, Dante changes its name in the dates of the notes too; if you remove a month or shorten it, dates that no longer exist stay as written and are marked. If two exceptions of a month fall in the same year the lowest one counts; given years always win. With our calendar the time is written after the date: `1628-11-07 14:30`. **lasts years** is needed only when several eras follow one another, to count days from one to the next. A novel has one calendar. Deadlines and writing goals always use ours.
 
 The properties **for every scene** are those of the template of new scenes (`Templates/Scene.md`): the panel shows those a scene does not have yet. The colours chosen for the dots are in `dante.yaml`, by property and value:
 
@@ -561,7 +572,7 @@ Renaming a property rewrites only its name at the top of the files, leaving valu
 
   ![The Story Bible of the sample project: the types on the left, the cards of the characters in the middle](img/en/bibbia.png)
 - **Types of the Story Bible**: you can add new ones (for example "Creature") and, for each type, **Edit type** (name, icon, suggested properties; the default icons of Character, Place, Object, Event, Group and Plotline show as line drawings, an emoji you chose stays as it is) and **Edit template**, that is the text every new card starts from.
-- **Find names in the text…** (under the types of the Story Bible, or `> find names` in the search): Dante lists the names that come back at least three times in the manuscript and have no card yet, with how many times and a sample passage. For each you choose whether to make a **new card** of a type, add it as **another name** of a card there is, or mark that it is **not a name**: then it will not be proposed again. **Fill in the suggestions** completes the missing choices with the likeliest ones, for you to correct. Nothing changes until you press **Apply the choices**. After an import the window opens by itself, if there are names to propose.
+- **Names without a card** (a button at the top of the Story Bible, or `> find names` in the search): Dante lists the names that come back at least three times in the manuscript and have no card yet, with how many times and a sample passage. For each press one of three buttons: **New card**, and choose its type; **Another name of…**, and type the first letters of the card there is: Dante suggests it as you type, looking among the other names too; **Not a name**, and it will not be proposed again. **Fill in the suggestions** completes the missing choices with the likeliest ones, for you to correct. Nothing changes until you press **Apply the choices**. After an import the window opens by itself, if there are names to propose.
 
   *Example:* you have imported a novel from Word. Dante proposes "William Lucas" (12 times, also "William") and "Netherfield" (7 times). Choose **Character** for the first and **Place** for the second, press **Apply the choices**, and the two cards are made with the other names already among the aliases.
 - **Notes**: everything that is neither manuscript nor Story Bible, in two folders shown one below the other. **Research** is the archive for the notes, images, PDFs and web pages gathered for the novel; the **Laboratory** is the space for drafts, outlines and ideas. **New note** creates one in the Laboratory, **Add files…** copies files from the computer into Research; to move a note from one folder to the other drag it, or use the right click → **Move to…** or **Copy to…**, which take notes, files and folders to the Story Bible or to a precise point of the manuscript too (chapter 10). Images, PDFs and HTML open inside Dante, the other files with the default program. **Quick note** makes at once a note with date and time in the "Quick notes" folder of the Laboratory, for an idea not to lose: in the search write `> quick`, on a phone it is in the **More** menu of the bar at the bottom.
@@ -607,7 +618,7 @@ Renaming a property rewrites only its name at the top of the files, leaving valu
 
 A view shows scenes, chapters or cards of the Story Bible at a glance, as a **Table**, a **List**, **Cards**, a **Board**, a **Timeline**, **Presences**, a **Graph** or the **Structure**.
 
-1. In the section **Tables and boards** a new project already has a board of the scenes by status and a table of the scenes. In a project that has none, press **Create the starting views**; for another view press **New view** and give it a name. Under the name you can choose **what to start from**: a table to set up, the board of the scenes by status, the table of the characters, the timeline of the scenes, the cards of the chapters, the presences of the characters, the graph of relationships or the moments of the story; then you change it as you like from the view's settings.
+1. In the section **Tables and boards** a new project already has a board of the scenes by status and a table of the scenes. In a project that has none, press **Create the starting views**; for another view press **New view** and give it a name. Under the name you can choose **what to start from**: a table to set up, the board of the scenes by status, the table of the characters, the timeline of the scenes, the cards of the chapters, the presences of the characters, their ages in the scenes, the graph of relationships or the moments of the story; then you change it as you like from the view's settings.
 2. At the top choose how to show it (table, list, cards, board, timeline, presences, graph, structure).
 3. With **⚙ Settings** choose what to list (scenes, chapters and parts, all the notes or a type of the Story Bible), from which folders, with which conditions (**Only when**), how to sort, how to group and which fields to show. At the bottom is **Delete this view**.
 
@@ -625,13 +636,16 @@ The table **Scenes** lists chapter, status, point of view, date and length of ea
 
 *Example:* you want to see only the scenes told by Renzo. Open the table **Scenes**, press **⚙ Settings**, then **+ Add condition**, choose "pov" and write "Renzo". The three scenes of chapter 2 where the point of view is his are left.
 
-Three views look at the novel as a whole:
+Four views look at the novel as a whole:
 
 - **Presences**: the cards of the Story Bible in rows, the chapters in columns. Each coloured box says how many times that person, place or object is named; the colour is stronger where the name returns often. A dot means that the card is linked from a property, for example as the point of view, without ever being named. A click on a box opens the first scene with that name, a click on a title opens the chapter. In the view's **⚙ Settings** you choose which cards to show and whether the columns are scenes, chapters or parts.
+- **Ages**: the scenes in rows, the characters in columns, with how old each one is in that scene. It needs a date of birth on the cards, one of death if you like, and the date on the scenes: if the properties are missing, **Set up the properties** adds them, empty. The year alone is enough; the age may then have two numbers, such as "19–20". Who is in the scene stands out; "–" means before the birth, "†" after the death. In the **⚙ Settings** you choose the properties to use, whether to follow the book's order or the dates, and whether to show only who is in the scene. It works with a calendar of the novel too.
 - **Graph**: the cards as names joined by lines. A line is a link from one card to another: if it comes from a property, its name is on the line; if it comes from the text of the card, it is dashed. Drag a name to move it: it stays where you leave it. **Arrange again** lays everything out afresh. Moving over a name leaves only its ties in evidence.
 
-  *Example:* in Elizabeth's card add the property "loves" with the value `[[Mr. Darcy]]`, and in Lady Catherine's "opposes" with `[[Elizabeth Bennet]]`. Two lines appear in the graph, with "loves" and "opposes" written on them.
-- **Structure**: the moments of a story outline (**three acts**, **hero's journey**, **seven points**, **Save the Cat**) and the scenes that hold them. The first time you choose the outline, here or in **Settings** > **Structure**: its moments become the values of a property of the scenes, "beat". Then, for each moment, choose a scene from the menu, or give the moment from the scene's properties. The strip runs from the first to the last page of the novel: the coloured stretch is where that moment usually falls, the dot is where it falls in yours. It is red, with "early" or "late" beside it, when it is more than eight percentage points away.
+  To set it up: press **New view**, choose to start from the graph of relationships, then press **+ New relationship** and give the first card, the name of the relationship ("loves", "sister of") and the second card. The card fields complete themselves as you type. Dante writes the relationship in the first card, as a property: to change or remove it, open that card. In the view's **⚙ Settings** you choose which relationships to show and whether to count the links written in the text too.
+
+  *Example:* the same can be done from the cards. In Elizabeth's card add the property "loves" with the value `[[Mr. Darcy]]`, and in Lady Catherine's "opposes" with `[[Elizabeth Bennet]]`. Two lines appear in the graph, with "loves" and "opposes" written on them.
+- **Structure**: the moments of a story outline (**three acts**, **hero's journey**, **seven points**, **Save the Cat**) and the scenes that hold them. The first time you choose the outline, here or in **Settings** > **Structure**: its moments become the values of a property of the scenes, "beat". Then, for each moment, choose a scene from the menu, or give the moment from the scene's properties. The strip runs from the first to the last page of the novel: the coloured stretch is where that moment usually falls, the dot is where it falls in yours. **Remove the outline** (here or in Settings) takes it out of the novel; you choose whether to remove the moments already given to the scenes too, or to keep them and find them again if you go back to the same outline. It is red, with "early" or "late" beside it, when it is more than eight percentage points away.
 
 From the view you can also change the notes:
 
@@ -644,7 +658,7 @@ From the view you can also change the notes:
 Each view is a YAML file in the folder `Views/`, so it syncs with the project and can be written by hand:
 
 ```yaml
-type: kanban            # table, list, cards, kanban, timeline, presence, graph, structure
+type: kanban            # table, list, cards, kanban, timeline, presence, ages, graph, structure
 items: scene            # scene, chapter, note, or a type such as character
 source: Manuscript      # folders to take the notes from; empty = the whole project
 filter:
@@ -657,6 +671,10 @@ date: date              # timeline only: the property with the date
 end: until              # timeline only: end, optional
 level: scene            # presences only: scene, chapter or part
 counts: false           # presences only: boxes without a number
+birth: birth            # ages only: the property with the date of birth; empty = Dante finds it
+death: death            # ages only: the property with the date of death; empty = Dante finds it
+by_date: true           # ages only: scenes by their dates, not as in the book
+only_present: true      # ages only: only who is in the scene
 relations: [loves]      # graph only: the properties to show; empty = all
 text_links: false       # graph only: without the links in the text
 widths: {name: 320, pov: 140, lane: 260}   # widths in pixels chosen by dragging; lane = columns of the timeline
@@ -690,7 +708,7 @@ The section **Statistics** shows:
 - **Mentions**: how many times the scenes name each character, place or other card of the Story Bible, with the first and the last scene where it appears, and the cards never named.
 - **Most used words**: without articles, prepositions and other very common words.
 - **Checks before handing in**: a list of things to look at before sending the novel to someone. It shows only the lines that have something to say: empty scenes, scenes without a synopsis or without a status, comments and revisions still open, chapters more than twice as long or less than half as long as the others (in words or in characters, as the project measures), names of the Story Bible written another way (a capitalised word one letter away from a name, for example "Bennett" for "Bennet"), names that go missing for half the novel and then return, cards never named in the text, dates that do not add up and scenes set before the one that precedes them. A click on a line opens the scene, the chapter or the card. They are things to look at, not errors: a character may go missing on purpose.
-  For **dates** Dante looks at three things. A date that does not exist, such as 31 February or a month the novel's calendar has not. A scene or a card that ends before it starts, when a timeline says which property is the end (chapter 13). A scene with a date earlier than that of the dated scene that comes before it in the book: it may be a flashback on purpose, so it is told once, where it begins. "March 1628" and "7 March 1628" do not clash. Scenes without a date do not count.
+  For **dates** Dante looks at three things. A date that does not exist, such as 31 February or a month the novel's calendar has not. A scene or a card that ends before it starts, when a timeline says which property is the end (chapter 13). A scene with a date earlier than that of the dated scene that comes before it in the book: Dante cannot tell whether the jump is on purpose, so it points at flashbacks too, once, where they begin, and at the return to the present after a flashforward: in those cases there is nothing to correct. "March 1628" and "7 March 1628" do not clash. Scenes without a date do not count.
 - **Style**: a few numbers on how the text is written, to find the passages to read again: the average length of the sentences, the **long sentences** (more than 40 words), the **adverbs** in -ly and the most used ones, the share of text in **dialogue** and the **close repetitions**, that is the same word used again within 30 words. Below are the closest repetitions and the longest sentences, with the scene: a click opens the scene right at that point and selects the passage, from the first to the second time the repeated word appears, or the whole long sentence. For a repetition the search bar also opens with the word, so Enter goes to the other times it appears. They are estimates made on the words alone, not rules. The thresholds (a sentence is long above 40 words, a repetition comes back within 30 words) and the reading speed (230 words a minute) are changed for each novel in **Settings** > **Measures and goals** > **Statistics on style**; in `dante.yaml` they are under `style`.
 
   *Example:* in the sample project the longest sentence is in *Lo scartafaccio* and exceeds 130 words: Manzoni imitates the style of the seventeenth century. A repetition made on purpose, such as "hush, hush" or "always and always", is not counted.

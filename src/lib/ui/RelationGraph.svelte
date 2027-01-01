@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { NoteIndex } from "$lib/core/notes";
   import type { Project } from "$lib/core/project";
-  import { layout, relations, type Point } from "$lib/core/relations";
+  import { layout, relationNames, relations, type Point } from "$lib/core/relations";
   import type { ViewRow, ViewSpec } from "$lib/core/views";
   import { t } from "$lib/state.svelte";
   import { navigator } from "./navigation";
+  import NotePicker from "./NotePicker.svelte";
 
   // The cards of the Story Bible as names tied by lines: each line is a link from one card
   // to another, with the property it comes from written on it. A name can be dragged, and
@@ -17,6 +18,8 @@
     index: NoteIndex;
     onInspect: (row: ViewRow, e: MouseEvent) => void;
     save: (changes: Partial<ViewSpec>) => Promise<void>;
+    onReload: () => Promise<void>;
+    onError: (e: unknown) => void;
   }
   let p: Props = $props();
   const nav = navigator();
@@ -59,6 +62,26 @@
   const types = $derived([...new Set(cards.map((r) => r.type!))]);
   const hue = (type: string | null) => types.indexOf(type ?? "") % 6;
   const typeName = (id: string) => p.project.settings.types[id]?.name ?? id;
+
+  // A new tie, written as a link in a property of the first card.
+  let adding = $state(false);
+  let tie = $state({ from: "", name: "", to: "" });
+  const pick = $derived(cards.map((r) => ({ path: r.file ?? r.path, title: r.name, type: typeName(r.type!), aliases: p.index.notes.get(r.path)?.aliases ?? [] })));
+  const known = $derived(relationNames(paths, p.index));
+  const ready = $derived(!!tie.from && !!tie.to && tie.from !== tie.to && !!tie.name.trim());
+  async function add() {
+    if (!ready) return;
+    try {
+      await p.project.addRelation(tie.from, tie.name, tie.to);
+      // The view that shows only some ties shows the new one too.
+      const name = tie.name.trim();
+      if (p.spec.relations.length && !p.spec.relations.some((r) => r.toLowerCase() === name.toLowerCase())) await p.save({ relations: [...p.spec.relations, name] });
+      tie = { from: tie.from, name: "", to: "" };
+      await p.onReload();
+    } catch (e) {
+      p.onError(e);
+    }
+  }
 
   let svg = $state<SVGSVGElement | null>(null);
   function start(e: PointerEvent, row: ViewRow) {
@@ -103,8 +126,26 @@
 {:else}
   <div class="legend">
     {#each types as type (type)}<span><i class="h{hue(type)}"></i>{typeName(type)}</span>{/each}
+    <button type="button" aria-expanded={adding} onclick={() => (adding = !adding)}>+ {t("graph.add")}</button>
     {#if Object.keys(p.spec.places).length}<button type="button" onclick={() => p.save({ places: {} })}>{t("graph.arrange")}</button>{/if}
   </div>
+  {#if adding}
+    <form
+      class="tie-form"
+      aria-label={t("graph.add")}
+      onsubmit={(e) => {
+        e.preventDefault();
+        void add();
+      }}
+    >
+      <NotePicker cards={pick} value={tie.from} label={t("graph.from")} placeholder={t("graph.from")} onPick={(path) => (tie.from = path)} />
+      <input bind:value={tie.name} list="tie-names" aria-label={t("graph.name")} placeholder={t("graph.nameHint")} />
+      <datalist id="tie-names">{#each known as n (n)}<option value={n}></option>{/each}</datalist>
+      <NotePicker cards={pick.filter((c) => c.path !== tie.from)} value={tie.to} label={t("graph.to")} placeholder={t("graph.to")} onPick={(path) => (tie.to = path)} />
+      <button type="submit" class="primary" disabled={!ready}>{t("graph.addDo")}</button>
+      <p class="muted">{t("graph.addHint")}</p>
+    </form>
+  {/if}
   {#if !ties.length}
     <p class="muted">{t("graph.none")}</p>
   {/if}
@@ -152,6 +193,25 @@
 {/if}
 
 <style>
+  .tie-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+    max-width: 760px;
+    margin-bottom: 12px;
+    padding: 2px;
+  }
+  .tie-form p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+  }
+  @media (max-width: 600px) {
+    .tie-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .muted,
   .count {
     color: var(--text-muted);

@@ -9,6 +9,7 @@
   import { num, t } from "$lib/state.svelte";
   import { navigator } from "./navigation";
   import OutlinePicker from "./OutlinePicker.svelte";
+  import OutlineRemove from "./OutlineRemove.svelte";
 
   // The moments of the story against the scenes: which are there and where they fall, which
   // are missing. A scene is given to a moment here or from its properties.
@@ -25,13 +26,18 @@
   const nav = navigator();
 
   const property = $derived(p.spec.group_by || momentProperty(p.project.settings.language));
-  const def = $derived(propertyDef(p.project.settings.properties, property));
+  const def = $derived.by(() => {
+    // The project is not followed on its own: its settings are read again with the notes.
+    void p.index;
+    return propertyDef(p.project.settings.properties, property);
+  });
   const stats = $derived(manuscriptStats(viewRoot(p.spec, p.project.manuscript), p.index, p.project.settings));
   const rows = $derived(def?.values.length ? momentRows(stats, p.index, p.project.settings, property) : []);
   const covered = $derived(rows.filter((r) => r.scenes.length).length);
   const outline = $derived(def ? outlineOf(def.values, p.project.settings.language) : null);
   let changing = $state(false);
   let busy = $state(false);
+  let removing = $state(false);
 
   async function use(id: OutlineId) {
     busy = true;
@@ -73,6 +79,7 @@
   <p class="summary">
     {outline ? `${t(`outline.${outline}`)} · ` : ""}{t("outline.covered", { n: num(covered), total: num(rows.length) })}
     <button type="button" class="link" onclick={() => (changing = true)}>{t("outline.change")}</button>
+    <button type="button" class="link" onclick={() => (removing = true)}>{t("outline.drop")}</button>
   </p>
   <ol class="moments">
     {#each rows as r (r.name)}
@@ -119,6 +126,10 @@
       </li>
     {/each}
   </ol>
+{/if}
+
+{#if removing}
+  <OutlineRemove project={p.project} onDone={p.onReload} onClose={() => (removing = false)} />
 {/if}
 
 <style>
@@ -228,6 +239,9 @@
   .link {
     color: var(--accent);
     text-align: left;
+  }
+  .summary .link {
+    margin-left: 10px;
   }
   .x {
     padding: 0 4px;

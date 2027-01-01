@@ -2,7 +2,7 @@ import { parseDocument } from "yaml";
 import { COVER_PALETTES, COVER_TEMPLATES, hexColor, type CoverSettings } from "./cover";
 import { authorsOf } from "./export/files";
 import { parsePropertyDefs, serializePropertyDefs, type PropertyDef } from "./properties";
-import { emptyCalendar, parseCalendar, type CalendarSettings } from "./calendar";
+import { emptyCalendar, parseCalendar, serializeCalendar, type CalendarSettings } from "./calendar";
 import { defaultBoxTypes, type BoxType } from "./gamebook/boxes";
 
 export const SETTINGS_FILE = "dante.yaml";
@@ -366,6 +366,8 @@ export interface NovelSettings {
   dictionary: string[];
   /** Capitalised words of the text the writer said are not names to make cards of. */
   ignored_names: string[];
+  /** The order the properties are shown in, by name; the others follow as the file has them. */
+  property_order: string[];
   folders: {
     codex: string;
     research: string;
@@ -649,6 +651,7 @@ export function defaultSettings(language = "en"): NovelSettings {
     authors: [],
     dictionary: [],
     ignored_names: [],
+    property_order: [],
     language,
     folders: defaultFolders(language),
     types: defaultTypes(language),
@@ -823,6 +826,8 @@ export function parseSettings(text: string): NovelSettings {
   const words = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter((w): w is string => typeof w === "string").map((w) => w.trim()).filter(Boolean))] : []);
   settings.dictionary = words(isObject(raw) ? raw.dictionary : undefined);
   settings.ignored_names = words(isObject(raw) ? raw.ignored_names : undefined);
+  const order = isObject(raw) && Array.isArray(raw.property_order) ? raw.property_order : [];
+  settings.property_order = [...new Set(order.map((n) => String(n ?? "").trim()).filter(Boolean))];
   // Files written before chapterBreak existed said only whether chapters start a new page.
   const docx = isObject(raw) && isObject(raw.export) && isObject(raw.export.docx) ? raw.export.docx : {};
   if (docx.chapterBreak === undefined && docx.chapterNewPage === false) settings.export.docx.chapterBreak = "blankLine";
@@ -884,7 +889,7 @@ export function serializeSettings(settings: NovelSettings, previous = ""): strin
     // A calendar is in the file once it has been made, and is written whole.
     if (path.length === 1 && path[0] === "calendar") {
       const calendar = value as CalendarSettings;
-      if (calendar.enabled || calendar.months.length || calendar.weekdays.length || calendar.eras.length) doc.setIn(path, doc.createNode(calendar));
+      if (calendar.enabled || calendar.months.length || calendar.weekdays.length || calendar.eras.length) doc.setIn(path, doc.createNode(serializeCalendar(calendar)));
       else doc.deleteIn(path);
       return;
     }
@@ -902,7 +907,7 @@ export function serializeSettings(settings: NovelSettings, previous = ""): strin
       return;
     }
     // The novel's own words leave the file with the last of them.
-    if (path.length === 1 && (path[0] === "dictionary" || path[0] === "ignored_names")) {
+    if (path.length === 1 && (path[0] === "dictionary" || path[0] === "ignored_names" || path[0] === "property_order")) {
       if ((value as string[]).length) doc.setIn(path, doc.createNode(value));
       else doc.deleteIn(path);
       return;

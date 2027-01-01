@@ -42,6 +42,20 @@ describe("story outlines", () => {
     expect(rows).toHaveLength(8);
   });
 
+  it("gives up the outline, keeping the moments of the scenes or not", async () => {
+    const text = "---\nmomento: [Climax]\npov: Renzo\n---\nTesto.\n";
+    const project = await Project.open(new MemoryFs({ "dante.yaml": "language: it\n", "Manoscritto/010 Uno/010 A.md": text, "Manoscritto/010 Uno/020 B.md": "Testo.\n" }));
+    await project.useOutline("acts");
+    expect(await project.outlineScenes()).toBe(1);
+    await project.removeOutline(false);
+    expect(project.settings.properties).not.toHaveProperty("momento");
+    expect(await project.sceneProperties()).not.toHaveProperty("momento");
+    expect(await project.fs.readText("Manoscritto/010 Uno/010 A.md")).toBe(text);
+    await project.useOutline("hero");
+    await project.removeOutline(true);
+    expect(await project.properties("Manoscritto/010 Uno/010 A.md")).toEqual({ pov: "Renzo" });
+  });
+
   it("leaves alone a property the writer uses for something else", () => {
     const own = { kind: "text" as const, values: ["alba", "sera"], note_type: "" };
     expect(outlineProperty({ language: "it", properties: { momento: own } })).toBe("momento della storia");

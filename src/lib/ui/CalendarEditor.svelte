@@ -1,6 +1,7 @@
 <script lang="ts">
   import { addDays, startingCalendar, weekday, writeDate, type CalendarSettings } from "$lib/core/calendar";
   import { num, t } from "$lib/state.svelte";
+  import MonthRules from "./MonthRules.svelte";
   import ChipsInput from "./ChipsInput.svelte";
 
   // The novel's own calendar: months with their lengths, days of the week, eras.
@@ -19,6 +20,19 @@
   }
   const months = (list: CalendarSettings["months"]) => onChange({ ...calendar, months: list });
   const eras = (list: CalendarSettings["eras"]) => onChange({ ...calendar, eras: list });
+  /** The era's new name goes into the years that the months' rules name with it. */
+  function renameEra(i: number, name: string) {
+    const old = calendar.eras[i].name;
+    if (!name || name === old) return;
+    const rename = (y: string) => (y.toLowerCase().endsWith(` ${old.toLowerCase()}`) ? `${y.slice(0, -old.length)}${name}` : y);
+    onChange({
+      ...calendar,
+      eras: calendar.eras.map((x, j) => (j === i ? { ...x, name } : x)),
+      months: calendar.months.map((m) => (m.rules ? { ...m, rules: m.rules.map((r) => ({ ...r, years: r.years.map(rename) })) } : m)),
+    });
+  }
+  /** The month whose rules are open. */
+  let ruling = $state<number | null>(null);
   const swap = <T,>(list: T[], i: number) => list.map((x, j) => (j === i - 1 ? list[i] : j === i ? list[i - 1] : x));
   const total = $derived(calendar.months.reduce((n, m) => n + m.days, 0));
   /** Some dates written as Dante will write them. */
@@ -26,8 +40,12 @@
     if (!calendar.months.length) return [];
     const era = Math.max(0, calendar.eras.length - 1);
     const first = { era, year: 412, month: 1, day: 1 };
+    const noon = Math.floor(calendar.hours / 2) * calendar.minutes;
     return [0, 1, calendar.months[0].days, total - 1]
-      .map((n) => addDays(first, n, calendar))
+      .map((n, i) => {
+        const date = addDays(first, n, calendar);
+        return date && i === 1 ? { ...date, time: noon } : date;
+      })
       .filter((d) => d !== null)
       .map((d) => ({ text: writeDate(d, calendar), day: weekday(d, calendar) }));
   });
@@ -57,8 +75,12 @@
             onchange={(e) => months(calendar.months.map((x, j) => (j === i ? { ...x, days: whole(e.currentTarget.value, 1, 999, x.days) } : x)))}
           />
           <span class="unit">{t("calendar.days")}</span>
-          <button type="button" disabled={!i} aria-label={t("calendar.up", { name: m.name })} onclick={() => months(swap(calendar.months, i))}>↑</button>
-          <button type="button" disabled={calendar.months.length === 1} aria-label={t("calendar.remove", { name: m.name })} onclick={() => months(calendar.months.filter((_, j) => j !== i))}>×</button>
+          <button type="button" class="vary" aria-expanded={ruling === i} title={t("calendar.varyTip")} onclick={() => (ruling = ruling === i ? null : i)}>{m.rules?.length ? t("calendar.varies", { n: m.rules.length }) : t("calendar.vary")}</button>
+          <button type="button" disabled={!i} aria-label={t("calendar.up", { name: m.name })} onclick={() => ((ruling = null), months(swap(calendar.months, i)))}>↑</button>
+          <button type="button" disabled={calendar.months.length === 1} aria-label={t("calendar.remove", { name: m.name })} onclick={() => ((ruling = null), months(calendar.months.filter((_, j) => j !== i)))}>×</button>
+          {#if ruling === i}
+            <MonthRules month={m} eras={calendar.eras} onChange={(rules) => months(calendar.months.map((x, j) => (j === i ? { ...x, rules: rules.length ? rules : undefined } : x)))} />
+          {/if}
         </li>
       {/each}
     </ol>
@@ -68,12 +90,23 @@
     <p class="hint">{t("calendar.weekdaysHint")}</p>
     <ChipsInput values={calendar.weekdays} label={t("calendar.weekdays")} placeholder={t("calendar.addWeekday")} onChange={(weekdays) => onChange({ ...calendar, weekdays })} />
 
+    <h3>{t("calendar.dayLength")}</h3>
+    <p class="hint">{t("calendar.dayLengthHint")}</p>
+    <div class="length">
+      <label class="check"
+        ><input class="number" type="number" min="1" max="99" value={calendar.hours} onchange={(e) => onChange({ ...calendar, hours: whole(e.currentTarget.value, 1, 99, 24) })} /> {t("calendar.hours")}</label
+      >
+      <label class="check"
+        ><input class="number" type="number" min="1" max="999" value={calendar.minutes} onchange={(e) => onChange({ ...calendar, minutes: whole(e.currentTarget.value, 1, 999, 60) })} /> {t("calendar.minutes")}</label
+      >
+    </div>
+
     <h3>{t("calendar.eras")}</h3>
     <p class="hint">{t("calendar.erasHint")}</p>
     <ol class="rows">
       {#each calendar.eras as e, i (i)}
         <li>
-          <input class="short" value={e.name} aria-label={t("calendar.eraName", { n: i + 1 })} onchange={(ev) => eras(calendar.eras.map((x, j) => (j === i ? { ...x, name: ev.currentTarget.value.trim() || x.name } : x)))} />
+          <input class="short" value={e.name} aria-label={t("calendar.eraName", { n: i + 1 })} onchange={(ev) => renameEra(i, ev.currentTarget.value.trim())} />
           <label class="check"
             ><input type="checkbox" checked={e.backwards} onchange={(ev) => eras(calendar.eras.map((x, j) => (j === i ? { ...x, backwards: ev.currentTarget.checked } : x)))} />
             {t("calendar.backwards")}</label
@@ -156,6 +189,17 @@
   }
   .rows li > input.short {
     max-width: 120px;
+  }
+  .vary {
+    font-size: 12px;
+  }
+  .vary[aria-expanded="true"] {
+    background: var(--bg-active);
+  }
+  .length {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
   }
   .number {
     width: 5em;

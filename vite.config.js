@@ -19,6 +19,12 @@ export default defineConfig(() => ({
     target: ["safari15", "chrome111", "edge111", "firefox114"],
   },
 
+  // What is loaded only when a page asks for it, such as the export. Found late, it would make
+  // the development server reload the window, and the open novel would close.
+  optimizeDeps: {
+    include: ["docx", "fflate", "mermaid", "yaml", "@tauri-apps/plugin-fs", "@tauri-apps/plugin-dialog", "@tauri-apps/plugin-opener", "@tauri-apps/plugin-process", "@tauri-apps/plugin-updater", "@tauri-apps/api/app", "@tauri-apps/api/core", "@tauri-apps/api/event", "@tauri-apps/api/path", "@tauri-apps/api/window"],
+  },
+
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors

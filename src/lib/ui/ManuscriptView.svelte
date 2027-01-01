@@ -9,7 +9,7 @@
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import { lastPlace, rememberPlace, type Level } from "./lastPlace";
   import { addBook } from "$lib/core/series";
-  import { bookOf, booksOf, enclosing, firstChapter, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, mayHold, mustSayChapter, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
+  import { bookOf, booksOf, enclosing, flatten, firstChapter, GAMEBOOK_AFTER, GAMEBOOK_POSITION, headingInfo, mayHold, mustSayChapter, parentOf, scenesOf, type ManuscriptNode } from "$lib/core/manuscript";
   import { splitNote } from "$lib/core/frontmatter";
   import type { Lens } from "$lib/core/lenses";
   import { StaleUndoError, type Project, type StructureChange } from "$lib/core/project";
@@ -18,13 +18,13 @@
   import { viewport } from "./viewport.svelte";
   import FormatBar from "./FormatBar.svelte";
   import ManuscriptToolbar from "./ManuscriptToolbar.svelte";
-  import { rebase } from "$lib/core/path";
+  import { isWithin, rebase } from "$lib/core/path";
   import PropertiesPanel from "./PropertiesPanel.svelte";
   import SidePanel from "./SidePanel.svelte";
   import BulkPropertyDialog from "./BulkPropertyDialog.svelte";
   import { columns, layout, width } from "./layout.svelte";
   import Resizer from "./Resizer.svelte";
-  import { markOnly } from "./folding.svelte";
+  import { mark, markOnly } from "./folding.svelte";
   import { inTauri, TauriFs } from "$lib/tauriFs";
   import SceneBlock, { type SceneHandle } from "./SceneBlock.svelte";
   import TreeItem, { type DropPosition } from "./TreeItem.svelte";
@@ -112,6 +112,30 @@
       void bringIntoView(target);
     }
   });
+
+  /** The scene being read: the one over the upper part of the page, or the one with the cursor. */
+  function sceneOnScreen(): string | null {
+    const box = page?.getBoundingClientRect();
+    if (box) {
+      const line = box.top + Math.min(box.height / 3, 220);
+      for (const el of page!.querySelectorAll<HTMLElement>("[data-scene]")) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line && findIn(tree, el.dataset.scene!)) return el.dataset.scene!;
+      }
+    }
+    return active ?? selected;
+  }
+
+  /** Opens the branches over the scene being read and scrolls the tree to it. */
+  async function showInTree() {
+    const path = sceneOnScreen();
+    if (!path) return;
+    mark(foldScope, flatten(tree).filter((n) => n.path !== path && isWithin(path, n.path)).map((n) => n.path), false);
+    selected = path;
+    active = path;
+    await tick();
+    treeList?.querySelector(`.row[data-path="${CSS.escape(path)}"]`)?.scrollIntoView({ block: "center" });
+  }
 
   /**
    * Scrolls the text to an item picked in the tree and marks its scene, so the tree and the
@@ -903,6 +927,7 @@
           <div class="caption-row">
             <span class="caption" id="tree-add">{gamebook ? "" : t("tree.add")}</span>
             <span class="fold">
+              <button class="icon-only" title={t("tip.reveal")} aria-label={t("tree.reveal")} onclick={() => void showInTree()}><Icon name="focus" /></button>
               <button class="icon-only" title={t("tip.foldAll")} aria-label={t("tree.foldAll")} onclick={() => markOnly(foldScope, containers(tree))}><Icon name="collapse" /></button>
               <button class="icon-only" title={t("tip.unfoldAll")} aria-label={t("tree.unfoldAll")} onclick={() => markOnly(foldScope, [])}><Icon name="expand" /></button>
             </span>

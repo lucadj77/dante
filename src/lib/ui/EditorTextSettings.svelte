@@ -17,14 +17,14 @@
     return Number.isFinite(n) && text.trim() ? Math.min(max, Math.max(min, n)) : fallback;
   };
 
-  const PRESETS: { name: string; value: string; note?: MessageKey }[] = [
+  const PRESETS: { name: string; value: string }[] = [
     { name: "Georgia", value: "Georgia, 'Iowan Old Style', 'Palatino Linotype', serif" },
     { name: "Palatino", value: "'Palatino Linotype', Palatino, 'Book Antiqua', serif" },
     { name: "Garamond", value: "'EB Garamond', Garamond, 'Times New Roman', serif" },
     { name: "Sans serif", value: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
     { name: "Monospace", value: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace" },
     // Comes with Dante, so it is there on every computer.
-    { name: "OpenDyslexic", value: "OpenDyslexic, sans-serif", note: "appearance.dyslexia" },
+    { name: "OpenDyslexic", value: "OpenDyslexic, sans-serif" },
   ];
   /** A font chosen by name, among those installed: "Name", then serif in case it is missing. */
   const OTHER = "other";
@@ -64,7 +64,7 @@
       if (!other) set({ fontFamily: choice });
     }}
   >
-    {#each PRESETS as font (font.value)}<option value={font.value}>{font.name}{font.note ? ` (${t(font.note)})` : ""}</option>{/each}
+    {#each PRESETS as font (font.value)}<option value={font.value}>{font.name}</option>{/each}
     <option value={OTHER}>{t("appearance.otherFont")}</option>
   </select>
 </label>
