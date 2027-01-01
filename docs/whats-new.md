@@ -10,6 +10,8 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+- **Menu of the cards**: in the Story Bible, Open, Open beside and Delete from the right click on a card now work.
+
 ## 1.3.1 · December 31, 2026
 
 ### Fixed
