@@ -8,10 +8,10 @@ export const videos = [
     n: 0,
     group: 'news',
     minutes: 3,
-    en: 'What’s new in Dante 1.3',
-    it: 'Le novità di Dante 1.3',
-    about: { en: 'Your novel on the computer, the tablet and the phone, with Google Drive', it: 'Il romanzo sul computer, sul tablet e sul telefono, con Google Drive' },
-    url: { en: 'https://www.youtube.com/watch?v=Vpz9lDsrzDM', it: 'https://www.youtube.com/watch?v=igSiXHj2gkU' }
+    en: 'What’s new in Dante 1.4',
+    it: 'Le novità di Dante 1.4',
+    about: { en: 'From your first material to the finished book', it: 'Dal materiale di partenza al libro pronto da consegnare' },
+    url: { en: 'https://www.youtube.com/watch?v=VqtWO62YPHo', it: 'https://www.youtube.com/watch?v=zmPluLT8-kQ' }
   },
   {
     n: 1,
