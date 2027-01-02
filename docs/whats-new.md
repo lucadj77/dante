@@ -10,6 +10,53 @@ What changes in each version of Dante, newest first. The same notes appear on th
 
 ### Fixed
 
+## 1.4.0 · January 2, 2027
+
+### New
+
+- **OpenDyslexic**: it is among the editor fonts, already inside Dante (Settings > The text in the editor).
+- **Invented calendars**: a novel can have a calendar of its own, with months, days of the week, eras, hours and minutes. Months can be longer or shorter every so many years or in given years. The notes' dates, the timeline and sorting follow it (Settings > Calendar).
+- **Dates that do not add up**: the checks before handing in point at dates that do not exist, at what ends before it starts, and at scenes set before the one that precedes them.
+- **Presences**: a new view shows in which scenes, chapters or parts characters, places and objects appear, and how many times.
+- **Graph of relationships**: the cards of the Story Bible joined by their links, with the name of the relationship on the line. Relationships can be added from the graph too, one way or both, and a colour surrounds groups such as families.
+- **Ages of the characters**: a view says how old each character is in each scene, from the dates of birth and death: in years, months or days, for the characters you choose.
+- **Time in dates**: a date can have a time, and scenes of the same day are sorted by time as well.
+- **Order of the properties**: **Reorder**, in the Properties panel, decides the order they are shown in across the novel; when there are many there is also a field to search them.
+- **The open scene in the tree**: a button at the top of the tree shows where the scene you are reading is.
+- **Story outlines**: three acts, hero's journey, seven points or Save the Cat. A view shows which moments have a scene, which are missing and where in the novel they fall.
+- **Names without a card**: from the Story Bible, Dante lists the names that come back in the manuscript and have no card yet; you choose whether to make the card, add them as other names of one there is, finding it as you type, or set them aside. It also opens after an import.
+- **Facing pages for printing.** When exporting to Word and PDF the margins mirror each other on the left and right page, the headers alternate and chapters can always open on the right.
+- **Importing an ebook.** **Import from another format…** and **Import** in the manuscript read EPUB files too: chapters from the table of contents, italics, notes and lists, with the same preview as Word documents.
+- **Essential view.** In **Settings > Appearance**, or from **More**, Dante shows only what you need to write. The rest is reached from the commands of the search (`>`) and comes back with a click.
+- **Series of novels**: several books in one project, with the same Story Bible. In **Settings** > **Series** you turn the novel into the first book, add new ones or bring in a novel from another project, merging the cards they have in common. Each book has its own chapter numbers, goals, cover and export; views and statistics can be about one book or the whole series.
+- **Pick up where you were**: when you open a novel again, Dante goes back to the scene and the view (scene, chapter or novel) you left it in on that computer, instead of starting from the first scene.
+- **Backups while you write**: on the computer, besides at closing, Dante can make a backup every so many minutes while the project is open, only if something changed. It is turned on in Settings › Backups by choosing the interval; at first it is off.
+- **Quick note**: a command makes at once a note with date and time in the "Quick notes" folder of the Laboratory and opens it. On a phone it is in the More menu; on the computer write `> quick` in the search.
+- **Word with real revisions and comments**: in the Word export you can keep the pending revisions and the comments. Whoever opens the file in Word finds them as tracked changes to accept or reject and as comments in the margin, with the name of who wrote them.
+- **Bringing back a file corrected in Word**: when the exported file comes back corrected, **Export** > **Bring back a file corrected in Word…** writes the differences into the scenes as revisions to accept or reject, with the comments of who corrected. It works even if whoever corrects did not use Word's tracked changes.
+- **Lenses for rereading**: from the **More** menu of the manuscript, **Reread highlighting** colours the dialogue, the close repetitions or the long sentences in the text, one thing at a time.
+- **Checks before handing in**: in the Statistics, a list of things to look at before sending the novel: empty scenes or scenes without a synopsis, open comments and revisions, chapters out of scale, names written two ways, characters who go missing for long, cards never used. Each line opens the right place.
+- **Outline and Story Bible to export**: in **Export**, **What to export** also makes the outline (chapters and scenes with synopsis, status and length) and the Story Bible (the cards by type, with properties and text), in Word, PDF, EPUB or Markdown.
+- **Reading aloud**: from the **More** menu of the manuscript, **Read aloud from here** has the system's voice read the scene, with the sentence being read highlighted, pause and speed.
+
+### Changed
+
+- **Lighter sync**: on a computer Dante reads again only the files changed since the last sync with Google Drive, no longer the whole novel every time.
+- **Views follow names**: when you rename or move a card or a folder, the views that mention it are updated.
+- **Guide**: the chapter about opening the project with another program is gone. The novel is still a folder of Markdown files, which open in any text editor.
+- **Safer saving**: on the computer each file is written all the way to the disk before it takes the place of the one before, so a sudden shutdown cannot leave a scene empty.
+- **License**: from this version Dante is released under the GNU AGPL 3.0 or later, instead of MIT. Nothing changes for writers: Dante stays free and its code stays public. Anyone who distributes a modified version, or offers it over a network, must publish its code under the same license.
+
+### Fixed
+
+- The search opened again after a command (`>`) still showed the previous command, and the new text ended up after it.
+- Windows close with Esc also after pressing a button that then goes away, such as **Connect Google Drive**.
+- On a phone the notices, such as the one on updates, no longer cover the bar of the sections at the bottom.
+- In full screen the bars and the panels no longer hide by themselves if the mouse stops while they are still coming in.
+- **Menu of the cards**: in the Story Bible, Open, Open beside and Delete from the right click on a card now work.
+- **Mac, no more Keychain password after every update**: the Google Drive sign-in now stays in a file in Dante's data folder that only your user can read. On the first start of this version macOS asks for the password one last time, to move the sign-in; if you refuse, just connect Google Drive again.
+- **Sync with Google Drive**: if you were writing in a scene just as Dante was syncing it, and that scene had also changed on another device, the text you had just written could be replaced by the version on Drive. Dante now checks the file again before touching it: if it changed, it is left as it is and compared at the next sync.
+- **Underlined names**: in a scene with a comment or a revision in the middle of a line, the underlining of the Story Bible's names and their exclusion from the spelling checker could stop working. They now stay on.
 - **Sentences broken at abbreviations**: reading aloud stopped after “Mr.”, “Dr.” or “sig.”, as if the sentence had ended. It now reads the sentence whole, and the statistics and the highlighting of long sentences count sentences correctly too.
 - **Corrections from Word, a single click**: in **Bring back a file corrected in Word…**, **Write the revisions into the scenes** works at the first click, also right after typing the name for unsigned changes.
 

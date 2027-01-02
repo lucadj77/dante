@@ -10,6 +10,53 @@ Cosa cambia in ogni versione di Dante, dalla più recente. Le stesse note compai
 
 ### Corretto
 
+## 1.4.0 · 2 gennaio 2027
+
+### Nuovo
+
+- **OpenDyslexic**: è tra i font dell'editor, già dentro Dante (Impostazioni > Il testo nell'editor).
+- **Calendari inventati**: un romanzo può avere un calendario suo, con mesi, giorni della settimana, ere, ore e minuti. I mesi possono durare di più o di meno ogni tanti anni o in anni precisi. Le date delle note, la linea del tempo e gli ordinamenti lo seguono (Impostazioni > Calendario).
+- **Date che non tornano**: i controlli prima di consegnare segnalano le date che non esistono, ciò che finisce prima di cominciare e le scene ambientate prima di quella che le precede.
+- **Presenze**: una nuova vista mostra in quali scene, capitoli o parti compaiono personaggi, luoghi e oggetti, e quante volte.
+- **Grafo delle relazioni**: le schede della Bibbia unite dai loro collegamenti, con il nome della relazione sulla linea. Le relazioni si aggiungono anche dal grafo, in una direzione o in tutte e due, e un colore circonda i gruppi, come le famiglie.
+- **Età dei personaggi**: una vista dice quanti anni ha ogni personaggio in ogni scena, dalle date di nascita e di morte: in anni, mesi o giorni, per i personaggi che scegli.
+- **Ora nelle date**: a una data si può aggiungere l'orario, e le scene dello stesso giorno si ordinano anche per ora.
+- **Ordine delle proprietà**: **Ordina**, nel pannello Proprietà, decide in che ordine mostrarle in tutto il romanzo; quando sono molte c'è anche un campo per cercarle.
+- **La scena aperta nell'albero**: un pulsante in cima all'albero mostra dove si trova la scena che stai leggendo.
+- **Modelli di struttura**: tre atti, viaggio dell'eroe, sette punti o Save the Cat. Una vista mostra quali momenti hanno una scena, quali mancano e a che punto del romanzo cadono.
+- **Nomi senza scheda**: dalla Bibbia, Dante elenca i nomi che tornano nel manoscritto e non hanno ancora una scheda; scegli tu se creare la scheda, aggiungerli come altri nomi di una che c'è, cercandola mentre scrivi, o metterli da parte. Si apre anche dopo un'importazione.
+- **Pagine a fronte per la stampa.** Nell'esportazione in Word e PDF i margini si specchiano fra pagina sinistra e destra, le intestazioni si alternano e i capitoli possono aprirsi sempre a destra.
+- **Importare un ebook.** **Importa da altro formato…** e **Importa** nel manoscritto leggono anche i file EPUB: capitoli dall'indice del libro, corsivi, note ed elenchi, con la stessa anteprima dei documenti Word.
+- **Vista essenziale.** In **Impostazioni > Aspetto**, o da **Altro**, Dante mostra solo quello che serve per scrivere. Il resto si raggiunge dai comandi della ricerca (`>`) e torna con un clic.
+- **Serie di romanzi**: più libri in un solo progetto, con la stessa Bibbia. In **Impostazioni** > **Serie** trasformi il romanzo nel primo libro, ne aggiungi di nuovi o porti dentro un romanzo da un altro progetto, unendo le schede che hanno in comune. Ogni libro ha capitoli numerati da capo, obiettivi, copertina ed esportazione propri; viste e statistiche si guardano per libro o per tutta la serie.
+- **Riprendi da dove eri**: riaprendo un romanzo, Dante torna alla scena e alla vista (scena, capitolo o romanzo) in cui l'avevi lasciato su quel computer, invece di ripartire dalla prima scena.
+- **Copie di sicurezza mentre scrivi**: sul computer, oltre che alla chiusura, Dante può fare una copia ogni tot minuti mentre il progetto è aperto, solo se qualcosa è cambiato. Si accende in Impostazioni › Copie di sicurezza scegliendo l'intervallo; all'inizio è spento.
+- **Appunto veloce**: un comando crea al volo una nota con data e ora nella cartella «Appunti veloci» del Laboratorio e la apre. Sul telefono è nel menu Altro; sul computer scrivi `> appunto` nella ricerca.
+- **Word con revisioni e commenti veri**: nell'esportazione in Word puoi tenere le revisioni in sospeso e i commenti. Chi apre il file in Word li trova come revisioni da accettare o rifiutare e come commenti a margine, con il nome di chi li ha scritti.
+- **Riportare un file corretto in Word**: quando il file esportato torna corretto, **Esportazione** > **Riporta un file corretto in Word…** scrive le differenze nelle scene come revisioni da accettare o rifiutare, con i commenti di chi ha corretto. Funziona anche se chi corregge non ha usato le revisioni di Word.
+- **Lenti per rileggere**: dal menu **Altro** del manoscritto, **Rileggi evidenziando** colora nel testo i dialoghi, le ripetizioni ravvicinate oppure le frasi lunghe, una cosa alla volta.
+- **Controlli prima di consegnare**: nelle Statistiche, un elenco di cose da guardare prima di mandare il romanzo: scene vuote o senza sinossi, commenti e revisioni aperti, capitoli fuori misura, nomi scritti in due modi, personaggi che spariscono a lungo, schede mai usate. Ogni voce apre il punto giusto.
+- **Scaletta e Bibbia esportabili**: in **Esportazione**, **Cosa esportare** crea anche la scaletta (capitoli e scene con sinossi, stato e lunghezza) e la Bibbia (le schede per tipo, con proprietà e testo), in Word, PDF, EPUB o Markdown.
+- **Lettura ad alta voce**: dal menu **Altro** del manoscritto, **Leggi ad alta voce da qui** fa leggere la scena alla voce del sistema, con la frase letta evidenziata, pausa e velocità.
+
+### Cambiato
+
+- **Sincronizzazione più leggera**: sul computer Dante rilegge solo i file cambiati dall'ultima sincronizzazione con Google Drive, non più tutto il romanzo ogni volta.
+- **Viste che seguono i nomi**: rinominando o spostando una scheda o una cartella, le viste che la citano si aggiornano.
+- **Guida**: tolto il capitolo sull'apertura del progetto con un altro programma. Il romanzo resta una cartella di file Markdown, che si aprono con qualsiasi editor di testo.
+- **Salvataggio più sicuro**: sul computer ogni file viene scritto fino in fondo sul disco prima di prendere il posto del precedente, così uno spegnimento improvviso non può lasciare una scena vuota.
+- **Licenza**: da questa versione Dante è distribuito con licenza GNU AGPL 3.0 o successiva, al posto della MIT. Per chi scrive non cambia nulla: Dante resta gratuito e il codice resta pubblico. Chi distribuisce una versione modificata, o la offre in rete, deve pubblicarne il codice con la stessa licenza.
+
+### Corretto
+
+- La ricerca riaperta dopo un comando (`>`) mostrava ancora il comando precedente, e il nuovo testo finiva in coda.
+- Le finestre si chiudono con Esc anche dopo aver premuto un pulsante che poi scompare, come **Collega Google Drive**.
+- Sul telefono gli avvisi, per esempio quello sugli aggiornamenti, non coprono più la barra delle sezioni in basso.
+- A schermo intero le barre e i pannelli non si nascondono più da soli se il mouse si ferma mentre stanno ancora entrando.
+- **Menu delle schede**: nella Bibbia, Apri, Apri a fianco ed Elimina dal clic destro su una scheda ora funzionano.
+- **Mac, niente più password del Portachiavi a ogni aggiornamento**: l'accesso a Google Drive ora sta in un file nella cartella dei dati di Dante, leggibile solo dal tuo utente. Al primo avvio di questa versione macOS chiede la password un'ultima volta, per spostare l'accesso; se la rifiuti, basta ricollegare Google Drive.
+- **Sincronizzazione con Google Drive**: se scrivevi in una scena proprio mentre Dante la stava sincronizzando, e quella scena era cambiata anche su un altro dispositivo, il testo appena scritto poteva essere sostituito dalla versione di Drive. Ora Dante controlla di nuovo il file prima di toccarlo: se è cambiato lo lascia com'è e lo confronta alla sincronizzazione successiva.
+- **Nomi sottolineati**: in una scena con un commento o una revisione a metà riga, la sottolineatura dei nomi della Bibbia e la loro esclusione dal controllo ortografico potevano smettere di funzionare. Ora restano attive.
 - **Frasi spezzate alle abbreviazioni**: la lettura ad alta voce si fermava dopo «sig.», «dott.» o «Mr.», come se la frase fosse finita. Ora la legge intera, e anche le statistiche e l'evidenziazione delle frasi lunghe contano le frasi nel modo giusto.
 - **Correzioni da Word, un clic solo**: in **Riporta un file corretto in Word…**, **Scrivi le revisioni nelle scene** funziona al primo clic anche subito dopo aver scritto la firma.
 
